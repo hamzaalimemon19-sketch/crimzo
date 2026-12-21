@@ -199,13 +199,13 @@ function plane(api){
   // ---------- touchdown / scoring ----------
   const touchdown=()=>{const sink=-P.vy,on=Math.abs(P.x)<WD/2&&P.z>0&&P.z<lv.L;P.y=0;
     if(P.gearT<1)return crash('Belly landing! The landing gear was up');
-    if(!on)return crash(P.z<0?'You landed short of the runway':'You missed the runway');
-    if(sink>4.6)return crash('Too hard! You hit the runway too fast');
-    if(Math.abs(P.bank)>.22)return crash('A wing hit the ground');
-    if(P.pitch<-.05)return crash('The nose wheel hit first');
+    if(!(Math.abs(P.x)<WD/2+8&&P.z>-60&&P.z<lv.L)){if(Math.abs(P.x)<WD/2+40&&P.z>-260&&P.z<lv.L&&sink<3.5){P.y=.6;P.vy=0;P.gam=Math.max(P.gam,.02);say('TOO EARLY - KEEP FLYING','#ffc857',1.6,'Aim for the white runway');return}return crash(P.z<0?'You landed short of the runway':'You missed the runway')}
+    if(sink>6.5)return crash('Too hard! You hit the runway too fast');
+    if(Math.abs(P.bank)>.4)return crash('A wing hit the ground');
+    if(P.pitch<-.2)return crash('The nose wheel hit first');P.bank*=.3;
     td={sink,x:P.x,z:P.z};phase='roll';t=0;shake=.15+sink*.07;aud?.screech();
-    say(sink<1.2?'BUTTER!':sink<2.2?'NICE TOUCHDOWN':sink<3.3?'FIRM TOUCHDOWN':'HARD TOUCHDOWN',sink<2.2?'#6cff9a':sink<3.3?'#ffc857':'#ff6b5b',2.5,'Power to idle (S). The brakes come on by themselves')};
-  const finish=()=>{const s=td.sink,r=s<1.2?['Butter landing',120]:s<2.2?['Smooth landing',70]:s<3.3?['Firm landing',30]:['Hard landing',0],
+    say(sink<1.2?'BUTTER!':sink<2.2?'NICE TOUCHDOWN':sink<3.3?'FIRM TOUCHDOWN':sink<4.6?'HARD TOUCHDOWN':'HARD TOUCHDOWN',sink<2.2?'#6cff9a':sink<3.3?'#ffc857':'#ff6b5b',2.5,'Power to idle (S). The brakes come on by themselves')};
+  const finish=()=>{const s=td.sink,r=s<1.2?['Butter landing',120]:s<2.2?['Smooth landing',70]:s<3.3?['Firm landing',30]:s<4.6?['Hard landing',0]:['Very hard landing',-30],
       cl=Math.max(0,Math.round(60-Math.abs(td.x)*6)),tz=td.z>=150&&td.z<=900?50:0,lb=25*lvl,tot=100+r[1]+cl+tz+lb;
     report={lines:[['Safe landing',100],[r[0]+' ('+Math.round(s*196.85)+' ft/min)',r[1]],['On the centre line ('+Math.abs(td.x).toFixed(1)+' m off)',cl],[tz?'Landed in the touchdown zone':(td.z<150?'Touched down too early':'Touched down too late'),tz],['Level bonus',lb]],tot};
     api.add(tot);phase='report';t=0;msg=null;aud?.beep(660,.15,.15);setTimeout(()=>aud?.beep(990,.25,.15),150)};
@@ -366,7 +366,7 @@ function plane(api){
     step(dt){T+=dt;t+=dt;lastStep=performance.now();if(msg)msg.t-=dt;
       if(phase=='crash'){if(t>1.9&&!ended){ended=true;api.end(crashMsg)}return}
       if(phase=='report'){if(t>5)next();return}
-      const px=Math.max(-1,Math.min(1,stick.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)));
+      const px=Math.max(-1,Math.min(1,stick.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)));
       P.inX+=(px-P.inX)*Math.min(1,dt*10);P.inY+=(py-P.inY)*Math.min(1,dt*10);P.fa+=(P.flap*.2-P.fa)*Math.min(1,dt*1.5);
       if(keys.KeyW||btn=='up')P.thr=Math.min(1,P.thr+dt*.45);if(keys.KeyS||btn=='down')P.thr=Math.max(0,P.thr-dt*.45);
       const gt0=P.gearT;P.gearT=Math.max(0,Math.min(1,P.gearT+(P.gear?1:-1)*dt/3));if(gt0<1&&P.gearT==1)aud?.clunk();
@@ -376,18 +376,18 @@ function plane(api){
         P.pr+=(py*.2-P.pr)*Math.min(1,dt*5);P.pitch=Math.max(-.26,Math.min(.35,P.pitch+(P.pr+P.tbP*.3)*dt));
         if(Math.abs(px)>.05)P.bank+=px*.6*dt;else P.bank-=P.bank*Math.min(1,dt*.9);P.bank=Math.max(-.6,Math.min(.6,P.bank+P.tbR*dt*.4));
         P.hdg+=G*Math.tan(P.bank)/Math.max(30,P.v)*dt;
-        const a=10*(vs/P.v)**2*Math.PI/180,stalled=P.v<vs;let gt=P.pitch-a;if(stalled)gt=Math.min(gt,-.2-(vs-P.v)*.01);if(P.y<15)gt+=(15-P.y)/15*.014;
+        const a=10*(vs/P.v)**2*Math.PI/180,stalled=P.v<vs;let gt=P.pitch-a;if(stalled)gt=Math.min(gt,-.12-(vs-P.v)*.006);if(P.y<15)gt+=(15-P.y)/15*.014;
         P.gam+=(gt-P.gam)*Math.min(1,dt*1.6);
         const drag=P.v*P.v*.00035*(1+P.flap*.22+P.gearT*.3);P.v=Math.max(30,P.v+(P.thr*THR-drag-G*Math.sin(P.gam))*dt);
         const wx=lv.wind*(1+.3*Math.sin(T*.7)*(lv.storm?1.6:1));
         P.x+=(Math.sin(P.hdg)*P.v*Math.cos(P.gam)+wx)*dt;P.z+=Math.cos(P.hdg)*P.v*Math.cos(P.gam)*dt;P.vy=P.v*Math.sin(P.gam);P.y+=P.vy*dt;
         if(stalled){stallT-=dt;if(stallT<0){stallT=.3;aud?.beep(520,.18,.12,'square')}}
-        const ft=P.y*FT;if(callNext<CALLS.length&&ft<=CALLS[callNext]){if(P.vy<0&&!(msg&&msg.t>0&&msg.sub)){say(String(CALLS[callNext]),'#6cff9a',.7);aud?.beep(880,.08,.08)}callNext++}
-        if(P.y<=0)touchdown();else if(P.z>lv.L+50)crash('You flew past the runway')}
+        const ft=P.y*FT;if(!P.gear&&ft<400&&P.vy<0&&P.z>-2500){P.gear=true;say('GEAR DOWN','#6cff9a',1.4,'The landing gear came down by itself');aud?.beep(300,.1,.1,'triangle')}if(callNext<CALLS.length&&ft<=CALLS[callNext]){if(P.vy<0&&!(msg&&msg.t>0&&msg.sub)){say(String(CALLS[callNext]),'#6cff9a',.7);aud?.beep(880,.08,.08)}callNext++}
+        if(P.y<=0)touchdown();else if(P.z>lv.L-200&&P.y>25){say('GO AROUND','#ffc857',2.4,'You were too high - try this landing again');const keepMsg=msg;spawn();msg=keepMsg}}
       else if(phase=='roll'){P.y=0;P.vy=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*1.5);P.bank+=(0-P.bank)*Math.min(1,dt*3);P.hdg+=px*.14*dt*Math.min(1,P.v/30);
-        const brake=(keys.Space||keys.KeyB||btn=='brake')?4.6:P.thr<.15?2.9:0,drag=P.v*P.v*.0006*(1+P.flap*.22)+.3;
+        const brake=(keys.Space||keys.KeyB||btn=='brake')?5.5:P.thr<.15?3.6:P.z>lv.L-500?3:0,drag=P.v*P.v*.0006*(1+P.flap*.22)+.3;
         P.v=Math.max(0,P.v+(P.thr*THR-drag-brake)*dt);P.x+=Math.sin(P.hdg)*P.v*dt;P.z+=Math.cos(P.hdg)*P.v*dt;
-        if(Math.abs(P.x)>WD/2+4)crash('You ran off the side of the runway');else if(P.z>lv.L+40)crash('You ran off the end of the runway');else if(P.v<1.5)finish()}},
+        if(Math.abs(P.x)>WD/2+14)crash('You ran off the side of the runway');else if(P.z>lv.L+40)crash('You ran off the end of the runway');else if(P.v<1.5)finish()}},
     key(k,down){keys[k]=down;if(!down)return;aud?.A.resume?.();if(k=='KeyM')setMute(!muted);if(k=='KeyC')cycleCam();
       if(phase=='report'){if((k=='Space'||k=='Enter')&&t>.8)next();return}if(phase!='fly'&&phase!='roll')return;
       if(k=='KeyG'&&phase=='fly'){P.gear=!P.gear;aud?.beep(300,.1,.1,'triangle')}if(k=='KeyF'){P.flap=(P.flap+1)%4;aud?.beep(500,.08,.1,'triangle')}if(k=='KeyR'&&P.flap>0)P.flap--},
@@ -401,9 +401,9 @@ function plane(api){
     draw(c,dt){if(!P)return;if(aud)aud.update(P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash',camMode<2);render(c,dt)}};
 }
 
-CRIMZO.add({id:'plane',ctl:{pc:[['↑ ↓','Nose up / down'],['← →','Tilt wings'],['W / S','Power'],['F · G','Flaps · Gear'],['B','Brake'],['C','Camera']],touch:[['Drag the sky','Steer the plane'],['+ −','Power'],['GEAR · FLAPS','Tap the buttons'],['BRAKE','Hold after landing'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',isNew:true,make:plane,
+CRIMZO.add({id:'plane',ctl:{pc:[['↓ ↑','Nose up / down (like a real plane)'],['← →','Tilt wings'],['W / S','Power'],['F · G','Flaps · Gear'],['B','Brake'],['C','Camera']],touch:[['Drag the sky','Steer the plane'],['+ −','Power'],['GEAR · FLAPS','Tap the buttons'],['BRAKE','Hold after landing'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',isNew:true,make:plane,
   blurb:'A real landing simulator. Fly a jet from the cockpit, a passenger window or a chase camera, and touch down gently on the runway.',
-  how:'Up and down arrows raise and lower the nose, left and right arrows bank the wings (or drag on the screen like a joystick). W / S or the + and − buttons change the power. F lowers the flaps, G lowers the landing gear, B brakes after landing. Press C (or the CAMERA button) to switch between the cockpit, a passenger window, a chase camera and a runway camera. Keep the green circle on the runway and the 4 lights beside the runway at 2 white + 2 red. Touch down softly for a Butter landing! Every landing gets harder: sunset, night, fog and rain, then a thunderstorm.',score:'Score',
+  how:'Like a real plane: press Down to pull the nose up and Up to push the nose down, left and right arrows bank the wings (or drag on the screen like a joystick). W / S or the + and − buttons change the power. F lowers the flaps, G lowers the landing gear, B brakes after landing. Press C (or the CAMERA button) to switch between the cockpit, a passenger window, a chase camera and a runway camera. Keep the green circle on the runway and the 4 lights beside the runway at 2 white + 2 red. Touch down softly for a Butter landing! Every landing gets harder: sunset, night, fog and rain, then a thunderstorm.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="120" fill="#ff9e64" opacity=".35"/><circle cx="250" cy="100" r="22" fill="#ffd28a" opacity=".8"/>
      <path d="M0 112 L40 96 L80 108 L120 92 L170 110 L220 96 L270 108 L320 98 V112Z" fill="#7d6a8a" opacity=".6"/>
