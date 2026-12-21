@@ -15,20 +15,24 @@ function plane(api){
   let cx,cy,tx,ty,bank,pitch,speed,objs,t,acc,dist,keys={},path,fog,gold,pops,prop=0,pts,lvl,pal,palFrom,palT,banner,boltT=0;
   const mountains=Array.from({length:24},(_,i)=>({x:i*140,h:30+rnd(60)}));
   const add=n=>{pts+=n;api.add(n);const L=Math.floor(pts/100);if(L>lvl){lvl=L;palFrom=pal;palT=0;banner={t:2.6,a:'Level '+(lvl+1),b:NEWS[Math.min(lvl,4)]||'Faster and busier!'}}};
-  const far=(x,y,d)=>Math.hypot(x-path.x,y-path.y)>d;
+  let holes=[];const far=(x,y,d)=>holes.every(h=>Math.hypot(x-h.x,y-h.y)>d+h.e);
   const spawn=()=>{
     path.x=clamp(path.x+(Math.random()-.5)*700,-XR+150,XR-150);path.y=clamp(path.y+(Math.random()-.5)*320,YMIN+120,YMAX-80);
-    objs.push({k:'ring',x:path.x,y:path.y,z:FAR,r:150});
+    const roll=Math.random();holes=[{x:path.x,y:path.y,e:roll<.28?120:roll<.5?210:0}];
+    if(roll<.28)objs.push({k:'gate',x:path.x,y:path.y,z:FAR,w:400,h:300,t:42});
+    else if(roll<.5)objs.push({k:'ring',x:path.x,y:path.y,bx:path.x,z:FAR,r:150,mv:1,ph:Math.random()*6});
+    else objs.push({k:'ring',x:path.x,y:path.y,z:FAR,r:150});
+    if(Math.random()<.4){let ax=path.x,ay=path.y;for(let i=1;i<=3;i++){ax=clamp(ax+(Math.random()-.5)*180,-XR+150,XR-150);ay=clamp(ay+(Math.random()-.5)*90,YMIN+120,YMAX-80);objs.push({k:'ring',x:ax,y:ay,z:FAR+i*420,r:120,small:1});holes.push({x:ax,y:ay,e:0})}path.x=ax;path.y=ay}
     const pool=['balloon','bird','balloon'];if(lvl>=1)pool.push('tower','tower');if(lvl>=2)pool.push('jet','jet');if(lvl>=3)pool.push('storm');if(lvl>=4)pool.push('blimp');
     const n=1+rnd(2+Math.min(lvl,4));
     for(let i=0;i<n;i++){const k=pool[rnd(pool.length)],z=FAR+200+Math.random()*1200;let x,y,tries=0;
       const pick=d=>{do{x=(Math.random()*2-1)*XR;y=YMIN+Math.random()*(YMAX-YMIN);tries++}while(!far(x,y,d)&&tries<25);return tries<25};
       if(k=='balloon'&&pick(330))objs.push({k,x,y,z,r:105,c:Math.random()<.5?0:1});
       if(k=='bird'&&pick(330))for(let b=0;b<3;b++)objs.push({k,x:x+b*70-70,y:y+(b%2)*35,z:z+b*60,r:34,ph:Math.random()*6,vx:(Math.random()-.5)*160});
-      if(k=='tower'){x=(Math.random()*2-1)*XR;const h=160+Math.random()*(YMAX*.85);if(Math.abs(x-path.x)>230||h<path.y-190)objs.push({k,x,h,z,w:120,win:Math.random()*99})}
+      if(k=='tower'){x=(Math.random()*2-1)*XR;const h=160+Math.random()*(YMAX*.85);if(holes.every(o=>Math.abs(x-o.x)>230+o.e||h<o.y-190-o.e))objs.push({k,x,h,z,w:120,win:Math.random()*99})}
       if(k=='jet'&&pick(360))objs.push({k,x,y,z:z+800,r:80,vx:(Math.random()-.5)*240});
       if(k=='storm'&&pick(450))objs.push({k,x,y,z,r:230,seed:Math.random()*9});
-      if(k=='blimp'){x=(Math.random()*2-1)*XR;y=YMIN+120+Math.random()*(YMAX-YMIN-160);if(Math.abs(x-path.x)>420||Math.abs(y-path.y)>230)objs.push({k,x,y,z,rx:320,ry:110})}}
+      if(k=='blimp'){x=(Math.random()*2-1)*XR;y=YMIN+120+Math.random()*(YMAX-YMIN-160);if(holes.every(o=>Math.abs(x-o.x)>420+o.e||Math.abs(y-o.y)>230+o.e))objs.push({k,x,y,z,rx:320,ry:110})}}
     if(Math.random()<.35)objs.push({k:'cloud',x:(Math.random()*2-1)*XR,y:YMIN+Math.random()*(YMAX-YMIN),z:FAR+600,r:260})};
   return {w:W,h:H,hover:true,
     reset(){cx=tx=0;cy=ty=300;bank=0;pitch=0;speed=1500;objs=[];t=.4;acc=0;dist=0;path={x:0,y:300};fog=0;gold=0;pops=[];pts=0;lvl=0;pal=palFrom=PALS[0];palT=1;banner={t:2.2,a:'Level 1',b:'Fly through the golden rings'}},
@@ -41,9 +45,12 @@ function plane(api){
       palT=Math.min(1,palT+dt/1.8);pal=mix(palFrom,PALS[lvl%PALS.length],palT*palT*(3-2*palT));
       if(banner)banner.t-=dt;
       t-=dt;if(t<=0){t=Math.max(.42,1100/speed+.35-lvl*.04);spawn()}
-      for(const o of objs){const z0=o.z;o.z-=(o.k=='jet'?speed+900:speed)*dt;if(o.k=='bird'){o.ph+=dt*12;o.x+=o.vx*dt}if(o.k=='jet')o.x+=o.vx*dt;
+      for(const o of objs){const z0=o.z;o.z-=(o.k=='jet'?speed+900:speed)*dt;if(o.k=='bird'){o.ph+=dt*12;o.x+=o.vx*dt}if(o.k=='jet')o.x+=o.vx*dt;if(o.mv){o.ph+=dt*1.6;o.x=o.bx+Math.sin(o.ph)*200}
         if(z0>0&&o.z<=0){const d=Math.hypot(o.x-cx,o.y-cy);
-          if(o.k=='ring'&&d<o.r*.9){add(25);gold=.5;pops.push({t:.8})}
+          if(o.k=='ring'&&d<o.r*.9){const v=o.mv?40:o.small?15:25;add(v);gold=.5;pops.push({t:.8,v})}
+          if(o.k=='gate'){const dx=Math.abs(cx-o.x),dy=Math.abs(cy-o.y);
+            if(dx<o.w/2-o.t-22&&dy<o.h/2-o.t-22){add(50);gold=.6;pops.push({t:.8,v:50})}
+            else if(dx<o.w/2+22&&dy<o.h/2+22)return api.end()}
           if(o.k=='balloon'&&d<o.r+30)return api.end();
           if(o.k=='bird'&&d<o.r+26)return api.end();
           if(o.k=='jet'&&d<o.r+30)return api.end();
@@ -71,8 +78,13 @@ function plane(api){
       const gx0=Math.floor((cx-4000)/250)*250;c.strokeStyle=col(gl,.3);
       for(let gx=gx0;gx<cx+4000;gx+=250){const a=P(gx,0,40),b=P(gx,0,FAR*2);c.beginPath();c.moveTo(a.X,a.Y);c.lineTo(b.X,b.Y);c.stroke()}
       for(const o of [...objs].sort((a,b)=>b.z-a.z)){if(o.z<25)continue;const p=P(o.x,o.k=='tower'?0:o.y,o.z),fade=Math.min(1,(FAR+1400-o.z)/900);c.globalAlpha=clamp(fade,0,1);
-        if(o.k=='ring'){const r=o.r*p.s;c.shadowColor='#ffb14a';c.shadowBlur=Math.min(30,r*.3);c.strokeStyle='#ffc857';c.lineWidth=Math.max(2,26*p.s);c.beginPath();c.arc(p.X,p.Y,r,0,7);c.stroke();c.shadowBlur=0;
+        if(o.k=='ring'){const r=o.r*p.s,blue=o.mv;c.shadowColor=blue?'#78dcff':'#ffb14a';c.shadowBlur=Math.min(30,r*.3);c.strokeStyle=blue?'#78dcff':'#ffc857';c.lineWidth=Math.max(2,26*p.s);c.beginPath();c.arc(p.X,p.Y,r,0,7);c.stroke();c.shadowBlur=0;
           c.strokeStyle='#e11d2e';c.setLineDash([r*.35,r*.35]);c.lineWidth=Math.max(1,10*p.s);c.beginPath();c.arc(p.X,p.Y,r,0,7);c.stroke();c.setLineDash([])}
+        if(o.k=='ring'&&o.mv&&p.s*o.r>8){c.fillStyle='rgba(120,220,255,.9)';c.font=`${Math.max(10,o.r*p.s*.25)}px "Russo One",sans-serif`;c.textAlign='center';c.fillText('+40',p.X,p.Y-o.r*p.s-8);c.textAlign='left'}
+        if(o.k=='gate'){const a=P(o.x-o.w/2,o.y+o.h/2,o.z),b=P(o.x+o.w/2,o.y-o.h/2,o.z),th=o.t*p.s;
+          c.shadowColor='#ff2b3e';c.shadowBlur=Math.min(25,th);c.strokeStyle='#ff2b3e';c.lineWidth=Math.max(2,th);c.strokeRect(a.X+th/2,a.Y+th/2,b.X-a.X-th,b.Y-a.Y-th);c.shadowBlur=0;
+          c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=Math.max(1,th*.25);c.strokeRect(a.X+th/2,a.Y+th/2,b.X-a.X-th,b.Y-a.Y-th);
+          if(th>3){c.fillStyle='#fff';c.font=`${th*.75}px "Russo One",sans-serif`;c.textAlign='center';c.fillText('+50',(a.X+b.X)/2,a.Y+th*.8);c.textAlign='left'}}
         if(o.k=='balloon'){const r=o.r*p.s,a=o.c?'#f7ecee':'#e11d2e',b=o.c?'#e11d2e':'#f7ecee';c.fillStyle=a;c.beginPath();c.ellipse(p.X,p.Y-r*.15,r,r*1.15,0,0,7);c.fill();c.fillStyle=b;c.beginPath();c.ellipse(p.X,p.Y-r*.15,r*.35,r*1.15,0,0,7);c.fill();
           c.strokeStyle='#2a0a10';c.lineWidth=Math.max(1,4*p.s);c.beginPath();c.moveTo(p.X-r*.6,p.Y+r*.75);c.lineTo(p.X-r*.2,p.Y+r*1.3);c.moveTo(p.X+r*.6,p.Y+r*.75);c.lineTo(p.X+r*.2,p.Y+r*1.3);c.stroke();c.fillStyle='#5a2a1a';c.fillRect(p.X-r*.25,p.Y+r*1.28,r*.5,r*.35)}
         if(o.k=='bird'){const r=o.r*p.s,f=Math.sin(o.ph)*r*.5;c.strokeStyle='#0b0306';c.lineWidth=Math.max(1.5,10*p.s);c.lineCap='round';c.beginPath();c.moveTo(p.X-r,p.Y-f);c.quadraticCurveTo(p.X-r*.4,p.Y-r*.3,p.X,p.Y+r*.15);c.quadraticCurveTo(p.X+r*.4,p.Y-r*.3,p.X+r,p.Y-f);c.stroke()}
@@ -109,7 +121,7 @@ function plane(api){
       gauge(W*.19,'',null,(x,y)=>{c.save();c.beginPath();c.arc(x,y,22,0,7);c.clip();c.translate(x,y);c.rotate(-bank);c.fillStyle=col(sM);c.fillRect(-30,-30,60,30+pitch*.3);c.fillStyle=col(gT);c.fillRect(-30,pitch*.3,60,30);c.restore();c.strokeStyle='#ffc857';c.lineWidth=2;c.beginPath();c.moveTo(x-12,y);c.lineTo(x-4,y);c.moveTo(x+4,y);c.lineTo(x+12,y);c.stroke()});
       gauge(W*.81,'LEVEL',lvl+1,()=>{});
       gauge(W*.92,'KNOTS',Math.round(speed/10),()=>{});
-      c.font='22px "Russo One",sans-serif';for(const p of pops){c.fillStyle=`rgba(255,200,87,${p.t})`;c.fillText('+25',W/2,H/2-40-(.8-p.t)*50)}
+      c.font='22px "Russo One",sans-serif';for(const p of pops){c.fillStyle=`rgba(255,200,87,${p.t})`;c.fillText('+'+p.v,W/2,H/2-40-(.8-p.t)*50)}
       if(banner&&banner.t>0){const a=Math.min(1,banner.t*1.5);c.fillStyle=`rgba(8,3,4,${.55*a})`;c.beginPath();c.roundRect(W/2-170,H*.17,340,70,14);c.fill();
         c.fillStyle=`rgba(255,255,255,${a})`;c.font='30px "Russo One",sans-serif';c.fillText(banner.a,W/2,H*.17+34);c.fillStyle=`rgba(255,200,87,${a})`;c.font='15px Outfit,sans-serif';c.fillText(banner.b,W/2,H*.17+56)}
       c.textAlign='left'}
@@ -118,7 +130,7 @@ function plane(api){
 
 CRIMZO.add({id:'plane',name:'Plane Pilot',cat:'Flying',isNew:true,make:plane,
   blurb:'Fly a red stunt plane from the cockpit. Every 100 points the sky changes colour and new obstacles appear.',
-  how:'Point the mouse or drag your finger where you want to fly, or use the arrow keys. Golden rings are worth 25. Each level adds something new: towers, enemy jets, storm clouds and giant blimps. Light clouds are safe.',score:'Score',
+  how:'Point the mouse or drag your finger where you want to fly, or use the arrow keys. Fly through golden rings (+25), small ring trails (+15 each), moving blue rings (+40) and red neon gates (+50, don\'t clip the frame!). Each level adds something new: towers, enemy jets, storm clouds and giant blimps. Light clouds are safe.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="110" fill="#4a0d18" opacity=".6"/><circle cx="220" cy="108" r="40" fill="#ffc8a0" opacity=".3"/><path d="M200 108 A20 20 0 0 1 240 108Z" fill="#ffd9dd"/>
      <path d="M0 108 L30 90 L60 108 L95 85 L130 108 L170 92 L205 108 L250 88 L290 108 L320 95 L320 108Z" fill="#3a0a12"/>
