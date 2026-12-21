@@ -34,7 +34,7 @@ function match(api){
   };
 }
 
-CRIMZO.add({id:'match',name:'Card Match',cat:'Puzzle',make:match,blurb:'Flip cards and find all eight pairs in as few moves as possible.',how:'Click or tap two cards. Matching pairs stay up. Fewer moves earns a bigger bonus.',score:'Score',
+CRIMZO.add({id:'match',ctl:{pc:[['Click','Flip a card']],touch:[['Tap','Flip a card']]},name:'Card Match',cat:'Puzzle',make:match,blurb:'Flip cards and find all eight pairs in as few moves as possible.',how:'Click or tap two cards. Matching pairs stay up. Fewer moves earns a bigger bonus.',score:'Score',
   art:()=>frame('match',
     `<g transform="rotate(-8 160 100)">${[[50,40,0],[115,40,1],[180,40,0],[245,40,2],[50,110,3],[115,110,0],[180,110,1],[245,110,0]].map(([x,y,f])=>f?`<rect x="${x-28}" y="${y-30}" width="56" height="62" rx="9" fill="#1d0a0f" stroke="#ff4757" stroke-width="2"/>${f==1?`<path d="M${x} ${y-14} L${x+14} ${y+12} L${x-14} ${y+12}Z" fill="#ff4757"/>`:f==2?`<circle cx="${x}" cy="${y}" r="14" fill="#f7ecee"/>`:`<rect x="${x-12}" y="${y-12}" width="24" height="24" fill="#ff4757" transform="rotate(45 ${x} ${y})"/>`}`:`<rect x="${x-28}" y="${y-30}" width="56" height="62" rx="9" fill="#c4162a"/><rect x="${x-21}" y="${y-23}" width="42" height="48" rx="6" fill="none" stroke="#ff8a95" stroke-width="1.5" opacity=".6"/><path d="M${x-5} ${y-8} L${x+8} ${y} L${x-5} ${y+8}Z" fill="#0b0507" opacity=".6"/>`).join('')}</g>`)
 });

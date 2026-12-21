@@ -50,7 +50,7 @@ function hopper(api){
   };
 }
 
-CRIMZO.add({id:'hopper',name:'Sky Hopper',cat:'Arcade',make:hopper,blurb:'Flap a tiny red bird through the pillars of a midnight city.',how:'Tap, click, Space or Up to flap. Each pillar you pass is a point.',score:'Pillars',
+CRIMZO.add({id:'hopper',ctl:{pc:[['Space / Click','Flap']],touch:[['Tap','Flap']]},name:'Sky Hopper',cat:'Arcade',make:hopper,blurb:'Flap a tiny red bird through the pillars of a midnight city.',how:'Tap, click, Space or Up to flap. Each pillar you pass is a point.',score:'Pillars',
   art:()=>frame('hopper',
     `<circle cx="165" cy="40" r="22" fill="#ffd9dd" opacity=".9"/><circle cx="157" cy="35" r="5" fill="#f0bcc2"/>
      <path d="M0 170 L0 140 L20 140 L20 120 L45 120 L45 150 L70 150 L70 110 L95 110 L95 145 L130 145 L130 125 L160 125 L160 150 L320 150 L320 170Z" fill="#26070d"/>

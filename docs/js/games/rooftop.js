@@ -158,7 +158,7 @@ function rooftop(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'rooftop',name:'Rooftop Run',cat:'Action',isNew:true,make:rooftop,
+CRIMZO.add({id:'rooftop',ctl:{pc:[['← →','Change lane'],['↑ / Space','Jump'],['↓','Slide']],touch:[['◀ ▶ or swipe','Change lane'],['▲ or tap','Jump'],['▼ or swipe down','Slide']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['▼','ArrowDown'],['▲','ArrowUp']]},name:'Rooftop Run',cat:'Action',isNew:true,make:rooftop,
   blurb:'First-person parkour across city rooftops at sunset. Leap the gaps, slide under pipes, dodge chimneys and grab the coins as the speed keeps rising.',
   how:'You see through the runner\'s eyes. Swipe left or right (or press the left and right arrows) to change lane. Swipe up, tap or press Up / Space to jump. Swipe down or press Down to slide. Jump over gaps and crates, slide under the yellow pipes, and move around chimneys. Each metre is 1 point and each coin is 10.',score:'Score',
   art:()=>frame('rooftop',`<rect width="320" height="200" fill="#e0533a" opacity=".45"/><circle cx="200" cy="70" r="26" fill="#ffe7a8"/>

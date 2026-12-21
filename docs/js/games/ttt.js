@@ -32,7 +32,7 @@ function ttt(api){
   };
 }
 
-CRIMZO.add({id:'ttt',name:'Tic Tac Toe',cat:'Strategy',make:ttt,blurb:'Beat the CPU at the classic grid game and build a win streak.',how:'You are X and move first. Wins add to your streak, draws replay, a loss ends the run.',score:'Streak',
+CRIMZO.add({id:'ttt',ctl:{pc:[['Click','Place your X']],touch:[['Tap','Place your X']]},name:'Tic Tac Toe',cat:'Strategy',make:ttt,blurb:'Beat the CPU at the classic grid game and build a win streak.',how:'You are X and move first. Wins add to your streak, draws replay, a loss ends the run.',score:'Streak',
   art:()=>frame('ttt',
     `<g stroke="#e11d2e" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M127 30 V170 M193 30 V170 M70 77 H250 M70 123 H250"/></g>
      <g stroke="#ff4757" stroke-width="9" stroke-linecap="round"><path d="M85 40 l28 28 M113 40 l-28 28 M146 86 l28 28 M174 86 l-28 28 M212 132 l28 28 M240 132 l-28 28"/></g>

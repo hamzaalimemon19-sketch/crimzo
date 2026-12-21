@@ -42,47 +42,94 @@ function drawGrid(){
 }
 
 let run=null;
+const DEV=[['phone','Phone','<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],['tablet','iPad','<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M11 17.5h2"/>'],['pc','Computer','<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>']];
+const autoDev=()=>matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=700?'tablet':'phone'):'pc';
+const isFS=()=>document.body.classList.contains('fsmode');
+function enterFS(land){document.body.classList.add('fsmode');const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rq.call(el,{navigationUI:'hide'});r?.then?.(()=>screen.orientation?.lock?.(land?'landscape':'portrait').catch(()=>{})).catch(()=>{})}catch(e){}}}
+function exitFS(){document.body.classList.remove('fsmode');if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fsmode')});
+document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)document.body.classList.remove('fsmode')});
 function play(g){
   const r=store.get('recent',[]).filter(i=>i!=g.id);r.unshift(g.id);store.set('recent',r.slice(0,6));
+  let dev=store.get('device',null)||autoDev();
+  const land=0;
   app.innerHTML=`
   <a class="back" href="#">← All games</a>
   <div class="gwrap">
-    <div class="housing">
-      <div class="hud"><h1>${g.name}</h1><div class="pills"><div class="pill"><span>${g.score}</span><b id="sc">0</b></div><div class="pill"><span>Best</span><b id="bs">${best(g.id)}</b></div></div></div>
-      <div class="screen"><canvas id="cv"></canvas>
-        <div class="over" id="ov"><h2 id="ot">${g.name}</h2><p id="op">${g.blurb}</p><div class="sc" id="os" hidden></div><button class="cta" id="go">Play</button><p style="font-size:14px">or press Space</p></div>
+    <div class="mainc">
+    <section class="cover" id="cover">
+      <div class="cbg">${g.art()}</div><div class="cshade"></div>
+      ${[...Array(10)].map((_,i)=>`<i class="spark" style="left:${(i*41)%100}%;animation-delay:${-(i*.9)%9}s;animation-duration:${6+(i%4)}s"></i>`).join('')}
+      <div class="cin">
+        <div class="cleft">
+          <span class="tag"><b>${esc(g.cat.toUpperCase())}</b> Free · no download</span>
+          <h1 class="ctitle">${g.name}</h1>
+          <p class="cblurb">${g.blurb}</p>
+          ${best(g.id)?`<div class="cbest">Your best: <b>${best(g.id)}</b></div>`:''}
+          <div class="devh">Choose your device</div>
+          <div class="devs" role="group" aria-label="Choose your device">${DEV.map(([id,n,ic])=>`<button data-d="${id}" aria-pressed="${id==dev}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
+          <div class="ctls" id="ctl"></div>
+          <button class="cta big pulse" id="go">${PLAYI}Play</button>
+        </div>
+        <div class="cart">${g.art()}</div>
+      </div>
+    </section>
+    <div class="housing" id="hs" hidden>
+      <div class="hud"><h1>${g.name}</h1><div class="pills"><div class="pill"><span>${g.score}</span><b id="sc">0</b></div><div class="pill"><span>Best</span><b id="bs">${best(g.id)}</b></div>
+        <button class="hbtn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></div></div>
+      <div class="screen" data-land="${g.make?'':''}"><canvas id="cv"></canvas>
+        <div class="pad" id="pad" hidden><div class="padl"></div><div class="padr"></div></div>
+        <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button>
+        <div class="rot">↻ Turn your device sideways for a bigger game</div>
+        <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
     </div>
+    </div>
     <aside class="side">
-      <div class="box"><h3>How to play</h3><p>${g.how}</p><div class="ctrl"><button id="rs">Restart</button><button id="fs">Full screen</button></div></div>
+      <div class="box"><h3>How to play</h3><p>${g.how}</p><div class="ctrl"><button id="rs">Restart</button><button id="fs2">Full screen</button></div></div>
       <div class="box"><h3>More games</h3>${GAMES.filter(x=>x!=g).map(x=>`<a class="mini" href="#play-${x.id}">${x.art()}<span><b>${x.name}</b><br><small style="color:var(--mute)">${x.cat}</small></span></a>`).join('')}</div>
     </aside>
   </div>`;
-  const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov');
-  const st={state:'ready',score:0};
+  const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),cover=$('#cover'),hs=$('#hs'),pad=$('#pad');
+  const st={state:'cover',score:0};
   const hud=()=>{$('#sc').textContent=st.score};
+  const showCtl=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];$('#ctl').innerHTML=list.map(([k,v])=>`<div class="ck"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
+    app.querySelectorAll('.devs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
+  showCtl();app.querySelectorAll('.devs button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
   const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
-    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#op').textContent=g.score;$('#os').hidden=false;$('#os').textContent=st.score;$('#go').textContent='Play again';ov.hidden=false}};
+    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false}};
   const G=g.make(api);
-  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=G.w*dpr;cv.height=G.h*dpr;cv.style.aspectRatio=G.w+'/'+G.h;ctx.scale(dpr,dpr);
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=G.w*dpr;cv.height=G.h*dpr;cv.style.setProperty('--ar',G.w/G.h);ctx.scale(dpr,dpr);
+  $('.screen').dataset.land=G.w>G.h?'1':'0';
   G.mount?.($('.screen'),cv);
   G.reset();
-  const start=()=>{G.reset();st.score=0;hud();st.state='play';ov.hidden=true;cv.focus?.()};
-  $('#go').onclick=start;$('#rs').onclick=start;
-  $('#fs').onclick=()=>{const el=$('.screen');(el.requestFullscreen?.()||Promise.resolve()).catch(()=>{})};
+  // touch buttons
+  const mkPad=(el,list)=>{el.innerHTML='';for(const [lab,code] of list||[]){const b=document.createElement('button');b.textContent=lab;b.setAttribute('aria-label',code.replace('Arrow',''));
+    const up=e=>{e.preventDefault();if(b.classList.contains('on')){b.classList.remove('on');if(st.state=='play')G.key?.(code,false)}};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);b.classList.add('on');if(st.state=='play')G.key?.(code,true)});
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
+  mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
+  const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
+    if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.()};
+  const menu=()=>{exitFS();st.state='cover';ov.hidden=true;pad.hidden=true;hs.hidden=true;cover.hidden=false;G.ended?.();scrollTo(0,0)};
+  $('#go').onclick=start;$('#again').onclick=start;$('#rs').onclick=start;$('#menu').onclick=menu;
+  const fsToggle=()=>{if(st.state=='cover')start();if(isFS())exitFS();else enterFS(G.w>G.h)};
+  $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;$('#fsx').onclick=()=>exitFS();
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.w,(e.clientY-r.top)/r.height*G.h]};
   for(const [ev,t] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']])
     cv.addEventListener(ev,e=>{if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
   let last=0,raf;
   // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
-  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
+  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden)G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
-  run={g:G,st,start,stop(){cancelAnimationFrame(raf);G.destroy?.()}};
+  run={g:G,st,start,stop(){cancelAnimationFrame(raf);G.destroy?.();exitFS()}};
 }
 
 addEventListener('keydown',e=>{if(!run)return;const k=e.code;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&e.target.tagName!='INPUT')e.preventDefault();
   if(run.st.state!='play'){if((k=='Space'||k=='Enter')&&e.target.tagName!='BUTTON'&&e.target.tagName!='INPUT')run.start();return}
+  if(k=='Escape'&&isFS()){exitFS();return}
   run.g.key?.(k,true)});
 addEventListener('keyup',e=>{if(run&&run.st.state=='play')run.g.key?.(e.code,false)});
 

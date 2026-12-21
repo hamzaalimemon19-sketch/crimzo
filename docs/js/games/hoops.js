@@ -117,7 +117,7 @@ function hoops(api){
       if(t<4&&!ball.fly&&made==0){c.textAlign='center';c.font='17px Outfit,sans-serif';c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(W/2-270,117,540,34,10);c.fill();c.fillStyle='#fff';c.fillText('Point the line at the hoop. Further away = more power. Let go to shoot!',W/2,140);c.textAlign='left'}}};
 }
 
-CRIMZO.add({id:'hoops',name:'Hoop Shot',cat:'Sports',isNew:true,make:hoops,
+CRIMZO.add({id:'hoops',ctl:{pc:[['Move mouse','Aim the line'],['Click','Shoot']],touch:[['Touch & slide','Aim the line'],['Let go','Shoot']]},name:'Hoop Shot',cat:'Sports',isNew:true,make:hoops,
   blurb:'Shoot hoops in a packed arena. Swishes, streaks and a moving hoop. How many can you sink in 60 seconds?',
   how:'Touch the screen (or move the mouse) and a line comes out of the ball. Point the line at the hoop: the further your finger is from the ball, the harder the throw. The dots show where the ball will go. Let go (or click) to shoot. A basket is 2 points, a swish (no rim) is 3. Make 3 in a row to go ON FIRE for double points. The hoop moves every 5 baskets.',score:'Points',
   art:()=>frame('hoops',`<rect y="140" width="320" height="60" fill="#9a6234"/><path d="M0 150 H320" stroke="#fff" stroke-width="2" opacity=".6"/><rect y="118" width="320" height="22" fill="#e11d2e"/>
