@@ -54,10 +54,11 @@ function play(g){
   const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov');
   const st={state:'ready',score:0};
   const hud=()=>{$('#sc').textContent=st.score};
-  const api={add(n){st.score+=n;hud()},end(){if(st.state!='play')return;st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
-    $('#bs').textContent=best(g.id);$('#ot').textContent=st.score>b&&st.score>0?'New best!':'Game over';$('#op').textContent=g.score;$('#os').hidden=false;$('#os').textContent=st.score;$('#go').textContent='Play again';ov.hidden=false}};
+  const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
+    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#op').textContent=g.score;$('#os').hidden=false;$('#os').textContent=st.score;$('#go').textContent='Play again';ov.hidden=false}};
   const G=g.make(api);
   const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=G.w*dpr;cv.height=G.h*dpr;cv.style.aspectRatio=G.w+'/'+G.h;ctx.scale(dpr,dpr);
+  G.mount?.($('.screen'),cv);
   G.reset();
   const start=()=>{G.reset();st.score=0;hud();st.state='play';ov.hidden=true;cv.focus?.()};
   $('#go').onclick=start;$('#rs').onclick=start;
@@ -69,7 +70,7 @@ function play(g){
   // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
   const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
-  run={g:G,st,start,stop(){cancelAnimationFrame(raf)}};
+  run={g:G,st,start,stop(){cancelAnimationFrame(raf);G.destroy?.()}};
 }
 
 addEventListener('keydown',e=>{if(!run)return;const k=e.code;
