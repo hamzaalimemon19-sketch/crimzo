@@ -12,10 +12,12 @@ function ski(api){
       c.fillStyle='rgba(255,255,255,.92)';c.beginPath();c.moveTo(cx,y-14);c.lineTo(cx-w*.55,y+6);c.quadraticCurveTo(cx-w*.2,y+3,cx,y+8);c.quadraticCurveTo(cx+w*.15,y+2,cx+w*.4,y+4);c.closePath();c.fill()}}));
   let t,sp,x,vx,steer,target,objs,dist,gates,air,airV,airH,dead,deadT,deadMsg,trail,parts,flakes,score,keys,nextY,combo,pops,snowY,lean,lastGate;
   const pop=(text,col,x,y,size=24)=>pops.push({text,col,x,y,t:0,size});
-  const spawnRow=(y)=>{const diff=Math.min(1,dist/4000),r=Math.random();
-    if(r<.33){const gw=150-diff*55,gx=60+gw/2+Math.random()*(W-120-gw);objs.push({k:'gate',x:gx,y,w:gw,col:Math.random()<.5?'#e11d2e':'#2a6fe0',done:0})}
+  const spawnRow=(y)=>{const diff=Math.min(1,dist/3000),r=Math.random();
+    if(dist>600&&Math.random()<.12+diff*.12){const gw=130-diff*35,gx=50+gw/2+Math.random()*(W-100-gw);for(const o of objs)if((o.k=='tree'||o.k=='rock')&&Math.abs(o.y-y)<90&&Math.abs(o.x-gx)<gw)o.y=-999;for(let xx=14;xx<W;xx+=34)if(Math.abs(xx-gx)>gw/2)objs.push({k:'tree',x:xx+Math.random()*8,y:y+Math.random()*14,v:rnd(3),s:.85+Math.random()*.25});return}
+    if(dist>900&&Math.random()<.18+diff*.15){const dir=Math.random()<.5?1:-1;objs.push({k:'npc',x:dir>0?-30:W+30,y:y+40,vx:dir*(70+Math.random()*80+diff*60),col:['#2a6fe0','#1fa36a','#ffb000','#8a3ad8'][rnd(4)],ph:Math.random()*6})}
+    if(r<.33){const gw=140-diff*60,gx=60+gw/2+Math.random()*(W-120-gw);objs.push({k:'gate',x:gx,y,w:gw,col:Math.random()<.5?'#e11d2e':'#2a6fe0',done:0})}
     else if(r<.42&&dist>500)objs.push({k:'ramp',x:60+Math.random()*(W-120),y});
-    const n=1+(Math.random()<.4+diff*.5?1:0)+(Math.random()<diff*.6?1:0);
+    const n=2+(Math.random()<.5+diff*.4?1:0)+(Math.random()<diff*.8?1:0)+(Math.random()<diff*.5?1:0);
     for(let i=0;i<n;i++){const ox=20+Math.random()*(W-40),oy=y+60+Math.random()*80;if(objs.some(o=>o.k!='tree'&&o.k!='rock'&&Math.abs(o.x-ox)<(o.w||60)/2+40&&Math.abs(o.y-oy)<90))continue;
       objs.push(Math.random()<.75?{k:'tree',x:ox,y:oy,v:rnd(3),s:.8+Math.random()*.45}:{k:'rock',x:ox,y:oy,s:.8+Math.random()*.5,seed:Math.random()})}
     if(Math.random()<.25)objs.push({k:'tree',x:Math.random()<.5?10+Math.random()*25:W-10-Math.random()*25,y:y+Math.random()*100,v:rnd(3),s:1+Math.random()*.3})};
@@ -36,17 +38,18 @@ function ski(api){
       for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}parts=parts.filter(p=>p.t<p.l);
       if(dead){deadT+=dt;sp*=Math.max(0,1-dt*4);if(deadT>1.4)return api.end(deadMsg)}
       else{let st=0;if(keys.L)st-=1;if(keys.R)st+=1;if(target!=null&&!keys.L&&!keys.R)st=clamp((target-x)/60,-1,1);
-        steer+=(st-steer)*Math.min(1,dt*7);const maxS=Math.min(620,250+t*9);sp+=(maxS*(1-Math.abs(steer)*.28)-sp)*Math.min(1,dt*.9);
+        steer+=(st-steer)*Math.min(1,dt*7);const maxS=Math.min(780,270+t*11);sp+=(maxS*(1-Math.abs(steer)*.28)-sp)*Math.min(1,dt*.9);
         if(!air){vx=steer*sp*.75;x=clamp(x+vx*dt,14,W-14);if(Math.abs(steer)>.55&&Math.random()<dt*30)parts.push({x:x-steer*8,y:SY+14,vx:-steer*120+(Math.random()-.5)*60,vy:-sp*.25,t:0,l:.5,r:2+Math.random()*3})}
         else{x=clamp(x+vx*dt*.8,14,W-14);airH+=airV*dt;airV-=900*dt;if(airH<=0){airH=0;air=0;for(let i=0;i<14;i++)parts.push({x,y:SY+10,vx:(Math.random()-.5)*200,vy:-Math.random()*100,t:0,l:.5,r:3});pop('Nice jump! +20','#2a6fe0',x,SY-40,18);score+=20;api.add(20)}}
         lean+=(steer-lean)*Math.min(1,dt*8);
         const m=Math.floor(dist/30);const d0=dist;dist+=sp*dt;const m1=Math.floor(dist/30);if(m1>m){api.add(m1-m);score+=m1-m}}
-      const dy=sp*dt;snowY=(snowY+dy)%512;for(const o of objs)o.y-=dy;for(const p of trail)p[1]-=dy;for(const p of parts)p.y-=dy*.3;
-      nextY-=dy;while(nextY<H+300){spawnRow(nextY);nextY+=150+Math.random()*60}
-      objs=objs.filter(o=>o.y>-120);
+      const dy=sp*dt;snowY=(snowY+dy)%512;for(const o of objs){o.y-=dy;if(o.k=='npc'){o.x+=o.vx*dt;o.ph+=dt*6}}for(const p of trail)p[1]-=dy;for(const p of parts)p.y-=dy*.3;
+      nextY-=dy;while(nextY<H+300){spawnRow(nextY);nextY+=Math.max(105,140+Math.random()*50-dist/3000*25)}
+      objs=objs.filter(o=>o.y>-120&&o.x>-60&&o.x<W+60);
       if(!dead&&!air)for(const o of objs){const ddy=o.y-SY;
         if(o.k=='tree'&&Math.abs(ddy)<10*o.s&&Math.abs(o.x-x)<14*o.s+6)crash('You hit a tree!');
         if(o.k=='rock'&&Math.abs(ddy)<9*o.s&&Math.abs(o.x-x)<16*o.s+5)crash('You hit a rock!');
+        if(o.k=='npc'&&Math.abs(ddy)<16&&Math.abs(o.x-x)<20)crash('You crashed into a skier!');
         if(o.k=='ramp'&&Math.abs(ddy)<8&&Math.abs(o.x-x)<30){air=1;airV=420+sp*.35;airH=1;vx=steer*sp*.5}}
       for(const o of objs)if(o.k=='gate'&&!o.done&&o.y<SY){o.done=1;if(!dead&&Math.abs(o.x-x)<o.w/2){gates++;combo++;const pts=10*Math.min(5,combo);score+=pts;api.add(pts);o.ok=1;pop((combo>1?'x'+Math.min(5,combo)+' ':'')+'+'+pts,'#6cff9a',o.x,SY-30,22)}else{if(combo>1)pop('Missed gate','#ff6b5b',o.x,SY-30,18);combo=0;o.ok=-1}}
       if(!air&&!dead&&t%0.02<dt)trail.push([x,SY+20,lean]);trail=trail.filter(p=>p[1]>-20);
@@ -62,6 +65,9 @@ function ski(api){
       const drawObj=(o)=>{if(o.k=='tree'){const s=o.s;c.drawImage(TREE[o.v],o.x-40*s,o.y-104*s,80*s,110*s)}
         else if(o.k=='rock'){const s=o.s;const g=c.createLinearGradient(o.x-18*s,o.y-20*s,o.x+18*s,o.y);g.addColorStop(0,'#9aa1ad');g.addColorStop(1,'#4a505c');c.fillStyle=g;c.beginPath();c.moveTo(o.x-20*s,o.y+4);c.lineTo(o.x-14*s,o.y-12*s);c.lineTo(o.x-2*s,o.y-20*s);c.lineTo(o.x+12*s,o.y-14*s);c.lineTo(o.x+20*s,o.y+4);c.closePath();c.fill();
           c.fillStyle='#fff';c.beginPath();c.moveTo(o.x-14*s,o.y-12*s);c.lineTo(o.x-2*s,o.y-20*s);c.lineTo(o.x+12*s,o.y-14*s);c.quadraticCurveTo(o.x,o.y-11*s,o.x-14*s,o.y-12*s);c.fill()}
+        else if(o.k=='npc'){c.fillStyle='rgba(60,80,130,.25)';c.beginPath();c.ellipse(o.x+6,o.y+10,14,22,0,0,7);c.fill();c.save();c.translate(o.x,o.y);c.rotate(Math.sign(o.vx)*-.9);
+          for(const sd of [-1,1]){c.fillStyle='#333';c.beginPath();c.roundRect(sd*6-2.5,-18,5,40,2);c.fill()}c.fillStyle=o.col;c.beginPath();c.ellipse(0,-6,11,10,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,-16,7,0,7);c.fill();c.restore();
+          c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<3;i++){c.beginPath();c.arc(o.x-Math.sign(o.vx)*(16+i*8),o.y+8+Math.sin(o.ph+i)*3,3-i*.6,0,7);c.fill()}}
         else if(o.k=='ramp'){c.fillStyle='rgba(60,80,130,.25)';c.beginPath();c.ellipse(o.x+6,o.y+8,36,9,0,0,7);c.fill();const g=c.createLinearGradient(0,o.y-26,0,o.y+6);g.addColorStop(0,'#c98a4a');g.addColorStop(1,'#7a4a20');c.fillStyle=g;
           c.beginPath();c.moveTo(o.x-30,o.y+6);c.lineTo(o.x-24,o.y-24);c.lineTo(o.x+24,o.y-24);c.lineTo(o.x+30,o.y+6);c.closePath();c.fill();c.fillStyle='#ffc857';for(let i=0;i<4;i++)c.fillRect(o.x-24+i*14,o.y-24,7,4);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(o.x-24,o.y-20,48,2)}
         else if(o.k=='gate'){const ok=o.ok==1?'#6cff9a':o.ok==-1?'rgba(0,0,0,.2)':null;for(const s of [-1,1]){const fx=o.x+s*o.w/2;c.fillStyle='rgba(60,80,130,.22)';c.beginPath();c.ellipse(fx+12,o.y+3,16,4,.3,0,7);c.fill();
@@ -86,7 +92,7 @@ function ski(api){
 
 CRIMZO.add({id:'ski',name:'Slope Rush',cat:'Sports',isNew:true,make:ski,
   blurb:'Race down a snowy mountain. Ski through the flag gates, fly off ramps and dodge the trees as you go faster and faster.',
-  how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree or a rock ends the run.',score:'Points',
+  how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree, a rock or another skier ends the run. It gets faster and busier the further you go.',score:'Points',
   art:()=>frame('ski',`<rect width="320" height="200" fill="#eef5fd"/><path d="M0 60 Q160 40 320 70" stroke="#d5e2f2" stroke-width="30" fill="none"/>
     ${[[40,80],[270,60],[230,150],[60,170]].map(([x,y])=>`<path d="M${x} ${y-40} l18 34 h-36z M${x} ${y-22} l22 34 h-44z" fill="#1d5a32"/><path d="M${x} ${y-40} l-9 18 q9 -4 9 3z" fill="#fff"/>`).join('')}
     <path d="M120 120 V86 M200 120 V86" stroke="#333" stroke-width="3"/><path d="M120 86 l-18 6 l18 6z M200 86 l18 6 l-18 6z" fill="#e11d2e"/>
