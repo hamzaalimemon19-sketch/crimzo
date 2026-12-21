@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://hamzaalimemon19-sketch.github.io/crimzo/sitemap.xml
