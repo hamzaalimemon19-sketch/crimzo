@@ -64,9 +64,10 @@ function play(g){
   $('#fs').onclick=()=>{const el=$('.screen');(el.requestFullscreen?.()||Promise.resolve()).catch(()=>{})};
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.w,(e.clientY-r.top)/r.height*G.h]};
   for(const [ev,t] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']])
-    cv.addEventListener(ev,e=>{if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!['bricks','meteor','racer','plane'].includes(g.id)&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
+    cv.addEventListener(ev,e=>{if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
   let last=0,raf;
-  const loop=t=>{const dt=Math.min(.033,last?(t-last)/1000:0);last=t;if(st.state=='play')G.step(dt);G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
+  // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
+  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
   run={g:G,st,start,stop(){cancelAnimationFrame(raf)}};
 }

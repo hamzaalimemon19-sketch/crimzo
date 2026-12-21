@@ -3,7 +3,7 @@ function bricks(api){
   let px,bx,by,vx,vy,list,lives,level,keys={},stuck;
   const mk=()=>{list=[];for(let r=0;r<6;r++)for(let i=0;i<8;i++)list.push({x:15+i*57,y:80+r*26,w:51,h:20,r,hit:false})};
   const serve=()=>{stuck=.8;bx=px;by=545;const a=-Math.PI/2+(Math.random()-.5)*.8,sp=340+level*35;vx=Math.cos(a)*sp;vy=Math.sin(a)*sp};
-  return {w:W,h:H,
+  return {w:W,h:H,hover:true,
     reset(){px=240;lives=3;level=0;mk();serve()},
     step(dt){if(keys.L)px-=520*dt;if(keys.R)px+=520*dt;px=clamp(px,45,W-45);
       if(stuck>0){stuck-=dt;bx=px;by=545;return}

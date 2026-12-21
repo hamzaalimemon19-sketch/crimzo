@@ -1,7 +1,7 @@
 function meteor(api){
   const W=400,H=600,SY=535; let x,tx,rocks,t,el,acc,keys={};
   const stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:20+Math.random()*80,r:Math.random()*1.6+.3}));
-  return {w:W,h:H,
+  return {w:W,h:H,hover:true,
     reset(){x=tx=200;rocks=[];t=.5;el=0;acc=0},
     step(dt){el+=dt;if(keys.L)tx-=400*dt;if(keys.R)tx+=400*dt;tx=clamp(tx,20,W-20);x+=(tx-x)*Math.min(1,dt*14);
       for(const s of stars){s.y+=s.s*dt*(1+el/30);if(s.y>H){s.y=0;s.x=Math.random()*W}}

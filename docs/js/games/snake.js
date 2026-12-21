@@ -1,30 +1,63 @@
+// Ember Snake: a smooth, free-moving snake. The body follows the exact path the head took.
 function snake(api){
-  const N=20,C=20; let s,d,nd,food,t,spd,touch,pulse=0;
-  const place=()=>{do{food={x:rnd(N),y:rnd(N)}}while(s.some(p=>p.x==food.x&&p.y==food.y))};
-  const turn=(x,y)=>{if(x==-d.x&&y==-d.y)return; nd={x,y}};
-  return {w:400,h:400,
-    reset(){s=[{x:8,y:10},{x:7,y:10},{x:6,y:10}];d={x:1,y:0};nd=d;t=0;spd=.12;place()},
-    step(dt){t+=dt;while(t>=spd){t-=spd;d=nd;const h={x:s[0].x+d.x,y:s[0].y+d.y};
-      if(h.x<0||h.y<0||h.x>=N||h.y>=N||s.slice(0,-1).some(p=>p.x==h.x&&p.y==h.y))return api.end();
-      s.unshift(h);if(h.x==food.x&&h.y==food.y){api.add(1);spd=Math.max(.06,spd-.003);place()}else s.pop()}},
-    key(k,down){if(!down)return;const m={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]}[k];if(m)turn(...m)},
-    ptr(type,x,y){if(type=='down')touch={x,y};else if(type=='move'&&touch){const dx=x-touch.x,dy=y-touch.y;if(Math.hypot(dx,dy)>22){Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy));touch={x,y}}}else if(type=='up')touch=null},
-    draw(c,dt){pulse+=dt*4;c.fillStyle='#12070a';c.fillRect(0,0,400,400);c.fillStyle='#180a0e';
-      for(let i=0;i<N;i++)for(let j=0;j<N;j++)if((i+j)%2)c.fillRect(i*C,j*C,C,C);
-      const fx=food.x*C+10,fy=food.y*C+10,g=c.createRadialGradient(fx,fy,1,fx,fy,22);g.addColorStop(0,'rgba(255,177,74,.7)');g.addColorStop(1,'rgba(255,71,87,0)');
-      c.fillStyle=g;c.fillRect(fx-24,fy-24,48,48);c.fillStyle='#ffb14a';c.beginPath();c.arc(fx,fy,6+Math.sin(pulse),0,7);c.fill();c.fillStyle='#fff3c4';c.beginPath();c.arc(fx,fy,3,0,7);c.fill();
-      s.forEach((p,i)=>{const k=i/Math.max(1,s.length-1);c.fillStyle=`rgb(${255-k*100|0},${59-k*43|0},${78-k*44|0})`;c.beginPath();c.roundRect(p.x*C+1.5,p.y*C+1.5,C-3,C-3,i?5:7);c.fill()});
-      const h=s[0];c.fillStyle='#fff';const ex=d.y?[5,15]:[d.x>0?13:7,d.x>0?13:7],ey=d.x?[5,15]:[d.y>0?13:7,d.y>0?13:7];
-      for(let i=0;i<2;i++){c.beginPath();c.arc(h.x*C+ex[i],h.y*C+ey[i],3.2,0,7);c.fill()}
-      c.fillStyle='#111';for(let i=0;i<2;i++){c.beginPath();c.arc(h.x*C+ex[i]+d.x,h.y*C+ey[i]+d.y,1.6,0,7);c.fill()}}
+  const W=480,H=480,R=11,TURN=5.2,EDGE=8;
+  let hx,hy,ang,target,speed,len,path,food,drag,mouse,pulse=0,sparks=[];
+  const DIRS={ArrowUp:-Math.PI/2,KeyW:-Math.PI/2,ArrowDown:Math.PI/2,KeyS:Math.PI/2,ArrowLeft:Math.PI,KeyA:Math.PI,ArrowRight:0,KeyD:0};
+  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const place=()=>{for(let k=0;k<60;k++){food={x:40+Math.random()*(W-80),y:40+Math.random()*(H-80)};if(!path.some(p=>Math.hypot(p.x-food.x,p.y-food.y)<40))return}};
+  return {w:W,h:H,hover:true,
+    reset(){hx=150;hy=240;ang=target=0;speed=150;len=110;path=[];for(let i=60;i>=0;i--)path.push({x:hx-i*2,y:hy});drag=null;mouse=null;sparks=[];place()},
+    step(dt){
+      if(mouse)target=Math.atan2(mouse.y-hy,mouse.x-hx);
+      const d=wrap(target-ang),m=TURN*dt;ang+=Math.abs(d)<m?d:Math.sign(d)*m;
+      hx+=Math.cos(ang)*speed*dt;hy+=Math.sin(ang)*speed*dt;path.push({x:hx,y:hy});
+      // keep only as much path as the snake is long
+      let tot=0,i=path.length-1;for(;i>0;i--){tot+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y);if(tot>len)break}
+      if(i>0)path.splice(0,i-1);
+      if(hx<EDGE+R||hy<EDGE+R||hx>W-EDGE-R||hy>H-EDGE-R)return api.end();
+      // bumping into your own body (skip the part right behind the head)
+      tot=0;for(let j=path.length-1;j>0;j--){const a=path[j],b=path[j-1];tot+=Math.hypot(a.x-b.x,a.y-b.y);if(tot>R*5&&Math.hypot(b.x-hx,b.y-hy)<R*1.5)return api.end()}
+      if(Math.hypot(food.x-hx,food.y-hy)<R+11){api.add(1);len+=26;speed=Math.min(250,speed+3.5);
+        for(let k=0;k<14;k++){const a=Math.random()*7,v=60+Math.random()*120;sparks.push({x:food.x,y:food.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.5})}place()}
+      for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt}sparks=sparks.filter(s=>s.t>0)},
+    key(k,down){if(down&&k in DIRS){target=DIRS[k];mouse=null}},
+    ptr(type,x,y){
+      if(type=='down'){drag={x,y};mouse=null}
+      else if(type=='up')drag=null;
+      else if(drag){const dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>10){target=Math.atan2(dy,dx);drag={x:drag.x+dx*.5,y:drag.y+dy*.5}}}
+      else mouse={x,y}},
+    draw(c,dt){
+      pulse+=dt*4;
+      c.fillStyle='#12070a';c.fillRect(0,0,W,H);
+      c.fillStyle='rgba(255,71,87,.07)';for(let x=24;x<W;x+=32)for(let y=24;y<H;y+=32){c.beginPath();c.arc(x,y,1.6,0,7);c.fill()}
+      c.strokeStyle='#e11d2e';c.lineWidth=4;c.shadowColor='#e11d2e';c.shadowBlur=14;c.beginPath();c.roundRect(EDGE,EDGE,W-EDGE*2,H-EDGE*2,14);c.stroke();c.shadowBlur=0;
+      const g=c.createRadialGradient(food.x,food.y,1,food.x,food.y,30);g.addColorStop(0,'rgba(255,177,74,.6)');g.addColorStop(1,'rgba(255,71,87,0)');c.fillStyle=g;c.fillRect(food.x-30,food.y-30,60,60);
+      c.fillStyle='#ffb14a';c.beginPath();c.arc(food.x,food.y,8+Math.sin(pulse)*1.5,0,7);c.fill();c.fillStyle='#fff3c4';c.beginPath();c.arc(food.x,food.y,3.5,0,7);c.fill();
+      for(const s of sparks){c.fillStyle=`rgba(255,177,74,${s.t*2})`;c.fillRect(s.x-2,s.y-2,4,4)}
+      // body: smooth strokes along the path
+      c.lineCap='round';c.lineJoin='round';
+      const line=()=>{c.beginPath();c.moveTo(path[0].x,path[0].y);for(let i=1;i<path.length;i++)c.lineTo(path[i].x,path[i].y)};
+      line();c.strokeStyle='#5a0812';c.lineWidth=R*2+5;c.stroke();
+      line();c.strokeStyle='#e11d2e';c.lineWidth=R*2;c.stroke();
+      line();c.strokeStyle='rgba(255,140,150,.35)';c.lineWidth=R*.7;c.stroke();
+      let acc=0;c.fillStyle='#ff6b78';for(let i=path.length-1;i>0;i--){acc+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y);if(acc>=18){acc=0;c.beginPath();c.arc(path[i].x,path[i].y,2.6,0,7);c.fill()}}
+      // head
+      c.save();c.translate(hx,hy);c.rotate(ang);
+      if(Math.sin(pulse*1.7)>.3){c.strokeStyle='#ff9aa4';c.lineWidth=2;c.beginPath();c.moveTo(R,0);c.lineTo(R+9,0);c.lineTo(R+13,-3);c.moveTo(R+9,0);c.lineTo(R+13,3);c.stroke()}
+      c.fillStyle='#ff3b4e';c.beginPath();c.ellipse(1,0,R+3,R+1,0,0,7);c.fill();
+      for(const s of[-1,1]){c.fillStyle='#fff';c.beginPath();c.arc(4,s*6,4,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(5.5,s*6,2,0,7);c.fill()}
+      c.restore()}
   };
 }
 
-CRIMZO.add({id:'snake',name:'Ember Snake',cat:'Arcade',make:snake,blurb:'Eat glowing embers to grow. Don\'t hit the walls or your own tail.',how:'Arrow keys or WASD on desktop, swipe on phones.',score:'Embers',
+CRIMZO.add({id:'snake',name:'Ember Snake',cat:'Arcade',make:snake,
+  blurb:'Slither around and eat glowing embers to grow. Don\'t hit the walls or your own tail.',
+  how:'Move the mouse and the snake follows it. On a phone, drag your finger in the direction you want to go. Arrow keys or WASD work too.',score:'Embers',
   art:()=>frame('snake',
-    `${Array.from({length:8},(_,i)=>Array.from({length:13},(_,j)=>(i+j)%2?`<rect x="${j*25}" y="${i*25}" width="25" height="25" fill="#fff" opacity=".025"/>`:'').join('')).join('')}
-     <circle cx="250" cy="60" r="26" fill="#ff4757" opacity=".25"/><circle cx="250" cy="60" r="11" fill="#ffb14a"/><circle cx="250" cy="60" r="6" fill="#fff3c4"/>
-     <path d="M30 160 C 80 160 80 110 130 110 S 180 150 220 120 S 230 70 205 70" fill="none" stroke="#9e1022" stroke-width="26" stroke-linecap="round"/>
-     <path d="M30 160 C 80 160 80 110 130 110 S 180 150 220 120 S 230 70 205 70" fill="none" stroke="#ff3b4e" stroke-width="18" stroke-linecap="round" stroke-dasharray="2 22"/>
-     <circle cx="205" cy="70" r="17" fill="#ff3b4e"/><circle cx="210" cy="63" r="5" fill="#fff"/><circle cx="211" cy="63" r="2.5" fill="#111"/><circle cx="198" cy="63" r="5" fill="#fff"/><circle cx="199" cy="63" r="2.5" fill="#111"/>`)
+    `${Array.from({length:8},(_,i)=>Array.from({length:13},(_,j)=>`<circle cx="${j*25+12}" cy="${i*25+12}" r="1.5" fill="#ff4757" opacity=".15"/>`).join('')).join('')}
+     <circle cx="250" cy="60" r="26" fill="#ff4757" opacity=".25"/><circle cx="250" cy="60" r="11" fill="#ffb14a"/><circle cx="250" cy="60" r="5" fill="#fff3c4"/>
+     <path d="M30 160 C 80 160 80 110 130 110 S 180 150 220 120 S 230 70 205 70" fill="none" stroke="#5a0812" stroke-width="26" stroke-linecap="round"/>
+     <path d="M30 160 C 80 160 80 110 130 110 S 180 150 220 120 S 230 70 205 70" fill="none" stroke="#e11d2e" stroke-width="21" stroke-linecap="round"/>
+     <path d="M30 160 C 80 160 80 110 130 110 S 180 150 220 120 S 230 70 205 70" fill="none" stroke="#ff8a95" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+     <circle cx="205" cy="70" r="15" fill="#ff3b4e"/><circle cx="198" cy="63" r="4.5" fill="#fff"/><circle cx="197" cy="62" r="2.2" fill="#111"/><circle cx="212" cy="66" r="4.5" fill="#fff"/><circle cx="211" cy="65" r="2.2" fill="#111"/>`)
 });
