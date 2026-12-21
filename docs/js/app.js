@@ -8,7 +8,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Views ---------- */
 const PLAYI='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5l11 6.5-11 6.5z" fill="#fff"/></svg>';
-const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<span class="shine"></span><span class="playb">${PLAYI}</span>${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
+const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
 const ICON={All:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Sports:'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20',Action:'M13 2L4 14h7l-1 8 9-12h-7z',Flying:'M2 16l20-8-6 10-4-3-4 5v-5z',Racing:'M4 21V4h12l-2 4 2 4H6',Arcade:'M6 9h12a4 4 0 014 4v2a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-2a4 4 0 014-4zM8 11v4M6 13h4',Puzzle:'M4 4h6v3a2 2 0 104 0V4h6v6h-3a2 2 0 100 4h3v6h-6v-3a2 2 0 10-4 0v3H4z',Strategy:'M9 3h6v4l2 2v2H7V9l2-2zM8 11h8l1 8H7zM5 19h14v2H5z'};
 let slideT=null,slide=0;
 function home(){
@@ -21,7 +21,7 @@ function home(){
     ${feat.map((f,i)=>`<div class="slide${i==slide?' on':''}" aria-hidden="${i!=slide}">
       <div class="copy"><span class="tag"><b>FEATURED</b> ${f.cat}</span><h1>${f.name}</h1><p>${f.blurb}</p>
         <div class="btns"><a class="cta" href="#play-${f.id}" tabindex="${i==slide?0:-1}">${PLAYI}Play now</a><span class="free">100% free · no download</span></div></div>
-      <a class="art" href="#play-${f.id}" tabindex="-1" aria-label="Play ${f.name}">${f.art()}</a></div>`).join('')}
+      <a class="art" href="#play-${f.id}" tabindex="-1" aria-label="Play ${f.name}">${f.art()}<img class="pst" data-p="${f.id}" alt=""></a></div>`).join('')}
     <div class="dots">${feat.map((f,i)=>`<button aria-label="Show ${f.name}" aria-pressed="${i==slide}" data-i="${i}"><span></span></button>`).join('')}</div>
   </section>
   <div class="perks"><div><b>${GAMES.length}</b><span>free games</span></div><div><b>0</b><span>downloads</span></div><div><b>1 tap</b><span>to start playing</span></div><div><b>Phone + PC</b><span>works everywhere</span></div></div>
@@ -38,9 +38,10 @@ function home(){
 }
 function drawGrid(){
   const list=GAMES.filter(g=>(cat=='All'||g.cat==cat)&&(g.name+' '+g.cat+' '+g.blurb).toLowerCase().includes(query));
-  const el=$('#grid');if(el)el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">No games match “${esc(query)}”.</p>`;
+  const el=$('#grid');if(el)el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">No games match “${esc(query)}”.</p>`;fillP();
 }
 
+const fillP=()=>{const im=[...document.querySelectorAll('img.pst[data-p]:not([src])')];let i=0;const f=()=>{const el=im[i++];if(!el)return;if(el.isConnected&&CRIMZO.poster){const u=CRIMZO.poster(el.dataset.p);if(u){el.onload=()=>el.classList.add('ok');el.src=u}}requestAnimationFrame(f)};requestAnimationFrame(f)};
 let run=null;
 const DEV=[['phone','Phone','<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],['tablet','iPad','<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M11 17.5h2"/>'],['pc','Computer','<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>']];
 const autoDev=()=>matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=700?'tablet':'phone'):'pc';
@@ -59,7 +60,7 @@ function play(g){
   <div class="gwrap">
     <div class="mainc">
     <section class="cover" id="cover">
-      <div class="cbg">${g.art()}</div><div class="cshade"></div>
+      <div class="cbg"><img class="pst kb" data-p="${g.id}" alt=""></div><div class="cshade"></div><div class="cbadge"><img src="icons/icon.svg" alt="" width="34" height="34"><span>CRIM<b>ZO</b></span></div>
       ${[...Array(10)].map((_,i)=>`<i class="spark" style="left:${(i*41)%100}%;animation-delay:${-(i*.9)%9}s;animation-duration:${6+(i%4)}s"></i>`).join('')}
       <div class="cin">
         <div class="cleft">
@@ -72,7 +73,6 @@ function play(g){
           <div class="ctls" id="ctl"></div>
           <button class="cta big pulse" id="go">${PLAYI}Play</button>
         </div>
-        <div class="cart">${g.art()}</div>
       </div>
     </section>
     <div class="housing" id="hs" hidden>
@@ -88,7 +88,7 @@ function play(g){
     </div>
     <aside class="side">
       <div class="box"><h3>How to play</h3><p>${g.how}</p><div class="ctrl"><button id="rs">Restart</button><button id="fs2">Full screen</button></div></div>
-      <div class="box"><h3>More games</h3>${GAMES.filter(x=>x!=g).map(x=>`<a class="mini" href="#play-${x.id}">${x.art()}<span><b>${x.name}</b><br><small style="color:var(--mute)">${x.cat}</small></span></a>`).join('')}</div>
+      <div class="box"><h3>More games</h3>${GAMES.filter(x=>x!=g).map(x=>`<a class="mini" href="#play-${x.id}"><span class="mth">${x.art()}<img class="pst" data-p="${x.id}" alt=""></span><span><b>${x.name}</b><br><small style="color:var(--mute)">${x.cat}</small></span></a>`).join('')}</div>
     </aside>
   </div>`;
   const cv=$('#cv'),ctx=cv.getContext('2d'),ov=$('#ov'),cover=$('#cover'),hs=$('#hs'),pad=$('#pad');
@@ -137,7 +137,7 @@ const app=$('#app');
 function route(){
   run?.stop();run=null;clearInterval(slideT);
   const m=location.hash.match(/^#play-(\w+)$/),g=m&&GAMES.find(x=>x.id==m[1]);
-  if(g)play(g);else home();
+  if(g)play(g);else home();fillP();
   scrollTo(0,0);
 }
 $('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();if(location.hash.startsWith('#play-'))location.hash='';else home()});

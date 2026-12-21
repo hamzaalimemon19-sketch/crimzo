@@ -95,7 +95,7 @@ function archery(api){
       if(can)arrowShape(c,bx+ca*12,by+sa*12,aim,58+pb*.4);
       if(v){c.setLineDash([3,7]);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();let x=bx,y=by,vx=v.vx,vy=v.vy;c.moveTo(x,y);for(let i=0;i<22;i++){vx+=wind*.02;vy+=GR*.02;x+=vx*.02;y+=vy*.02;c.lineTo(x,y)}c.stroke();c.setLineDash([])}
       if(v){const col=v.q>300?'#ff4757':v.q>170?'#ffc857':'#6cff9a';c.save();c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=3;c.beginPath();c.moveTo(ORG[0],ORG[1]);c.lineTo(drag.x,drag.y);c.stroke();c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.arc(drag.x,drag.y,drag.down?9:6,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore()}
-      if(arrow){c.strokeStyle=arrow.fire?'rgba(255,140,40,.7)':'rgba(255,255,255,.35)';c.lineWidth=arrow.fire?4:2;c.beginPath();arrow.trail.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();
+      if(arrow){
         if(arrow.fire){c.fillStyle='rgba(255,150,40,.8)';c.shadowColor='#ff7a1a';c.shadowBlur=16;c.beginPath();c.arc(arrow.x,arrow.y,5,0,7);c.fill();c.shadowBlur=0}arrowShape(c,arrow.x,arrow.y,arrow.a)}
       for(const p of parts){c.fillStyle=p.c;c.globalAlpha=1-p.t/.7;c.fillRect(p.x,p.y,3,3)}c.globalAlpha=1;
       // HUD
