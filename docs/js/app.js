@@ -7,7 +7,7 @@ const best=id=>store.get('best-'+id,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Views ---------- */
-const card=g=>`<a class="card" href="#play-${g.id}">${g.art()}<div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
+const card=g=>`<a class="card" href="#play-${g.id}">${g.art()}<div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:g.isNew?'<span class="best new">New</span>':''}</div></a>`;
 
 function home(){
   const f=GAMES[0];
@@ -30,7 +30,7 @@ function home(){
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;home()});
 }
 function drawGrid(){
-  const list=GAMES.filter(g=>(cat=='All'||g.cat==cat)&&g.name.toLowerCase().includes(query));
+  const list=GAMES.filter(g=>(cat=='All'||g.cat==cat)&&(g.name+' '+g.cat+' '+g.blurb).toLowerCase().includes(query));
   const el=$('#grid');if(el)el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">No games match “${esc(query)}”.</p>`;
 }
 

@@ -38,6 +38,7 @@ h2{font:400 26px/1.1 var(--disp);margin:34px 0 14px}
 .card h3{margin:0;font:400 18px/1.2 var(--disp)}
 .card small{color:var(--mute);font-size:13px}
 .best{flex:none;font-size:13px;font-weight:600;background:#3a0f17;color:#ffb3bb;border-radius:999px;padding:3px 10px}
+.new{background:var(--red);color:#fff}
 .row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .row .card{flex:0 0 200px;scroll-snap-align:start}
 .empty{color:var(--mute);padding:30px 0}

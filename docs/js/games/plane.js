@@ -1,4 +1,4 @@
-// Sky Ace: first-person flying from the cockpit. Fly through golden rings, dodge balloons and birds.
+// Plane Pilot: first-person flying from the cockpit. Fly through golden rings, dodge balloons and birds.
 function plane(api){
   const W=640,H=400,F=470,XR=700,YMIN=70,YMAX=620,FAR=5200;
   let cx,cy,tx,ty,bank,pitch,speed,objs,t,acc,dist,keys={},path,fog,gold,pops,prop=0;
@@ -77,8 +77,8 @@ function plane(api){
   };
 }
 
-CRIMZO.add({id:'plane',name:'Sky Ace',cat:'Flying',make:plane,
-  blurb:'Fly from the cockpit of a red stunt plane. Thread golden rings and dodge balloons and birds.',
+CRIMZO.add({id:'plane',name:'Plane Pilot',cat:'Flying',isNew:true,make:plane,
+  blurb:'Fly a red stunt plane from the cockpit. Thread golden rings and dodge balloons and birds.',
   how:'Point the mouse or drag your finger where you want to fly, or use the arrow keys. Each golden ring is worth 25. Clouds are safe to fly through.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="110" fill="#4a0d18" opacity=".6"/><circle cx="220" cy="108" r="40" fill="#ffc8a0" opacity=".3"/><path d="M200 108 A20 20 0 0 1 240 108Z" fill="#ffd9dd"/>

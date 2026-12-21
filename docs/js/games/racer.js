@@ -15,10 +15,14 @@ function racer(api){
     if(i%60==30)s.deco.push({k:'sign',off:i%120==30?-1.9:1.9})});
   let pos,speed,max,px,tx,keys={},cars,coins,acc,sky,shake,steer,flash;
   const segAt=z=>segs[Math.floor(z/SEG)%N];
+  // traffic: all cars cruise at the same speed and are placed so one lane is always open
+  const LANE=[-.66,0,.66],LSP=[.36,.36,.36],sd=(a,b)=>{let d=(a-b)%LEN;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;return d};
+  const spawnCar=z=>{z=(z%LEN+LEN)%LEN;const ok=[0,1,2].filter(l=>!cars.some(c=>c.l==l&&Math.abs(sd(c.z,z))<1100)&&new Set(cars.filter(c=>Math.abs(sd(c.z,z))<1500).map(c=>c.l).concat(l)).size<3);
+    if(ok.length){const l=ok[rnd(ok.length)];cars.push({z,l,off:LANE[l],col:COLS[rnd(COLS.length)]})}};
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
     reset(){pos=0;speed=0;max=11000;px=tx=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
-      for(let i=0;i<34;i++)cars.push({z:3000+i*LEN/34+Math.random()*1500,off:[-.66,0,.66][rnd(3)],v:.22+Math.random()*.28,col:COLS[rnd(COLS.length)]});
+      for(let z=2600;z<DRAW*SEG;z+=650+Math.random()*800){spawnCar(z);if(Math.random()<.55)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
       max=Math.min(17000,max+dt*45);
@@ -32,7 +36,8 @@ function racer(api){
       const before=px;px+=(tx-px)*Math.min(1,dt*5);px-=s.curve*dt*pct*pct*.55;px=clamp(px,-2.2,2.2);
       steer+=(clamp((px-before)/dt*.6+s.curve*.08*pct,-1,1)-steer)*Math.min(1,dt*8);
       sky+=s.curve*pct*dt*.004;shake=off?pct:0;flash=Math.max(0,flash-dt);
-      for(const c of cars){c.z=(c.z+c.v*max*dt)%LEN;const r=rel(c.z);if(r<340&&r>40&&Math.abs(c.off-px)<.44)return api.end()}
+      for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);if(r<340&&r>40&&Math.abs(c.off-px)<.44)return api.end()}
+      const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}
       for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);flash=.35;o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
     key(k,down){if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS')keys.B=down},
@@ -89,31 +94,47 @@ function racer(api){
       // speed streaks
       if(pct>.6){c.strokeStyle=`rgba(255,220,225,${(pct-.6)*.5})`;c.lineWidth=2;for(let k=0;k<10;k++){const a=(k/10)*Math.PI*2+pos*.0007,r1=120+((pos*.05+k*53)%160);c.beginPath();c.moveTo(W/2+Math.cos(a)*r1,H/2+Math.sin(a)*r1*.6);c.lineTo(W/2+Math.cos(a)*(r1+40),H/2+Math.sin(a)*(r1+40)*.6);c.stroke()}}
       c.restore();
-      // ---- cockpit ----
+      // ---- inside the car ----
       if(flash){c.fillStyle=`rgba(255,177,74,${flash*.4})`;c.fillRect(0,0,W,H)}
-      const hg=c.createLinearGradient(0,H*.74,0,H);hg.addColorStop(0,'#ff4757');hg.addColorStop(1,'#8e0f1d');c.fillStyle=hg;
-      c.beginPath();c.moveTo(W*.1,H);c.quadraticCurveTo(W*.2,H*.76,W*.5,H*.75);c.quadraticCurveTo(W*.8,H*.76,W*.9,H);c.fill();
-      c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(W*.47,H*.752);c.lineTo(W*.53,H*.752);c.lineTo(W*.56,H);c.lineTo(W*.44,H);c.fill();
-      c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(W*.5,H*.78,W*.25,H*.02,0,0,7);c.fill();
-      c.fillStyle='#0b0406';c.beginPath();c.moveTo(0,H);c.lineTo(0,H*.86);c.quadraticCurveTo(W*.5,H*.8,W,H*.86);c.lineTo(W,H);c.fill();
-      c.strokeStyle='#e11d2e';c.lineWidth=3;c.beginPath();c.moveTo(0,H*.86);c.quadraticCurveTo(W*.5,H*.8,W,H*.86);c.stroke();
-      c.fillStyle='#0b0406';c.beginPath();c.moveTo(0,0);c.lineTo(W*.07,0);c.lineTo(0,H*.75);c.fill();c.beginPath();c.moveTo(W,0);c.lineTo(W*.93,0);c.lineTo(W,H*.75);c.fill();c.fillRect(0,0,W,H*.035);
-      c.fillStyle='#160609';c.beginPath();c.roundRect(W*.42,H*.035,W*.16,H*.07,6);c.fill();c.fillStyle='#3a0d16';c.beginPath();c.roundRect(W*.43,H*.045,W*.14,H*.05,4);c.fill();
-      // speedometer
-      const gx=W*.14,gy=H*.95;c.fillStyle='#160609';c.beginPath();c.arc(gx,gy,48,Math.PI,0);c.fill();c.strokeStyle='#3a0d16';c.lineWidth=2;c.stroke();
-      c.strokeStyle='#e11d2e';c.lineWidth=4;c.beginPath();c.arc(gx,gy,40,Math.PI,Math.PI*(1+pct));c.stroke();
-      const na=Math.PI*(1+pct);c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(gx,gy);c.lineTo(gx+Math.cos(na)*36,gy+Math.sin(na)*36);c.stroke();
-      c.fillStyle='#f7ecee';c.font='18px "Russo One",sans-serif';c.textAlign='center';c.fillText(Math.round(speed/11000*260),W*.86,H*.95);c.font='11px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText('km/h',W*.86,H*.985);
-      // steering wheel
-      c.save();c.translate(W/2,H*1.05);c.rotate(steer*.9);c.strokeStyle='#1a0a0e';c.lineWidth=16;c.beginPath();c.arc(0,0,92,Math.PI*1.05,Math.PI*1.95);c.stroke();
-      c.strokeStyle='#e11d2e';c.lineWidth=4;c.beginPath();c.arc(0,0,92,Math.PI*1.45,Math.PI*1.55);c.stroke();
-      c.strokeStyle='#1a0a0e';c.lineWidth=12;c.beginPath();c.moveTo(-84,-30);c.lineTo(-20,-14);c.moveTo(84,-30);c.lineTo(20,-14);c.stroke();
-      c.fillStyle='#22090f';c.beginPath();c.arc(0,0,30,0,7);c.fill();c.fillStyle='#e11d2e';c.beginPath();c.moveTo(-6,-14);c.lineTo(8,-8);c.lineTo(-6,-2);c.fill();c.restore();c.textAlign='left'}
+      // roof, pillars, mirror
+      c.fillStyle='#0b0406';c.beginPath();c.moveTo(0,0);c.lineTo(W*.08,0);c.lineTo(W*.01,H*.72);c.lineTo(0,H*.72);c.fill();c.beginPath();c.moveTo(W,0);c.lineTo(W*.92,0);c.lineTo(W*.99,H*.72);c.lineTo(W,H*.72);c.fill();
+      c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,H*.04);c.quadraticCurveTo(W/2,H*.075,0,H*.04);c.fill();
+      c.fillStyle='#1a080c';c.fillRect(W/2-3,H*.04,6,H*.03);c.beginPath();c.roundRect(W*.41,H*.065,W*.18,H*.075,8);c.fill();
+      const mg=c.createLinearGradient(0,H*.07,0,H*.135);mg.addColorStop(0,'#5a0b16');mg.addColorStop(1,'#1d0a0e');c.fillStyle=mg;c.beginPath();c.roundRect(W*.42,H*.075,W*.16,H*.055,5);c.fill();
+      // dashboard
+      const dg=c.createLinearGradient(0,H*.74,0,H);dg.addColorStop(0,'#1c0a0e');dg.addColorStop(1,'#080304');c.fillStyle=dg;
+      c.beginPath();c.moveTo(0,H);c.lineTo(0,H*.8);c.quadraticCurveTo(W*.25,H*.74,W*.5,H*.735);c.quadraticCurveTo(W*.75,H*.74,W,H*.8);c.lineTo(W,H);c.fill();
+      c.strokeStyle='#e11d2e';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(0,H*.815);c.quadraticCurveTo(W*.25,H*.755,W*.5,H*.75);c.quadraticCurveTo(W*.75,H*.755,W,H*.815);c.stroke();c.setLineDash([]);
+      for(const vx of[W*.12,W*.88]){c.fillStyle='#0b0406';c.beginPath();c.roundRect(vx-30,H*.83,60,22,8);c.fill();c.strokeStyle='#2a0d12';c.lineWidth=2;for(let k=1;k<4;k++){c.beginPath();c.moveTo(vx-26,H*.83+k*5.5);c.lineTo(vx+26,H*.83+k*5.5);c.stroke()}}
+      c.fillStyle='#0b0406';c.beginPath();c.roundRect(W*.72,H*.86,W*.12,H*.1,6);c.fill();c.fillStyle='#3a0d16';c.beginPath();c.roundRect(W*.73,H*.87,W*.1,H*.08,4);c.fill();
+      c.fillStyle='#ff4757';c.font='11px "Russo One",sans-serif';c.textAlign='center';c.fillText('CRIMZO',W*.78,H*.92);c.fillStyle='#bfa5aa';c.font='9px Outfit,sans-serif';c.fillText('RADIO 99.1',W*.78,H*.945);
+      // instrument cluster behind the wheel
+      c.fillStyle='#120608';c.beginPath();c.moveTo(W*.31,H);c.lineTo(W*.31,H*.8);c.quadraticCurveTo(W*.5,H*.7,W*.69,H*.8);c.lineTo(W*.69,H);c.fill();
+      const dial=(x,y,r,v,lab,red)=>{c.fillStyle='#050203';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#3a0d16';c.lineWidth=2;c.stroke();
+        for(let k=0;k<=10;k++){const a=Math.PI*.75+k/10*Math.PI*1.5;c.strokeStyle=red&&k>7?'#ff4757':'#bfa5aa';c.lineWidth=k%5?1:2;c.beginPath();c.moveTo(x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78);c.lineTo(x+Math.cos(a)*r*.92,y+Math.sin(a)*r*.92);c.stroke()}
+        const a=Math.PI*.75+clamp(v,0,1)*Math.PI*1.5;c.strokeStyle='#ff4757';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8);c.stroke();
+        c.fillStyle='#e11d2e';c.beginPath();c.arc(x,y,3.5,0,7);c.fill();c.fillStyle='#bfa5aa';c.font='8px Outfit,sans-serif';c.fillText(lab,x,y+r*.55)};
+      const rpm=(pct*5.3)%1*.75+.2;
+      dial(W*.42,H*.86,34,pct,'km/h',false);dial(W*.58,H*.86,34,rpm,'x1000',true);
+      c.fillStyle='#f7ecee';c.font='17px "Russo One",sans-serif';c.fillText(Math.round(speed/11000*260),W*.5,H*.84);c.fillStyle='#ff4757';c.font='10px "Russo One",sans-serif';c.fillText(String(Math.min(6,1+Math.floor(pct*5.3))),W*.5,H*.875);
+      // steering wheel with gloved hands
+      c.save();c.translate(W/2,H*1.02);c.rotate(steer*.9);
+      c.strokeStyle='#120608';c.lineWidth=22;c.beginPath();c.arc(0,0,118,0,7);c.stroke();
+      c.strokeStyle='#241014';c.lineWidth=14;c.beginPath();c.arc(0,0,118,0,7);c.stroke();
+      c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=3;c.beginPath();c.arc(0,0,122,Math.PI*1.1,Math.PI*1.9);c.stroke();
+      c.strokeStyle='#e11d2e';c.lineWidth=12;c.beginPath();c.arc(0,0,118,Math.PI*1.47,Math.PI*1.53);c.stroke();
+      c.fillStyle='#160709';for(const sgn of[-1,1]){c.beginPath();c.moveTo(sgn*24,-12);c.lineTo(sgn*110,-16);c.lineTo(sgn*110,10);c.lineTo(sgn*24,14);c.fill()}
+      c.beginPath();c.moveTo(-14,20);c.lineTo(-10,110);c.lineTo(10,110);c.lineTo(14,20);c.fill();
+      c.fillStyle='#1d0a0e';c.beginPath();c.arc(0,0,34,0,7);c.fill();c.strokeStyle='#3a0d16';c.lineWidth=2;c.stroke();
+      c.fillStyle='#e11d2e';c.beginPath();c.roundRect(-12,-12,24,24,6);c.fill();c.fillStyle='#0b0507';c.beginPath();c.moveTo(-4,-7);c.lineTo(7,0);c.lineTo(-4,7);c.fill();
+      for(const sgn of[-1,1]){c.save();c.rotate(sgn*-.95);c.translate(0,-118);c.fillStyle='#3a0d16';c.beginPath();c.ellipse(0,0,19,15,0,0,7);c.fill();c.fillStyle='#5a1520';c.beginPath();c.ellipse(0,-6,15,7,0,0,7);c.fill();
+        c.fillStyle='#2a0a10';c.beginPath();c.roundRect(-14,8,28,26,6);c.fill();c.restore()}
+      c.restore();c.textAlign='left'}
   };
 }
 
-CRIMZO.add({id:'racer',name:'Redline Rush',cat:'Racing',make:racer,
-  blurb:'Drive from the driver\'s seat down a midnight highway full of curves, hills and traffic.',
+CRIMZO.add({id:'racer',name:'Redline Rush',cat:'Racing',isNew:true,make:racer,
+  blurb:'Car racing from the driver\'s seat. Speed down a midnight highway full of curves, hills and traffic.',
   how:'Steer with the mouse, your finger or the arrow keys. Down brakes. Stay on the road to keep your speed, dodge cars and grab gold coins for 50 points.',score:'Score',
   art:()=>frame('racer',
     `<rect width="320" height="200" fill="#5a0b16" opacity=".35"/><circle cx="250" cy="34" r="14" fill="#ffd9dd"/>
