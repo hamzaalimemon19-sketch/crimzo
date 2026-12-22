@@ -35,7 +35,7 @@ function plane(api){
     const RING=[[19.35,.08,.1],[19.05,.11,.5],[18.55,.15,.88],[17.85,.21,1.27],[17.0,.27,1.58],[16.0,.31,1.82],[14.8,.32,1.96],[13,.3,2.0],[8,.3,2.0],[3,.3,2.0],[-2,.3,2.0],[-6,.3,2.0],[-8.5,.33,1.97],[-10.5,.42,1.86],[-12.3,.58,1.64],[-14,.8,1.36],[-15.5,1.03,1.05],[-16.8,1.27,.72],[-17.8,1.43,.42],[-18.6,1.55,.16]],N=24;
     for(let j=0;j<RING.length-1;j++){const [z0,y0,r0]=RING[j],[z1,y1,r1]=RING[j+1];
       for(let k=0;k<N;k++){const a0=k*2*Math.PI/N,a1=(k+1)*2*Math.PI/N,am=(a0+a1)/2,s=Math.sin(am),zm=(z0+z1)/2;
-        let c=WH,liv=0;if(s<-.55)c=BEL;else if(s<-.3)c=[222,224,229];else if(Math.abs(s)<.15&&zm>-15&&zm<15.5){c=LIV;liv=1}else if(zm>16.2&&zm<17.5&&s>.2&&s<.72&&Math.abs(Math.cos(am))>.25)c=GLS;
+        const th=zm>17?-2:-.08-.72*Math.max(0,Math.min(1,(zm+12)/27));let c=WH,liv=0;if(s<th){c=LIV;liv=1}else if(s<th+.16&&zm<16.5){c=[96,160,240]}else if(zm>16.2&&zm<17.5&&s>.2&&s<.72&&Math.abs(Math.cos(am))>.25)c=GLS;
         add([[r0*Math.cos(a0),y0+r0*Math.sin(a0),z0],[r1*Math.cos(a0),y1+r1*Math.sin(a0),z1],[r1*Math.cos(a1),y1+r1*Math.sin(a1),z1],[r0*Math.cos(a1),y0+r0*Math.sin(a1),z0]],c,[Math.cos(am),Math.sin(am),0],'b',{liv})}}
     const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
     for(const s of [-1,1]){
@@ -48,7 +48,7 @@ function plane(api){
       add([pt(1,0,1),pt(1,1,1),pt(1,1,0),pt(1,0,0)],GRY,[s,0,0],'w',{side:s});
       add([pt(1,0,1),[s*17.1,2.2,-8.3],[s*17.1,2.2,-9.2],pt(1,.85,1)],LIV,[s,0,0],'w',{side:s,liv:1});add([pt(1,0,1),[s*17.1,2.2,-8.3],[s*17.1,2.2,-9.2],pt(1,.85,1)],LIV,[-s,0,0],'w',{side:s,liv:1});
       const ex=s*6.2,ey=-1.55,er=1.15;for(let k=0;k<14;k++){const a0=k*2*Math.PI/14,a1=(k+1)*2*Math.PI/14,am=(a0+a1)/2;
-        add([[ex+er*Math.cos(a0),ey+er*Math.sin(a0),5.8],[ex+er*.9*Math.cos(a0),ey+er*.9*Math.sin(a0),1.2],[ex+er*.9*Math.cos(a1),ey+er*.9*Math.sin(a1),1.2],[ex+er*Math.cos(a1),ey+er*Math.sin(a1),5.8]],k==3||k==4?LIV:[222,224,230],[Math.cos(am),Math.sin(am),0],'e',{side:s,liv:k==3||k==4?1:0});
+        add([[ex+er*Math.cos(a0),ey+er*Math.sin(a0),5.8],[ex+er*.9*Math.cos(a0),ey+er*.9*Math.sin(a0),1.2],[ex+er*.9*Math.cos(a1),ey+er*.9*Math.sin(a1),1.2],[ex+er*Math.cos(a1),ey+er*Math.sin(a1),5.8]],[232,234,240],[Math.cos(am),Math.sin(am),0],'e',{side:s});
         add([[ex+er*.9*Math.cos(a0),ey+er*.9*Math.sin(a0),1.2],[ex,ey,.2],[ex+er*.9*Math.cos(a1),ey+er*.9*Math.sin(a1),1.2]],[110,110,116],[Math.cos(am),Math.sin(am),-.6],'e',{side:s})}
       add([...Array(14)].map((_,k)=>[ex+er*.96*Math.cos(k*2*Math.PI/14),ey+er*.96*Math.sin(k*2*Math.PI/14),5.81]),DK,[0,0,1],'e',{side:s});
       add([[ex,ey+.9,1.8],[ex,ey+.9,5.2],[ex,-.6,3.8],[ex,-.6,1.2]],GRY,[s,0,0],'e',{side:s});add([[ex,ey+.9,1.8],[ex,ey+.9,5.2],[ex,-.6,3.8],[ex,-.6,1.2]],GRY,[-s,0,0],'e',{side:s});
@@ -62,7 +62,7 @@ function plane(api){
         gp(gx-.13,gx+.13,-3.1,-1.3,-.85,-.55,[170,170,176]);gp(gx-.6,gx+.6,-3.0,-2.86,-1.2,-.2,[120,122,128]);
         for(const wz of [-1.2,-.2])for(const wx of [-.42,.42])wheel(gx+wx,-3.22,wz,.48,.17);
         if(s>0){gp(-.1,.1,-3.2,-1.6,14.35,14.55,[170,170,176]);for(const wx of [-.2,.2])wheel(wx,-3.36,14.45,.34,.11)}}}
-    add([[-.24,1.8,-11.8],[.24,1.8,-11.8],[.2,8.6,-17],[-.2,8.6,-17]],[215,30,48],[0,.5,1],'b',{liv:1});
+    add([[-.24,1.8,-11.8],[.24,1.8,-11.8],[.2,8.6,-17],[-.2,8.6,-17]],[24,90,205],[0,.5,1],'b',{liv:1});
     // decals drawn on top of the skin: cabin windows, doors, cockpit frame, engine spinners
     const dec=(s,a,z,hw,hh,c,r=2.03,y0=.3)=>{const ca=Math.cos(a)*s,sa=Math.sin(a),cx=ca*r,cy=y0+sa*r,tx=-sa*s,ty=Math.cos(a);
       add([[cx-tx*hh,cy-ty*hh,z-hw],[cx+tx*hh,cy+ty*hh,z-hw],[cx+tx*hh,cy+ty*hh,z+hw],[cx-tx*hh,cy-ty*hh,z+hw]],c,[ca,sa,0],'b',{bias:.6})};
@@ -71,7 +71,7 @@ function plane(api){
       dec(sd,.12,-1.6,.32,.55,[214,216,222]);
       const ex=sd*6.2,ey=-1.55;for(let k=0;k<8;k++){const a0=k*Math.PI/4,a1=(k+1)*Math.PI/4;add([[ex+.38*Math.cos(a0),ey+.38*Math.sin(a0),5.3],[ex,ey,5.75],[ex+.38*Math.cos(a1),ey+.38*Math.sin(a1),5.3]],k%2?[200,204,210]:[150,154,162],[Math.cos(a0),Math.sin(a0),1.2],'e',{side:sd,bias:.8})}}
     return F})();
-  const LIVS=[[205,25,40],[30,80,200],[20,140,90],[240,150,20]];
+  const LIVS=[[24,90,205],[205,25,40],[30,80,200],[20,140,90],[240,150,20]];
 
   // ---------- static scenery ----------
   const FC=[[92,138,60],[112,150,68],[136,148,78],[168,158,92],[118,108,70],[80,118,56],[148,168,88],[100,128,64]];
