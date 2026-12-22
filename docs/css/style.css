@@ -383,3 +383,4 @@ main{max-width:1320px}
 .ditem.on{border-color:#3ddc84;background:rgba(61,220,132,.08)}.ditem.on small{color:#3ddc84}
 .ditem:hover{border-color:var(--red2)}
 @media(max-width:400px){.dme{display:none}.logo span{font-size:22px}}
+.cbg .pst[data-p="moto"]{object-position:8% 50%}
