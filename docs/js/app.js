@@ -80,7 +80,7 @@ function play(g){
         <button class="hbtn" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></div></div>
       <div class="screen" data-land="${g.make?'':''}"><canvas id="cv"></canvas>
         <div class="pad" id="pad" hidden><div class="padl"></div><div class="padr"></div></div>
-        <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button>
+        <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button><button class="fsbig" id="fsb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
         <div class="rot">↻ Turn your device sideways for a bigger game</div>
         <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
@@ -98,7 +98,7 @@ function play(g){
     app.querySelectorAll('.devs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   showCtl();app.querySelectorAll('.devs button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
   const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
-    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false}};
+    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
   const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=G.w*dpr;cv.height=G.h*dpr;cv.style.setProperty('--ar',G.w/G.h);ctx.scale(dpr,dpr);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
@@ -111,11 +111,15 @@ function play(g){
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
   const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
-    if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.()};
+    if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.();setTimeout(showFsb,300)};
   const menu=()=>{exitFS();st.state='cover';ov.hidden=true;pad.hidden=true;hs.hidden=true;cover.hidden=false;G.ended?.();scrollTo(0,0)};
   $('#go').onclick=start;$('#again').onclick=start;$('#rs').onclick=start;$('#menu').onclick=menu;
   const fsToggle=()=>{if(st.state=='cover')start();if(isFS())exitFS();else enterFS(G.w>G.h)};
-  $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;$('#fsx').onclick=()=>exitFS();
+  $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;
+  const fsb=$('#fsb');let fsbT;const showFsb=()=>{if(!fsb.isConnected||dev=='pc'||isFS()||st.state!='play')return;fsb.classList.add('show');clearTimeout(fsbT);fsbT=setTimeout(()=>fsb.classList.remove('show'),5000)};
+  fsb.onclick=e=>{e.stopPropagation();fsb.classList.remove('show');enterFS(G.w>G.h)};
+  $('#fsx').onclick=()=>{exitFS();setTimeout(()=>hs.scrollIntoView({block:'start'}),60);showFsb()};
+  document.addEventListener('fullscreenchange',()=>setTimeout(showFsb,50));document.addEventListener('webkitfullscreenchange',()=>setTimeout(showFsb,50));
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.w,(e.clientY-r.top)/r.height*G.h]};
   for(const [ev,t] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']])
     cv.addEventListener(ev,e=>{if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});

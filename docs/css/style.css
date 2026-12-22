@@ -150,7 +150,7 @@ body.fsmode canvas{width:min(100vw,calc(100dvh*var(--ar,1.6)));max-height:100dvh
 body.fsmode .fsx{display:grid;place-items:center;position:absolute;top:8px;right:8px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer}
 @media (orientation:portrait){body.fsmode .screen[data-land="1"] .rot{display:block;position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(225,29,46,.85);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap;z-index:4;animation:fadeaway 5s forwards}}
 @keyframes fadeaway{80%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media(max-width:860px){.cin{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.cart{order:-1;transform:none;width:min(100%,250px);margin:0 auto}.cblurb{font-size:15px}.cta.big{width:100%}.cover .tag{font-size:12px}.cover{min-height:0}.ctitle{margin-top:10px}.devs button{min-width:0;flex:1}.hbtn span{display:none}}
+@media(max-width:860px){.cin{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.cart{order:-1;transform:none;width:min(100%,250px);margin:0 auto}.cblurb{font-size:15px}.cta.big{width:100%}.cover .tag{font-size:12px}.cover{min-height:0}.ctitle{margin-top:10px}.devs button{min-width:0;flex:1}}
 @media(max-height:500px) and (orientation:landscape){.pad button{width:60px;height:60px;font-size:22px}}
 
 /* posters */
@@ -174,3 +174,11 @@ body.fsmode .fsx{display:grid;place-items:center;position:absolute;top:8px;right
  .cin{padding:0 20px 22px;margin-top:-34px;position:relative}
  .cbadge{top:10px;right:10px;font-size:14px}.cbadge img{width:26px;height:26px}
 }
+
+/* big full-screen button on the game screen */
+.fsbig{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,#ff4a5c,#b3101f);color:#fff;font:700 16px Outfit,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 4px rgba(225,29,46,.18);cursor:pointer;animation:fsin .4s both}
+@keyframes fsin{from{opacity:0;transform:translate(-50%,-10px)}}
+.housing{scroll-margin-top:90px}@media(max-width:860px){.housing{scroll-margin-top:150px}}
+.fsbig.show{display:flex}
+body.fsmode .fsbig{display:none}
+@media(max-width:860px){.hud{flex-wrap:wrap;gap:8px}.hud .pills{flex-wrap:wrap}.hbtn{min-height:44px;background:linear-gradient(180deg,#ff4a5c,#b3101f);border-color:#ff7a86}}
