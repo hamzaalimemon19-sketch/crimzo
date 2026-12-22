@@ -4,13 +4,13 @@ function plane(api){
   const W=800,H=450,CY=160,PY=318,G=9.81,AIM=320,WD=45,KT=1.944,FT=3.281,GS=3*Math.PI/180,OY=3.7,THR=5;
   const VS=[72,66,61,56];  // stall speed (m/s) for flaps 0..3
   const CALLS=[500,100,50,40,30,20,10];
-  const CAMS=['COCKPIT','PASSENGER WINDOW','CHASE CAMERA','RUNWAY CAMERA'];
+  const CAMS=['COCKPIT','PASSENGER WINDOW','CHASE CAMERA','RUNWAY CAMERA','UNDER THE PLANE','SIDE VIEW','TOP VIEW'];
   const LV=[
     {name:'Sunny day',sky:[[40,120,215],[190,226,255]],haze:[196,222,240],light:1,wind:0,turb:0,x:0,h:0,L:2800,fog:[2500,17000],sun:[.5,.42,.6]},
     {name:'Golden sunset',sky:[[52,54,128],[255,170,100]],haze:[250,190,150],light:.82,wind:2.5,turb:.15,x:110,h:-.03,L:2600,fog:[2000,15000],sun:[.55,.08,1],sunCol:'#ffb35c'},
-    {name:'Night landing',night:1,sky:[[2,5,14],[22,32,60]],haze:[18,24,44],light:.16,wind:-3.5,turb:.25,x:-170,h:.04,L:2600,fog:[1500,9000],moon:[-.4,.35,1]},
-    {name:'Rain and fog',rain:1,sky:[[104,112,124],[170,178,186]],haze:[168,176,184],light:.72,wind:5,turb:.45,x:220,h:-.05,L:2400,fog:[250,2900]},
-    {name:'Thunderstorm',night:1,rain:2,storm:1,sky:[[6,8,14],[30,34,46]],haze:[30,34,46],light:.15,wind:-7,turb:.7,x:-260,h:.06,L:2200,fog:[600,5200]}];
+    {name:'Night landing',night:1,sky:[[2,5,14],[22,32,60]],haze:[18,24,44],light:.3,wind:-3.5,turb:.25,x:-170,h:.04,L:2600,fog:[2400,12000],moon:[-.4,.35,1]},
+    {name:'Rain and fog',rain:1,sky:[[104,112,124],[170,178,186]],haze:[168,176,184],light:.8,wind:5,turb:.45,x:220,h:-.05,L:2400,fog:[700,5200]},
+    {name:'Thunderstorm',night:1,rain:2,storm:1,sky:[[6,8,14],[30,34,46]],haze:[30,34,46],light:.28,wind:-7,turb:.7,x:-260,h:.06,L:2200,fog:[1200,7500]}];
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],rgb=a=>`rgb(${Math.min(255,a[0])|0},${Math.min(255,a[1])|0},${Math.min(255,a[2])|0})`,mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
   const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
   let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -118,7 +118,7 @@ function plane(api){
 
   // ---------- state ----------
   let lvl=0,lv=LV[0],P=null,phase='fly',t=0,T=0,keys={},stick={x:0,y:0,on:false,ox:0,oy:0},btn=null,td,report,crashMsg,msg=null,callNext=0,shake=0,flash=0,boltT=5,aud=null,muted=store.get('mute',false),lastStep=0,ended=false,stallT=0;
-  let camMode=store.get('plane-cam',0)|0,chase=null,SUN=[.5,.6,.5],bShadows=[];
+  let camMode=(store.get('plane-cam',0)|0)%7,chase=null,SUN=[.5,.6,.5],bShadows=[];
   const level=n=>{if(n<LV.length)return LV[n];const k=n-LV.length,b=LV[3+(k%2)];return{...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)}};
   const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
     for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
@@ -130,7 +130,7 @@ function plane(api){
     msg={text:'LANDING '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:lvl==0?'Power, flaps and gear are automatic - just steer to the runway!':lv.wind?'Crosswind '+Math.abs(Math.round(lv.wind*KT))+' kt from the '+(lv.wind>0?'left':'right'):'',t:4.5,col:'#fff'}};
   const say=(text,col='#fff',dur=1.6,sub='')=>{msg={text,sub,t:dur,col}};
   const crash=m=>{if(phase=='crash')return;phase='crash';t=0;crashMsg=m;shake=1.2;aud?.boom()};
-  const cycleCam=()=>{camMode=(camMode+1)%4;store.set('plane-cam',camMode);chase=null;say(CAMS[camMode],'#fff',1.2,'press C to change the view');aud?.beep(700,.05,.08)};
+  const cycleCam=()=>{camMode=(camMode+1)%CAMS.length;store.set('plane-cam',camMode);chase=null;say(CAMS[camMode],'#fff',1.2,'press C to change the view');aud?.beep(700,.05,.08)};
 
   // ---------- sound ----------
   const makeAudio=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)(),M=A.createGain();M.gain.value=muted?0:.6;M.connect(A.destination);
@@ -257,6 +257,9 @@ function plane(api){
     else if(camMode==1){[ex,ey,ez]=toW(pose,[-1.4,1.75,-9.5]);const o=1.0;yaw=P.hdg-o;pit=P.pitch*Math.cos(o)+P.bank*Math.sin(o)-.07;roll=P.bank*Math.cos(o)-P.pitch*Math.sin(o);F=400;vcx=WINS[0][0];vcy=WINS[0][1]}
     else if(camMode==2){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg),tgt=[P.x-s*62,Math.max(2.5,P.y+OY+13),P.z-cc*62];if(!chase)chase=tgt;const k=Math.min(1,dt*3.5);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;
       const lx=P.x+s*10-ex,ly=P.y+OY+2-ey,lz=P.z+cc*10-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=P.bank*.15}
+    else if(camMode>=4){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg);let tgt;
+      if(camMode==4)tgt=[P.x-s*30,Math.max(.8,P.y+OY-9),P.z-cc*30];else if(camMode==5)tgt=[P.x+cc*48-s*8,Math.max(2,P.y+OY+3),P.z-s*48-cc*8];else tgt=[P.x-s*26,P.y+OY+46,P.z-cc*26];
+      if(!chase)chase=tgt;const k=Math.min(1,dt*4);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;const lx=P.x+s*(camMode==6?14:4)-ex,ly=P.y+OY+(camMode==4?1.5:0)-ey,lz=P.z+cc*(camMode==6?14:4)-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=camMode==4?-P.bank*.2:0;F=camMode==6?480:560}
     else{ex=-95;ey=9;ez=Math.min(L-200,Math.max(380,P.z+260));const lx=P.x-ex,ly=P.y+OY-ey,lz=P.z-ez,dd=Math.hypot(lx,ly,lz);yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=0;F=Math.max(520,Math.min(14000,dd*4.2))}
     pit+=(Math.random()-.5)*sk*.02;ch=Math.cos(yaw);sh=Math.sin(yaw);cp=Math.cos(pit);sp=Math.sin(pit);
     c.save();c.beginPath();if(camMode==1)WINS.forEach(w=>winShape(c,w[0],w[1]));else c.rect(0,0,W,PY+10);c.clip();c.translate(vcx+jx,vcy+jy);c.rotate(-roll);
@@ -338,14 +341,14 @@ function plane(api){
     c.fillStyle='#bbb';c.font='10px Outfit,sans-serif';c.textAlign='left';c.fillText('POWER (W / S)',16,346);c.fillStyle='#111';c.fillRect(16,352,98,16);c.fillStyle=P.thr>.9?'#ff9f43':'#2ad48a';c.fillRect(17,353,96*P.thr,14);c.fillStyle='#fff';c.font='bold 11px Outfit,sans-serif';c.textAlign='center';c.fillText(Math.round(P.thr*100)+'%',65,364);
     button(c,BTN[0],'+','',0);button(c,BTN[1],'−','',0);
     button(c,BTN[2],P.gear?'GEAR DOWN':'GEAR UP','press G',P.gear);button(c,BTN[3],'FLAPS '+P.flap,'press F',P.flap>0);button(c,BTN[4],'BRAKE','hold B',phase=='roll'&&(btn=='brake'||keys.KeyB||keys.Space));
-    {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/4 · press C',b.x+b.w/2,b.y+28)}
+    {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/'+CAMS.length+' · press C',b.x+b.w/2,b.y+28)}
     pfd(c);nd(c);
     c.textAlign='center';
     if(msg&&msg.t>0){c.globalAlpha=Math.min(1,msg.t*2);c.font='24px "Russo One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText(msg.text,W/2,72);c.fillStyle=msg.col;c.fillText(msg.text,W/2,72);
       if(msg.sub){c.font='15px Outfit,sans-serif';c.lineWidth=4;c.strokeText(msg.sub,W/2,96);c.fillStyle='#fff';c.fillText(msg.sub,W/2,96)}c.globalAlpha=1}
     else if(phase=='fly'){const kt=P.v*KT,vs=VS[P.flap]*KT;let h=null,hc='#ffc857';
       if(P.v<VS[P.flap]){h='STALL! Nose down and more power';hc='#ff4a3d'}
-      else if(!P.gear&&P.y<220){h='Landing gear is UP! Press G';hc='#ff4a3d'}
+      else if(!P.gear&&P.y<90){h='Landing gear is UP! Press G';hc='#ff4a3d'}
       else if(T-P.manT<4&&kt<vs*1.12)h='Too slow: more power (W)';else if(T-P.manT<4&&kt>vs*1.6&&P.z>-2200)h='Too fast: less power (S)';
       else if(P.y<9&&P.z>-60){h='Gently raise the nose (↑) to touch down softly';hc='#6cff9a'}
       else if(lvl==0&&camMode==0&&P.z<-2500){h='Just steer - power, flaps and gear are automatic';hc='#fff'}
@@ -384,7 +387,7 @@ function plane(api){
         const wx=lv.wind*(1+.3*Math.sin(T*.7)*(lv.storm?1.6:1));
         P.x+=(Math.sin(P.hdg)*P.v*Math.cos(P.gam)+wx)*dt;P.z+=Math.cos(P.hdg)*P.v*Math.cos(P.gam)*dt;P.vy=P.v*Math.sin(P.gam);P.y+=P.vy*dt;
         if(stalled){stallT-=dt;if(stallT<0){stallT=.3;aud?.beep(520,.18,.12,'square')}}
-        const ft=P.y*FT;if(!P.gear&&ft<400&&P.vy<0&&P.z>-2500){P.gear=true;say('GEAR DOWN','#6cff9a',1.4,'The landing gear came down by itself');aud?.beep(300,.1,.1,'triangle')}if(callNext<CALLS.length&&ft<=CALLS[callNext]){if(P.vy<0&&!(msg&&msg.t>0&&msg.sub)){say(String(CALLS[callNext]),'#6cff9a',.7);aud?.beep(880,.08,.08)}callNext++}
+        const ft=P.y*FT;if(!P.gear&&ft<900&&P.vy<0&&P.z>-4500){P.gear=true;say('GEAR DOWN','#6cff9a',1.4,'The landing gear came down by itself');aud?.beep(300,.1,.1,'triangle')}if(callNext<CALLS.length&&ft<=CALLS[callNext]){if(P.vy<0&&!(msg&&msg.t>0&&msg.sub)){say(String(CALLS[callNext]),'#6cff9a',.7);aud?.beep(880,.08,.08)}callNext++}
         if(P.y<=0)touchdown();else if(P.z>lv.L-200&&P.y>25){say('GO AROUND','#ffc857',2.4,'You were too high - try this landing again');const keepMsg=msg;spawn();msg=keepMsg}}
       else if(phase=='roll'){P.y=0;P.vy=0;P.pitch+=(0-P.pitch)*Math.min(1,dt*1.5);P.bank+=(0-P.bank)*Math.min(1,dt*3);P.hdg+=px*.14*dt*Math.min(1,P.v/30);
         const brake=(keys.Space||keys.KeyB||btn=='brake')?5.5:P.thr<.15?3.6:P.z>lv.L-500?3:0,drag=P.v*P.v*.0006*(1+P.flap*.22)+.3;
@@ -405,7 +408,7 @@ function plane(api){
 
 CRIMZO.add({id:'plane',ctl:{pc:[['← → ↑ ↓','Steer the plane (↓ = nose up)'],['Auto','Power, flaps and gear are done for you'],['W / S · F · G','Optional: power · flaps · gear'],['C','Change camera']],touch:[['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
   blurb:'A real landing simulator. Fly a jet from the cockpit, a passenger window or a chase camera, and touch down gently on the runway.',
-  how:'Just steer! Use the arrow keys (Down pulls the nose up, like a real plane) or drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use W / S, F and G if you want to fly it yourself. Keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to change the view. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
+  how:'Just steer! Use the arrow keys (Down pulls the nose up, like a real plane) or drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use W / S, F and G if you want to fly it yourself. Keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to switch between 7 views: cockpit, passenger window, chase, runway, under the plane, side and top. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="120" fill="#ff9e64" opacity=".35"/><circle cx="250" cy="100" r="22" fill="#ffd28a" opacity=".8"/>
      <path d="M0 112 L40 96 L80 108 L120 92 L170 110 L220 96 L270 108 L320 98 V112Z" fill="#7d6a8a" opacity=".6"/>
