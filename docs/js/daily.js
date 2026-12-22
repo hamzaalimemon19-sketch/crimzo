@@ -14,7 +14,7 @@ const POOL=[[ // EASY · 50 coins
 ],[ // MEDIUM · 100 coins
   ['stick','combo','max',4,'Land a 4-hit combo in Stick Brawl'],['stick','perfect','n',3,'Pull off 3 perfect dodges in Stick Brawl'],['stick','super','n',1,'Hit a SUPER kick in Stick Brawl'],
   ['formula','finish','min',3,'Finish in the top 3 in Formula Crimzo'],['moto','finish','min',3,'Finish in the top 3 in Crimzo Superbike'],['chess','check','n',3,'Put the computer in check 3 times in Crimzo Chess'],
-  ['plane','land','n',3,'Land 3 planes safely in Plane Pilot'],['hoops','swish','n',3,'Score 3 swishes (no rim) in Hoop Shot'],['archery','bullseye','n',2,'Hit 2 bullseyes in Bullseye'],
+  ['plane','land','n',3,'Land 3 planes safely in Plane Pilot'],['plane','takeoff','n',1,'Take off and climb to 1,000 ft in Plane Pilot'],['hoops','swish','n',3,'Score 3 swishes (no rim) in Hoop Shot'],['archery','bullseye','n',2,'Hit 2 bullseyes in Bullseye'],
   ['golf','par','n',3,'Make par or better on 3 holes in Mini Golf'],['ttt','win','n',3,'Win 3 games of Tic Tac Toe'],['match','clear','n',1,'Clear a whole board in Card Match'],
   ['tanks','wave','max',3,'Reach wave 3 in Tank Siege'],['blade','combo','max',15,'Get a 15-hit combo in Blade Storm'],['drill','depth','max',150,'Drill 150 m deep in Drill Rush'],
   ['hopper','pipe','n',25,'Fly through 25 pipes in Sky Hopper'],['ski','gate','n',5,'Pass 5 flag gates in Slope Rush'],['racer','coin','n',15,'Grab 15 coins in Redline Rush'],
