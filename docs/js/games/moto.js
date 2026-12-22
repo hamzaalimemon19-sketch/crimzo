@@ -334,6 +334,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
   const MB={card:i=>({x:W/2-445+i*180,y:104,w:170,h:236}),dry:{x:40,y:362,w:130,h:50},rain:{x:180,y:362,w:130,h:50},gar:{x:340,y:362,w:250,h:50},go:{x:620,y:356,w:300,h:62}};
   const inB=(b,x,y)=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h;
   const LVC={EASY:'#2ac46a',MEDIUM:'#ffd34a',HARD:'#ff8a1a',EXPERT:'#ff3b50'};
+  let mC=null,mKey=null,mF=0;
   const drawMenu=c=>{c.fillStyle='rgba(5,2,3,.6)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font='400 34px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=24;c.fillText('CHOOSE A CIRCUIT',W/2,58);c.shadowBlur=0;
     c.font='600 14px Outfit,sans-serif';c.fillStyle='#e0c4c9';c.fillText('3 laps · 9 riders · '+['Easy','Normal','Hard'][DIFF.v]+' rivals',W/2,84);
     TRK.forEach((t,i)=>{const{x,y,w,h}=MB.card(i),on=i==sel;c.fillStyle=on?'rgba(60,10,18,.94)':'rgba(16,6,9,.88)';c.beginPath();c.roundRect(x,y,w,h,16);c.fill();c.strokeStyle=on?'#ff4757':'rgba(225,29,46,.4)';c.lineWidth=on?3:1.5;c.stroke();
@@ -410,7 +411,10 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         else if(crossed&&car.lap==0&&car==me){lapT=0}}
       collide();if(state=='done'){finishT-=dt;if(finishT<=0){finishT=1e9;finish()}}
       updCam(dt);sound()},
-    draw(c){if(state=='garage'){c.save();drawGarage(c);c.restore();return}perfWatch();c.save();c.save();if(cam.roll&&state!='menu'){c.translate(W/2,H/2);c.rotate(-cam.roll);c.translate(-W/2,-H/2)}drawSky(c);drawTrack(c);drawScene(c);c.restore();
+    draw(c){if(state=='garage'){c.save();drawGarage(c);c.restore();return}
+      // the track menu: draw the scene once, then reuse that picture (smooth, no flicker)
+      const cvM=c.canvas,mk=state=='menu'?sel+'|'+(typeof rainSel=='undefined'?0:rainSel)+'|'+cvM.width+'x'+cvM.height:null;if(mk){if(mk!=mKey){mKey=mk;mF=0}else if(mC&&mF>=4){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(mC,0,0);c.restore();return}}else mKey=null;
+      perfWatch();c.save();c.save();if(cam.roll&&state!='menu'){c.translate(W/2,H/2);c.rotate(-cam.roll);c.translate(-W/2,-H/2)}drawSky(c);drawTrack(c);drawScene(c);c.restore();
       if(state!='menu'&&camMode==3)cockpit(c);post(c);
       // speed rush
       if(state!='menu'&&me.v>55&&camMode<5){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;for(let i=0;i<14;i++){const a=(i*2.4+T*7)%TAU,r0=200+((T*900+i*80)%300);c.beginPath();c.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0*.6);c.lineTo(W/2+Math.cos(a)*(r0+60),H/2+Math.sin(a)*(r0+60)*.6);c.stroke()}}
@@ -421,7 +425,8 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(bolt>0){c.fillStyle=`rgba(235,240,255,${bolt})`;c.fillRect(0,0,W,H)}
       if(tk.night){c.fillStyle=rg(c,W/2,H/2,H*.3,W*.75,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,10,.45)']]);c.fillRect(0,0,W,H)}
       if(flash>0){c.fillStyle=`rgba(255,40,60,${flash})`;c.fillRect(0,0,W,H)}
-      if(state=='menu')drawMenu(c);else drawHUD(c);c.restore()},
+      if(state=='menu')drawMenu(c);else drawHUD(c);c.restore();
+      if(mk&&++mF>=4){if(!mC)mC=document.createElement('canvas');mC.width=cvM.width;mC.height=cvM.height;const x=mC.getContext('2d');x.clearRect(0,0,mC.width,mC.height);x.drawImage(cvM,0,0)}},
     key(code,down){keys[code]=down;if(!down)return;
       if(state=='garage'){const keysR={liv:0};if(code=='ArrowUp'||code=='KeyW')gRow=(gRow+4)%5;else if(code=='ArrowDown'||code=='KeyS')gRow=(gRow+1)%5;
         else if(code=='ArrowLeft'||code=='ArrowRight'||code=='KeyA'||code=='KeyD'){const d=(code=='ArrowLeft'||code=='KeyA')?-1:1,k=['liv','helm','tyre','wing','gear'][gRow];gSet(gRow,setup[k]+d)}
