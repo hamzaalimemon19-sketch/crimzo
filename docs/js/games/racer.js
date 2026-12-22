@@ -53,7 +53,7 @@ function racer(api){
       sky+=s.curve*pct*dt*.004;shake=spark>0?spark*1.6:0;flash=Math.max(0,flash-dt);
       for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);const dz=sd(c.z,pos);if(dz<330&&dz>-120&&Math.abs(c.off-px)<.36)return api.end('You crashed into a car!')}
       const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}
-      for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);flash=.35;o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
+      for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
     key(k,down){if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down},
     ptr(type,x,y){const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;return}if(!inB)tx=clamp((x/W-.5)*2.6,-LIM,LIM)},

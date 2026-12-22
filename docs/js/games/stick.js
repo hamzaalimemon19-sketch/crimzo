@@ -84,14 +84,14 @@ function stick(api){
   const dust=(x,n)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*30,y:GY-4,vx:(Math.random()-.5)*160,vy:-30-Math.random()*90,l:.5,k:'dust'})};
   const doHit=(a,d,J)=>{const p=J[a.act.d.limb];a.act.hit=true;
     if(d.inv>0){// perfect dodge: slow motion, and the dodger's next hit is boosted
-      if(!d.perf){d.perf=1;slow=.5;d.boost=1.6;msg={s:'PERFECT DODGE!',t:1,c:'#6cf0ff'};SFX.tone(1200,.25,.12,'sine',2400);d.sp=Math.min(100,d.sp+22);if(d==me){api.add(50);score+=50}}return}
+      if(!d.perf){d.perf=1;slow=.5;d.boost=1.6;msg={s:'PERFECT DODGE!',t:1,c:'#6cf0ff'};SFX.tone(1200,.25,.12,'sine',2400);d.sp=Math.min(100,d.sp+22);if(d==me){api.add(50);score+=50;api.ev?.('perfect')}}return}
     let dmg=a.act.d.dmg*(a.boost>0?1.6:1)*(a==foe?a.dmgK:1);a.boost=0;d.hp=Math.max(0,d.hp-dmg);d.stun=a.act.d.stun;d.act=null;d.dodgeT=0;d.vx=a.f*a.act.d.kb;if(a.act.d.ls)d.vy=a.act.d.ls;d.chain='';a.sp=Math.min(100,a.sp+(a.act.k=='super'?0:11));d.sp=Math.min(100,d.sp+7);
-    if(a.act.k=='super'){shake=28;slow=.6;msg={s:'SUPER!',t:1,c:'#ffd34a'};SFX.boom(.35);for(let i=0;i<26;i++)parts.push({x:p[0],y:p[1],vx:(Math.random()-.5)*900,vy:(Math.random()-.5)*700,l:.6,k:'spk'})}
+    if(a.act.k=='super'){if(a==me)api.ev?.('super');shake=28;slow=.6;msg={s:'SUPER!',t:1,c:'#ffd34a'};SFX.boom(.35);for(let i=0;i<26;i++)parts.push({x:p[0],y:p[1],vx:(Math.random()-.5)*900,vy:(Math.random()-.5)*700,l:.6,k:'spk'})}
     if(d==me)buzz(a.act.d.dmg>12?70:35);else buzz(a.act.k=='super'?90:18);
     hitstop=a.act.d.dmg>12?.1:.06;shake=Math.min(16,4+a.act.d.dmg*.6);SFX.noise(.12+a.act.d.dmg*.008,.35,a.act.d.snd[0]*2,1,120);SFX.tone(a.act.d.snd[0]*.2,a.act.d.snd[1],.22,'square',50);
     fx.push({x:p[0],y:p[1],t:0,big:a.act.d.dmg>12,col:a==me?'#ffd34a':'#ff4757'});pops.push({x:p[0],y:p[1]-20,t:0,s:''+Math.round(dmg),c:a==me?'#ffd34a':'#ff6a7a'});
-    if(a==me){comboT=1.1;combo++;if(combo>1)msg={s:combo+' HIT COMBO',t:.7,c:'#ffd34a',small:1};const pts=Math.round(dmg*(1+combo*.15));api.add(pts);score+=pts}else combo=0;
-    if(d.hp<=0){d.ko=true;d.stun=9;d.vy=Math.max(d.vy,380);d.vx=a.f*380;slow=1.3;hitstop=.16;shake=22;msg={s:'K.O.!',t:2,c:'#ff4757'};SFX.boom(.5);phase='ko';phT=0;a.won=true;
+    if(a==me){comboT=1.1;combo++;api.ev?.('combo',combo);if(combo>1)msg={s:combo+' HIT COMBO',t:.7,c:'#ffd34a',small:1};const pts=Math.round(dmg*(1+combo*.15));api.add(pts);score+=pts}else combo=0;
+    if(d.hp<=0){d.ko=true;d.stun=9;d.vy=Math.max(d.vy,380);d.vx=a.f*380;slow=1.3;hitstop=.16;shake=22;msg={s:'K.O.!',t:2,c:'#ff4757'};SFX.boom(.5);phase='ko';phT=0;a.won=true;if(a==me)api.ev?.('ko',lvl+1);
       if(a==me){const b=250*(lvl+1)+Math.round(me.hp*2);api.add(b);score+=b}}};
   // ---------- AI ----------
   const aiThink=(a,dt)=>{const o=me,dx=o.x-a.x,dist=Math.abs(dx),dir=Math.sign(dx)||1;a.think-=dt;

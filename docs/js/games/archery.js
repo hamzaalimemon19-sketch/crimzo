@@ -52,10 +52,10 @@ function archery(api){
       if(endT>0){endT-=dt;if(endT<=0)return api.end(`${hits.filter(h=>h==10).length} bullseyes · ${popped} balloons`)}
       if(arrow){const s=6,h=dt/s;for(let i=0;i<s;i++){const px=arrow.x;arrow.vx+=wind*h;arrow.vy+=GR*h;arrow.x+=arrow.vx*h;arrow.y+=arrow.vy*h;arrow.a=Math.atan2(arrow.vy,arrow.vx);
           arrow.trail.push([arrow.x,arrow.y]);if(arrow.trail.length>26)arrow.trail.shift();
-          for(const b of balloons)if(!b.dead&&Math.hypot(arrow.x-b.x,arrow.y-b.y)<20){b.dead=1;popped++;const pts=(b.gold?20:5)*(arrow.fire?2:1);score+=pts;api.add(pts);aud?.pop();
+          for(const b of balloons)if(!b.dead&&Math.hypot(arrow.x-b.x,arrow.y-b.y)<20){b.dead=1;popped++;api.ev?.('balloon');const pts=(b.gold?20:5)*(arrow.fire?2:1);score+=pts;api.add(pts);aud?.pop();
             if(b.gold){left++;pop('GOLD! +'+pts+'  +1 arrow','#ffd23a',b.x,b.y-20,24)}else pop('POP +'+pts,'#fff',b.x,b.y-20,22);for(let k=0;k<16;k++){const a=k/16*6.28;parts.push({x:b.x,y:b.y,vx:Math.cos(a)*220,vy:Math.sin(a)*220,t:0,c:b.c[0]})}}
           if(px<tx&&arrow.x>=tx){const dy=arrow.y-ty;if(Math.abs(dy)<=TR){const side=(Math.random()-.5)*TR*.16,d=Math.hypot(dy,side),ring=Math.max(1,10-Math.floor(d/(TR/10))),pts=ring*(arrow.fire?2:1);
-              stuck.push({x:tx,dy,y:arrow.y,a:arrow.a});hits.push(ring);score+=pts;api.add(pts);zoom={dy,side,pts,t:0};aud?.thunk();aud?.ding(ring==10?3:ring>=8?2:1);
+              stuck.push({x:tx,dy,y:arrow.y,a:arrow.a});hits.push(ring);if(ring==10)api.ev?.('bullseye');score+=pts;api.add(pts);zoom={dy,side,pts,t:0};aud?.thunk();aud?.ding(ring==10?3:ring>=8?2:1);
               if(ring>=8){streak++;if(streak==3&&!fireOn){fireOn=true;pop('FIRE ARROWS! x2','#ff7a2a',W/2,150,30)}}else{streak=0;fireOn=false}
               if(ring==10){left++;pop('+1 arrow','#6cff9a',tx,ty-TR-60,20)}
               pop(ring==10?'BULLSEYE! +'+pts:'+'+pts,ring==10?'#ffd23a':ring>=7?'#fff':'#ffd9dd',tx,ty-TR-20,ring==10?34:28);

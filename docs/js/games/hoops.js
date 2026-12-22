@@ -55,7 +55,7 @@ function hoops(api){
           hit(rx-31,ry,3.5);hit(rx+31,ry,3.5);
           const bx=rx+46;if(ball.y>ry-112&&ball.y<ry+22&&ball.x+R>bx&&ball.x<bx+8){if(ball.vx>40)aud?.board();ball.x=bx-R;ball.vx=-Math.abs(ball.vx)*.6;touched=true}
           hit(bx+4,ry-112,4);
-          if(!scored&&py<ry&&ball.y>=ry&&ball.vy>0&&ball.x>rx-27&&ball.x<rx+27){aud?.swish();scored=true;made++;streak++;net.k=1;const sw=!touched,pts=(sw?3:2)*(streak>=3?2:1);api.add(pts);score+=pts;flash=1;
+          if(!scored&&py<ry&&ball.y>=ry&&ball.vy>0&&ball.x>rx-27&&ball.x<rx+27){aud?.swish();scored=true;made++;streak++;api.ev?.('basket');api.ev?.('streak',streak);if(!touched)api.ev?.('swish');net.k=1;const sw=!touched,pts=(sw?3:2)*(streak>=3?2:1);api.add(pts);score+=pts;flash=1;
             pop(sw?'SWISH! +'+pts:'+'+pts,sw?'#ffc857':'#fff',rx,ry-40);if(streak==3)pop('ON FIRE x2','#ff4757',rx,ry-80,24);fire=streak>=3?1:0;cheer=1;aud?.cheer(sw?.6:0);jumbo={text:sw?'SWISH!':streak>=3?'ON FIRE!':['NICE!','BUCKET!','SCORE!'][rnd(3)],t:0};
             for(let k=0;k<26;k++)parts.push({x:rx,y:ry+30,vx:(Math.random()-.5)*360,vy:-Math.random()*300-80,t:0,c:['#ffc857','#ff4757','#fff'][k%3]});}
           if(scored&&ball.y>ry&&ball.y<ry+60){ball.vx*=.97}

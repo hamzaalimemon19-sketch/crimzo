@@ -1,6 +1,6 @@
 {
 const $ = s => document.querySelector(s);
-const GAMES=CRIMZO.games;
+const GAMES=CRIMZO.games,DY=CRIMZO.daily;
 const CATS=['All',...new Set(GAMES.map(g=>g.cat))];
 let cat='All',query='';
 const best=id=>store.get('best-'+id,0);
@@ -8,11 +8,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- Views ---------- */
 const PLAYI='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5l11 6.5-11 6.5z" fill="#fff"/></svg>';
-const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
+const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${DY.has(g.id)?'<span class="dribbon">🎯 CHALLENGE</span>':g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
 const ICON={All:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Sports:'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20',Action:'M13 2L4 14h7l-1 8 9-12h-7z',Flying:'M2 16l20-8-6 10-4-3-4 5v-5z',Racing:'M4 21V4h12l-2 4 2 4H6',Arcade:'M6 9h12a4 4 0 014 4v2a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-2a4 4 0 014-4zM8 11v4M6 13h4',Puzzle:'M4 4h6v3a2 2 0 104 0V4h6v6h-3a2 2 0 100 4h3v6h-6v-3a2 2 0 10-4 0v3H4z',Strategy:'M9 3h6v4l2 2v2H7V9l2-2zM8 11h8l1 8H7zM5 19h14v2H5z'};
 let slideT=null,slide=0;
 const POP=['formula','moto','stick','plane','knight','tanks','racer','golf','hoops'];
-const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
+const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${DY.has(g.id)?'<span class="dribbon">🎯 CHALLENGE</span>':g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
 function home(){
   const S=GAMES.find(g=>g.id=='chess')||GAMES[0];
   const recent=store.get('recent',[]).map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
@@ -33,13 +33,14 @@ function home(){
       <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Play chess</a><span class="free">Free · no download · phone or PC</span></div>
     </div>
   </section>
+  ${DY.homeStrip()}
   <div class="perks"><div><b>${GAMES.length}</b><span>free games</span></div><div><b>0</b><span>downloads</span></div><div><b>3</b><span>difficulty levels</span></div><div><b>Phone + PC</b><span>works everywhere</span></div></div>
   <div class="chips" role="group" aria-label="Categories">${chips()}</div>
   ${recent.length?`<h2><span class="bar2"></span>Keep playing</h2><div class="row">${recent.map(card).join('')}</div>`:''}
   <h2><span class="bar2"></span>Popular games <span class="fire">🔥</span></h2>
   <div class="pop">${pop.map((g,i)=>big(g,i+1)).join('')}</div>
   ${fresh.length?`<h2><span class="bar2"></span>New on Crimzo</h2><div class="row wide">${fresh.map(g=>big(g)).join('')}</div>`:''}
-  <h2><span class="bar2"></span>All games</h2>
+  <h2 id="all-games"><span class="bar2"></span>All games</h2>
   <div class="grid" id="grid"></div>`;
   drawGrid();wireChips();
   const sh=app.querySelector(".showc");sh.onmousemove=e=>{const r=sh.getBoundingClientRect();sh.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));sh.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))};
@@ -79,6 +80,7 @@ function play(g){
           <h1 class="ctitle">${g.name}</h1>
           <p class="cblurb">${g.blurb}</p>
           ${best(g.id)?`<div class="cbest">Your best: <b>${best(g.id)}</b></div>`:''}
+          ${DY.coverBox(g.id)}
           <div class="devh">Choose your device</div>
           <div class="devs" role="group" aria-label="Choose your device">${DEV.map(([id,n,ic])=>`<button data-d="${id}" aria-pressed="${id==dev}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
           <div class="devh">Difficulty</div>
@@ -96,7 +98,7 @@ function play(g){
         <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button><button class="fsbig" id="fsb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
         <div class="ghint" id="gh"></div>
         <div class="rot">↻ Turn your device sideways for a bigger game</div>
-        <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
+        <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div id="dov"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
     </div>
     </div>
@@ -112,7 +114,7 @@ function play(g){
     app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
   showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
-  const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
+  const api={add(n){st.score+=n;hud()},ev(n,v){if(st.state=='play')DY.ev(g.id,n,v)},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(b>0&&st.score>b)DY.ev(g.id,'best');$('#dov').innerHTML=DY.overLine(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
   // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
@@ -134,7 +136,7 @@ function play(g){
   pad.onpointermove=e=>{if(held.has(e.pointerId))fingerTo(e.pointerId,btnAt(e.clientX,e.clientY))};
   for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(held.has(e.pointerId))fingerUp(e.pointerId)});
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
-  const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
+  const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';DY.ev(g.id,'play');ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
     if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.();setTimeout(showFsb,300);showHint()};
   let ghT=0;const gh=$('#gh'),hideHint=()=>{gh.classList.remove('show');clearTimeout(ghT)};
   const showHint=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];if(!list.length)return;gh.innerHTML=`<b>${dev=='pc'?'Controls':'How to play'}</b>`+list.slice(0,4).map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('');
@@ -183,11 +185,12 @@ for(const ev of ['blur','pagehide'])addEventListener(ev,()=>run?.releaseAll());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run?.releaseAll()});
 
 const app=$('#app');
+const hdr=()=>{const h=$('#hacts');if(h)h.innerHTML=DY.header()};DY.on(hdr);CRIMZO.fillP=()=>fillP();
 function route(){
   run?.stop();run=null;clearInterval(slideT);
   const m=location.hash.match(/^#play-(\w+)$/),g=m&&GAMES.find(x=>x.id==m[1]);
-  if(g)play(g);else home();fillP();
-  scrollTo(0,0);
+  if(g)play(g);else if(location.hash=='#daily')DY.page(app);else home();fillP();hdr();
+  if(location.hash=='#all-games')setTimeout(()=>$('#all-games')?.scrollIntoView({behavior:'smooth'}),60);else scrollTo(0,0);if(!g)DY.tick();if(!g&&!store.get('dintro',false)){store.set('dintro',true);setTimeout(()=>DY.toast('<b>🎯 New: Daily challenges!</b><span>3 new challenges every day. Win coins, badges and avatars. Tap <b style="font:inherit;color:#fff">Daily</b> at the top.</span>','badge'),1200)}
 }
 const qi=$('#q'),sg=$('#sugg');let sgI=-1;qi.placeholder='Search '+GAMES.length+' free games…';
 const sugg=()=>{const q=qi.value.trim().toLowerCase();const list=q?findG(q).slice(0,6):[];sgI=-1;

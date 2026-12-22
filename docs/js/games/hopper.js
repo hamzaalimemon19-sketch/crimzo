@@ -16,7 +16,7 @@ function hopper(api){
     reset(){trail=[];GAP=DIFF.p(215,170,138);y=270;vy=-250;pipes=[];t=.9;dist=0;rot=0;wing=0;puffs=[]},
     step(dt){vy=Math.min(620,vy+1350*dt);y+=vy*dt;rot+=(clamp(vy/800,-.45,1.2)-rot)*Math.min(1,dt*9);wing+=dt*(vy<0?26:10);dist+=dt;flap+=dt;t-=dt;
       if(t<=0){t=1.45;pipes.push({x:W+20,g:150+Math.random()*(H-60-300),p:false})}
-      for(const p of pipes){p.x-=175*dt;if(!p.p&&p.x+60<BX){p.p=true;api.add(1)}
+      for(const p of pipes){p.x-=175*dt;if(!p.p&&p.x+60<BX){p.p=true;api.add(1);api.ev?.('pipe')}
         if(BX+14>p.x&&BX-14<p.x+60&&(y-14<p.g-GAP/2||y+14>p.g+GAP/2))return api.end()}
       pipes=pipes.filter(p=>p.x>-80);if(y>H-60-14||y<-60)return api.end()},
     key(k,down){if(down&&(k=='Space'||k=='ArrowUp'||k=='KeyW')){vy=-410;flap=0;puffs.push({x:BX-14,y:y+6,t:0})}},

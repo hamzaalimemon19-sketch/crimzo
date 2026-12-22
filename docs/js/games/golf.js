@@ -36,7 +36,7 @@ function golf(api){
   reset();
   const movers=()=>(Hh.movers||[]).map(m=>{const x=Math.sin(t*m.sp)*m.amp;return{x0:x-m.w/2,x1:x+m.w/2,z0:m.z-m.d/2,z1:m.z+m.d/2,vx:Math.cos(t*m.sp)*m.amp*m.sp}});
   const shoot=(p)=>{if(state!='aim'||intro>0)return;const sp=1+p*9.5;vel={x:Math.sin(yaw)*sp,z:Math.cos(yaw)*sp};lastShotPos={x:ball.x,z:ball.z};strokes++;state='roll';stT=0;SFX.tone(240+p*200,.08,.25,'triangle',120);SFX.noise(.05,.15,4000,1,2000)};
-  const finishHole=(picked)=>{const d=strokes-Hh.par,pts=picked?10:Math.max(20,100-d*30)+(strokes==1?150:0);api.add(pts);total+=pts;scores.push(strokes);
+  const finishHole=(picked)=>{const d=strokes-Hh.par;if(!picked){api.ev?.('hole');if(d<=0)api.ev?.('par');if(d<0)api.ev?.('birdie')}const pts=picked?10:Math.max(20,100-d*30)+(strokes==1?150:0);api.add(pts);total+=pts;scores.push(strokes);
     const nm=picked?'PICKED UP':strokes==1?'HOLE IN ONE!':d<=-2?'EAGLE!':d==-1?'BIRDIE!':d==0?'PAR':d==1?'BOGEY':'+'+d;msg={t:nm,s:'+'+pts+' points',l:2.4};state='done';stT=0};
   const collide=()=>{let bump=0;
     for(const s of segs){const dx=s.x2-s.x1,dz=s.z2-s.z1,L2=dx*dx+dz*dz,u=clamp(((ball.x-s.x1)*dx+(ball.z-s.z1)*dz)/L2,0,1),cx=s.x1+dx*u,cz=s.z1+dz*u,ox=ball.x-cx,oz=ball.z-cz,d=Math.hypot(ox,oz);

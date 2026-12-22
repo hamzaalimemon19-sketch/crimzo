@@ -205,7 +205,7 @@ function plane(api){
     if(P.pitch<-.2)return crash('The nose wheel hit first');P.bank*=.3;
     td={sink,x:P.x,z:P.z};phase='roll';t=0;shake=.15+sink*.07;aud?.screech();
     say(sink<1.2?'BUTTER!':sink<2.2?'NICE TOUCHDOWN':sink<3.3?'FIRM TOUCHDOWN':sink<4.6?'HARD TOUCHDOWN':'HARD TOUCHDOWN',sink<2.2?'#6cff9a':sink<3.3?'#ffc857':'#ff6b5b',2.5,'Power to idle (S). The brakes come on by themselves')};
-  const finish=()=>{const s=td.sink,r=s<1.2?['Butter landing',120]:s<2.2?['Smooth landing',70]:s<3.3?['Firm landing',30]:s<4.6?['Hard landing',0]:['Very hard landing',-30],
+  const finish=()=>{api.ev?.('land',td.sink);const s=td.sink,r=s<1.2?['Butter landing',120]:s<2.2?['Smooth landing',70]:s<3.3?['Firm landing',30]:s<4.6?['Hard landing',0]:['Very hard landing',-30],
       cl=Math.max(0,Math.round(60-Math.abs(td.x)*6)),tz=td.z>=150&&td.z<=900?50:0,lb=25*lvl,tot=100+r[1]+cl+tz+lb;
     report={lines:[['Safe landing',100],[r[0]+' ('+Math.round(s*196.85)+' ft/min)',r[1]],['On the centre line ('+Math.abs(td.x).toFixed(1)+' m off)',cl],[tz?'Landed in the touchdown zone':(td.z<150?'Touched down too early':'Touched down too late'),tz],['Level bonus',lb]],tot};
     api.add(tot);phase='report';t=0;msg=null;aud?.beep(660,.15,.15);setTimeout(()=>aud?.beep(990,.25,.15),150)};

@@ -14,7 +14,7 @@ function match(api){
     step(dt){if(peek>0){peek-=dt;if(peek<=0)deck.forEach(c=>c.up=0)}if(lock>0){lock-=dt;if(lock<=0){open.forEach(c=>c.up=0);open=[]}}if(endT>0){endT-=dt;if(endT<=0)api.end()}},
     ptr(type,x,y){if(type!='down'||peek>0||lock>0||endT>0)return;const i=Math.floor((x-O)/G),j=Math.floor((y-O)/G);if(i<0||j<0||i>3||j>3)return;
       const c=deck[j*4+i];if(c.up||c.done)return;c.up=1;open.push(c);
-      if(open.length==2){moves++;if(open[0].v==open[1].v){open.forEach(c=>{c.done=true;c.pop=1});open=[];pairs++;api.add(100);if(pairs==8){api.add(Math.max(0,400-moves*15));endT=.7}}else{lock=DIFF.p(1,.8,.45);open.forEach(c=>c.sh=.5)}}},
+      if(open.length==2){moves++;if(open[0].v==open[1].v){open.forEach(c=>{c.done=true;c.pop=1});open=[];pairs++;api.add(100);api.ev?.('pair');if(pairs==8){api.ev?.('clear');api.add(Math.max(0,400-moves*15));endT=.7}}else{lock=DIFF.p(1,.8,.45);open.forEach(c=>c.sh=.5)}}},
     draw(c,dt){T+=dt;const bg=c.createRadialGradient(240,230,40,240,250,380);bg.addColorStop(0,'#2a0c14');bg.addColorStop(1,'#0c0407');c.fillStyle=bg;c.fillRect(0,0,480,505);
       c.fillStyle='rgba(255,255,255,.025)';for(let i=0;i<480;i+=24)for(let j=(i/24)%2*12;j<505;j+=24){c.beginPath();c.arc(i,j,1.5,0,7);c.fill()}
       deck.forEach((d,k)=>{d.f+=((d.up||d.done?1:0)-d.f)*Math.min(1,dt*11);d.pop=Math.max(0,(d.pop||0)-dt*2.2);d.sh=Math.max(0,(d.sh||0)-dt*2.5);

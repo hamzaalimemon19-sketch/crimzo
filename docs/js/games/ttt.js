@@ -4,7 +4,7 @@ function ttt(api){
   const mm=(b,p)=>{const w=win(b);if(w)return{s:w.p=='O'?1:-1};if(b.every(Boolean))return{s:0};let best=null;
     for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const r=mm(b,p=='O'?'X':'O');b[i]=null;if(!best||(p=='O'?r.s>best.s:r.s<best.s))best={s:r.s,i}}return best};
   const fresh=()=>{b=Array(9).fill(null);cpuT=0;wait=0;msg='';line=null;res=null};
-  const check=()=>{const w=win(b);if(w){line=w.l;res=w.p;msg=w.p=='X'?'You win!':'CPU wins';if(w.p=='X')api.add(1);wait=1.3;return true}
+  const check=()=>{const w=win(b);if(w){line=w.l;res=w.p;msg=w.p=='X'?'You win!':'CPU wins';if(w.p=='X'){api.add(1);api.ev?.('win')};wait=1.3;return true}
     if(b.every(Boolean)){res='D';msg='Draw';wait=1;return true}return false};
   return {w:420,h:420,
     reset:fresh,

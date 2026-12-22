@@ -88,7 +88,7 @@ function blade(api){
   const slice=(e,dir)=>{const cv=mk(120,150,(c)=>{c.translate(60,140);c.scale(e.side>0?-1:1,1);enemyPose(c,{...e,state:'idle'},T)});
     for(const h of[1,-1])halves.push({cv,x:e.x,y:GY-10,vx:dir*(120+Math.random()*80)+h*20,vy:-160-Math.random()*120+(h>0?-60:30),rot:0,vr:h*(4+Math.random()*4)*dir,h,l:1.1});
     for(let i=0;i<26;i++){const a=Math.random()*TAU,v=80+Math.random()*260;parts.push({k:i%3?'ink':'spark',x:e.x,y:GY-50,vx:Math.cos(a)*v+dir*80,vy:Math.sin(a)*v-60,l:.6+Math.random()*.4,m:1})}};
-  const killE=(e,dir,how)=>{e.dead=true;kills++;combo++;best=Math.max(best,combo);const v=10*(1+Math.floor(combo/10));score+=v;api.add(v);storm=Math.min(25,storm+1);slice(e,dir);hitStop=.06;shake=6;
+  const killE=(e,dir,how)=>{e.dead=true;kills++;combo++;best=Math.max(best,combo);api.ev?.('kill');api.ev?.('combo',combo);const v=10*(1+Math.floor(combo/10));score+=v;api.add(v);storm=Math.min(25,storm+1);slice(e,dir);hitStop=.06;shake=6;
     if(kills%30==0&&hearts<7){hearts++;msg={t:'+1 HEART',s:'',d:1.2}}SFX.noise(.18,.3,4000,1,600);SFX.tone(220,.12,.1,'triangle',80);
     if(e.k=='bomber'){explode(e.x)}};
   const explode=(x)=>{shake=14;SFX.boom(.5);for(let i=0;i<30;i++){const a=Math.random()*TAU,v=60+Math.random()*300;parts.push({k:'fire',x,y:GY-40,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:.5+Math.random()*.4,m:.9})}

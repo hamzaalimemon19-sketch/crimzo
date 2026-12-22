@@ -42,7 +42,7 @@ function tanks(api){
     foes=[];shells=[];fx=[];pick=[];marks=[];score=0;wave=0;waveT=1.2;banner=null;keys={};mouse={x:400,y:200,down:false};stick=null;T=0;shake=0;overT=0;hitStop=0;
     dc.clearRect(0,0,W,H);layCrates()};
   const say=(t,sub='')=>banner={t,sub,d:2.4};
-  const nextWave=()=>{wave++;layCrates();P.hp=Math.min(P.max,P.hp+20);dc.globalCompositeOperation='destination-out';dc.fillStyle='rgba(0,0,0,.45)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='source-over';
+  const nextWave=()=>{wave++;api.ev?.('wave',wave);layCrates();P.hp=Math.min(P.max,P.hp+20);dc.globalCompositeOperation='destination-out';dc.fillStyle='rgba(0,0,0,.45)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='source-over';
     const list=[];if(wave%5==0){list.push('boss');for(let i=0;i<Math.floor(wave/5);i++)list.push('fast','light')}else{const n=1+wave;for(let i=0;i<n;i++){const r=Math.random();list.push(wave>=3&&r<.22?'heavy':wave>=2&&r<.5?'fast':'light')}}
     say(wave%5==0?'BOSS WAVE':'WAVE '+wave,wave==1?(TOUCH?'Drag to drive · your tank aims and fires by itself':'Arrows / WASD to drive · your tank aims and fires by itself'):list.length+' enemy tanks');
     const spots=[[60,60],[W-60,60],[400,50],[60,250],[W-60,250],[200,50],[600,50]];
@@ -66,7 +66,7 @@ function tanks(api){
     if(t.dist>7){t.dist=0;dc.save();dc.translate(t.x,t.y);dc.rotate(t.a);dc.fillStyle='rgba(30,24,12,.22)';for(const sd of[-1,1])dc.fillRect(-4,sd*13*t.s-4*t.s,7,8*t.s);dc.restore()}return moved/dt};
   const damage=(t,d,isP)=>{if(isP){if(P.shield>0){P.shield=Math.max(0,P.shield-2);SFX.tone(700,.08,.1,'triangle',300);return}P.hp-=d*DIFF.p(.5,1,1.45);P.hurtT=0;P.flash=.15;shake=Math.min(14,shake+5);SFX.tone(240,.1,.15,'square',120);
       if(P.hp<=0&&!overT){P.hp=0;overT=2;burst(P.x,P.y,'boom',2.2);SFX.boom(.6)}return}
-    t.hp-=d;t.flash=.1;SFX.tone(600,.05,.08,'square',300);if(t.hp<=0&&!t.dead){t.dead=true;burst(t.x,t.y,'boom',t.k=='boss'?3:1.5);SFX.boom(t.k=='boss'?.8:.45);hitStop=.05;
+    t.hp-=d;t.flash=.1;SFX.tone(600,.05,.08,'square',300);if(t.hp<=0&&!t.dead){t.dead=true;api.ev?.('kill');burst(t.x,t.y,'boom',t.k=='boss'?3:1.5);SFX.boom(t.k=='boss'?.8:.45);hitStop=.05;
       const v=Math.round(t.ty.val*(1+wave*.1));score+=v;api.add(v);fx.push({k:'txt',x:t.x,y:t.y-20,t:'+'+v,l:1,m:1});
       dc.save();dc.translate(t.x,t.y);dc.rotate(t.a);dc.globalAlpha=.75;drawHull(dc,t,'#1d1a16',true);dc.restore();
       if(Math.random()<(t.k=='boss'?1:.18))dropPick(t.x,t.y)}};

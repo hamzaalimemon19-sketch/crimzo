@@ -63,7 +63,7 @@ function knight(api){
   const spawn=(k,ang)=>{const ty=TYPES[k],a=ang??Math.random()*TAU,d=Math.hypot(W,H)/2+40,s=1+t/120+Math.pow(t/300,2);const hp=Math.round(ty.hp*(k=='boss'?1+t/360:s));
     const e={k,x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,hp,max:hp,ty,ph:Math.random()*TAU,fl:0,kb:{x:0,y:0},hitCd:{},cd:1.2+Math.random()*1.5,st:'run',sT:0,dx:0,dy:0};foes.push(e);return e};
   const hurt=(e,d,kx=0,ky=0)=>{if(e.dead)return;d=Math.round(d*mult());e.hp-=d;e.fl=.12;e.kb.x+=kx;e.kb.y+=ky;dmgTxt.push({x:e.x+(Math.random()-.5)*10,y:e.y-e.ty.h-4,t:d,l:.7});
-    if(e.hp<=0){e.dead=true;kills++;bodies.push({k:e.k,x:e.x,y:e.y,f:e.x>P.x?-1:1,t:0});if(bodies.length>90)bodies.shift();const v=e.ty.xp*5;score1+=v;api.add(v);for(let i=0;i<(e.k=='boss'?24:6);i++){const a=Math.random()*TAU,s=40+Math.random()*120;fx.push({k:'puff',x:e.x,y:e.y-8,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5,m:.5,col:Math.random()<.5?'150,20,30':'120,100,80'})}
+    if(e.hp<=0){e.dead=true;kills++;api.ev?.('kill');bodies.push({k:e.k,x:e.x,y:e.y,f:e.x>P.x?-1:1,t:0});if(bodies.length>90)bodies.shift();const v=e.ty.xp*5;score1+=v;api.add(v);for(let i=0;i<(e.k=='boss'?24:6);i++){const a=Math.random()*TAU,s=40+Math.random()*120;fx.push({k:'puff',x:e.x,y:e.y-8,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5,m:.5,col:Math.random()<.5?'150,20,30':'120,100,80'})}
       if(e.k=='boss'){boss=null;chest.push({x:e.x,y:e.y,t:0});shake=12;SFX.boom(.6)}else SFX.noise(.08,.12,2400,1,800);
       const n=e.ty.xp;gems.push({x:e.x,y:e.y,v:n,t:0});if(Math.random()<.012)gems.push({x:e.x+8,y:e.y,heal:1,t:0})}};
   const gain=(v)=>{xp+=v;if(xp>=need&&!cards){xp-=need;lvl++;need=Math.round(5+lvl*4.5+Math.pow(lvl,1.5));openCards()}};

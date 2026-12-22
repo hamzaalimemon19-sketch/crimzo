@@ -102,12 +102,12 @@ function chess(api){
   const reset=()=>{st=start();hist=[];moves=[];sel=-1;targets=[];last=null;anim=null;cpuT=0;over=null;overT=0;caps={w:[],b:[]};flashChk=0;confetti=[];msgT=0;drag=null};
   const doMove=(m,who)=>{hist.push({st,last,caps:{w:caps.w.slice(),b:caps.b.slice()},mv:moves.length});const prev=st;st=make(st,m);last=m;
     anim={m,t:0,d:.2};if(m.ca)anim.rook={f:m.ca>0?m.f+3:m.f-4,t:m.ca>0?m.f+1:m.f-1,p:m.ca>0?prev.b[m.f+3]:prev.b[m.f-4]};
-    if(m.c){(isW(m.p)?caps.w:caps.b).push(m.c);if(mode=='cpu'&&isW(m.p))api.add(Math.round(VAL[m.c.toLowerCase()]/10))}
+    if(m.c){(isW(m.p)?caps.w:caps.b).push(m.c);if(mode=='cpu'&&isW(m.p)){api.add(Math.round(VAL[m.c.toLowerCase()]/10));api.ev?.('capture')}}
     moves.push((m.ca?(m.ca>0?'O-O':'O-O-O'):(m.p.toLowerCase()=='p'?'':m.p.toUpperCase())+name(m.f)+(m.c?'x':'–')+name(m.t)+(m.pr?'=Q':'')));
-    const L=legal(st),chk=inCheck(st,st.t=='w');if(chk){flashChk=1;moves[moves.length-1]+='+'}
+    const L=legal(st),chk=inCheck(st,st.t=='w');if(chk){flashChk=1;moves[moves.length-1]+='+';if(mode=='cpu'&&st.t=='b')api.ev?.('check')}
     if(m.c)SFX.tone(220,.12,.18,'triangle',140),SFX.noise(.06,.2,2400);else SFX.tone(520,.05,.12,'sine',380);if(chk)setTimeout(()=>SFX.tone(880,.15,.12,'square',660),90);
     if(!L.length){if(chk){const youWon=st.t=='b';moves[moves.length-1]=moves[moves.length-1].replace('+','#');over=mode=='cpu'?(youWon?'Checkmate! You win!':'Checkmate! Computer wins'):'Checkmate! '+(youWon?'Ivory':'Crimson')+' wins';
-        if(mode=='cpu'&&youWon)api.add(DIFF.p(300,600,1000));if(youWon||mode!='cpu')for(let i=0;i<120;i++)confetti.push({x:BX+SQ*4,y:BY+SQ*4,vx:(Math.random()-.5)*700,vy:-200-Math.random()*500,c:['#ff4757','#ffd34a','#fff','#ff8a3a'][i%4],r:Math.random()*6,l:2+Math.random()})}
+        if(mode=='cpu'&&youWon){api.add(DIFF.p(300,600,1000));api.ev?.('win',DIFF.v)}if(youWon||mode!='cpu')for(let i=0;i<120;i++)confetti.push({x:BX+SQ*4,y:BY+SQ*4,vx:(Math.random()-.5)*700,vy:-200-Math.random()*500,c:['#ff4757','#ffd34a','#fff','#ff8a3a'][i%4],r:Math.random()*6,l:2+Math.random()})}
       else over='Stalemate – it\'s a draw';overT=2.4}
     else if(st.hm>=100){over='Draw by the 50-move rule';overT=2.4}
     else if(!st.b.some(p=>p&&!'Kk'.includes(p))){over='Draw – only kings left';overT=2.4}

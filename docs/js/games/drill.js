@@ -48,7 +48,7 @@ function drill(api){
   return{w:W,h:H,hover:true,
     reset(){reset();SFX.resume()},
     step(dt){t+=dt;shake=Math.max(0,shake-dt*30);if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
-      if(endT){endT-=dt;sp*=1-dt*3;d+=sp*dt;if(endT<=0){endT=-1;api.end((hearts<=0?'Drill wrecked':'Out of fuel')+' at '+Math.max(0,Math.floor(d/10))+' m · '+gemsN+' gems')}else for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);return}
+      if(endT){endT-=dt;sp*=1-dt*3;d+=sp*dt;if(endT<=0){endT=-1;api.ev?.('depth',Math.floor(d/10));api.end((hearts<=0?'Drill wrecked':'Out of fuel')+' at '+Math.max(0,Math.floor(d/10))+' m · '+gemsN+' gems')}else for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);return}
       const target=Math.min(540,200+Math.max(0,d)/110)*DIFF.p(.8,1,1.2)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
       // steer
       const kd=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
@@ -73,7 +73,7 @@ function drill(api){
         else if(o.k=='lava'){if(Math.abs(o.x-hx)<o.w/2+10&&Math.abs(o.y-hy)<o.h/2+10){if(turbo<=0)hit('lava')}}
         else if(o.k=='bed'){if(hx>o.x0-14&&hx<o.x1+14&&hy>o.y-10&&hy<o.y+o.h+6){if(turbo>0){o.dead=true;burst((o.x0+o.x1)/2,scr(o.y),'#3a3440',30);shake=8}else{o.dead=true;burst(hx,scr(o.y),'#3a3440',24);hit('bed')}}}
         else{const dx=hx-o.x,dy=hy-14-o.y,dd=Math.hypot(dx,dy);if(magnet>0&&o.k=='gem'&&dd<190){o.x+=dx/dd*600*dt;o.y+=dy/dd*600*dt+sp*dt}
-          if(dd<34){o.dead=true;if(o.k=='gem'){const v=GEM[o.g].v;api.add(v);gemsN++;parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+'+v,col:GEM[o.g].c});SFX.tone(1200+v*3,.06,.08,'sine',1800)}
+          if(dd<34){o.dead=true;if(o.k=='gem'){const v=GEM[o.g].v;api.add(v);gemsN++;api.ev?.('gem');parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+'+v,col:GEM[o.g].c});SFX.tone(1200+v*3,.06,.08,'sine',1800)}
             else if(o.k=='fuel'){fuel=Math.min(100,fuel+30);parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+FUEL',col:'#6cff6a'});SFX.tone(500,.15,.12,'triangle',900)}
             else{if(o.p=='magnet')magnet=10;if(o.p=='shield')shield=1;if(o.p=='turbo')turbo=5;banner={t:o.p.toUpperCase()+'!',s:'',l:1.2};SFX.tone(700,.25,.15,'square',1400)}}}}
       objs=objs.filter(o=>!o.dead&&o.y>d-DY-120);

@@ -386,7 +386,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
   const selTrack=i=>{sel=(i+TRK.length)%TRK.length;store.set('moto-track',sel);tk=TRK[sel];newRace();state='menu';SFX.tone(600,.05,.1,'sine')};
   const finish=()=>{const o=order(),pos=o.indexOf(me)+1;const pts=[500,380,290,220,170,130,100,70,50][pos-1]*DIFF.p(.7,1,1.5);api.add(Math.round(pts));
     if(bestLap){const k='moto-best-'+sel,b=store.get(k,0);if(!b||bestLap<b)store.set(k,bestLap)}
-    api.end((pos==1?'🏆 WINNER! ':'')+'P'+pos+' at '+tk.name+' · '+fmt(raceT)+(bestLap?' · best lap '+fmt(bestLap):''))};
+    api.ev?.('finish',pos);api.end((pos==1?'🏆 WINNER! ':'')+'P'+pos+' at '+tk.name+' · '+fmt(raceT)+(bestLap?' · best lap '+fmt(bestLap):''))};
   return{w:W,h:H,
     reset(){reset();SFX.resume();if(!aud)aud=mkAud();aud?.A.resume?.()},
     ended(){if(aud)aud.g.gain.value=0},destroy(){try{aud?.o.stop();aud?.o2.stop();aud?.A.close()}catch(e){}aud=null},
