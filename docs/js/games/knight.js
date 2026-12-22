@@ -3,11 +3,19 @@ function knight(api){
   const W=800,H=500,TAU=Math.PI*2,{mk,lg,rg,glow,noise}=GFX;
   const TOUCH=matchMedia('(pointer:coarse)').matches;
   // ---------- world art ----------
-  const TS=256,GRASS=mk(TS,TS,(c)=>{c.fillStyle='#4f8a34';c.fillRect(0,0,TS,TS);
+  const TS=256,GRASS=mk(TS,TS,(c)=>{c.fillStyle='#4a8a32';c.fillRect(0,0,TS,TS);
     const wrap=(fn)=>{for(const dx of[-TS,0,TS])for(const dy of[-TS,0,TS]){c.save();c.translate(dx,dy);fn();c.restore()}};
-    for(let i=0;i<26;i++){const x=Math.random()*TS,y=Math.random()*TS,r=20+Math.random()*50,col=i%2?'rgba(110,160,60,.35)':'rgba(40,90,30,.35)';wrap(()=>{c.fillStyle=rg(c,x,y,0,r,[[0,col],[1,'rgba(0,0,0,0)']]);c.fillRect(x-r,y-r,r*2,r*2)})}
-    for(let i=0;i<1400;i++){const x=Math.random()*TS,y=Math.random()*TS,h=3+Math.random()*6,col=['#3d7428','#5fa03c','#6fb048','#2f6220'][i%4],lean=(Math.random()-.5)*3;wrap(()=>{c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+lean,y-h);c.stroke()})}
-    noise(c,TS,TS,800,['rgba(0,0,0,.08)','rgba(255,255,200,.06)'],1,2)});
+    // big soft colour patches (lighter meadow, darker damp grass)
+    for(let i=0;i<22;i++){const x=Math.random()*TS,y=Math.random()*TS,r=30+Math.random()*60,col=['rgba(120,175,70,.4)','rgba(30,80,30,.4)','rgba(150,170,70,.25)'][i%3];wrap(()=>{c.fillStyle=rg(c,x,y,0,r,[[0,col],[1,'rgba(0,0,0,0)']]);c.fillRect(x-r,y-r,r*2,r*2)})}
+    // worn dirt patches
+    for(let i=0;i<3;i++){const x=Math.random()*TS,y=Math.random()*TS,r=14+Math.random()*16;wrap(()=>{c.fillStyle=rg(c,x,y,0,r,[[0,'rgba(120,90,50,.85)'],[.7,'rgba(110,85,50,.5)'],[1,'rgba(110,85,50,0)']]);c.beginPath();c.ellipse(x,y,r*1.3,r*.8,Math.random()*3,0,TAU);c.fill();
+      for(let k=0;k<6;k++){c.fillStyle=k%2?'#9a8a74':'#6e6252';c.beginPath();c.ellipse(x+(Math.random()-.5)*r*1.6,y+(Math.random()-.5)*r,1.6+Math.random()*2,1.2+Math.random()*1.4,0,0,TAU);c.fill()}})}
+    // grass tufts: little clusters of short blades, lit from the top left
+    for(let i=0;i<420;i++){const x=Math.random()*TS,y=Math.random()*TS,n=3+((Math.random()*4)|0),dark=Math.random()<.5;wrap(()=>{c.fillStyle='rgba(15,40,15,.22)';c.beginPath();c.ellipse(x+1.5,y+1,4,1.6,0,0,TAU);c.fill();
+      for(let k=0;k<n;k++){const a=(k/(n-1)-.5)*1.2,h=4+Math.random()*4;c.strokeStyle=k%2?(dark?'#2e6a24':'#3f8a2c'):(dark?'#4f9a34':'#7cc24e');c.lineWidth=1.4;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+a*2,y-h*.6,x+a*4,y-h);c.stroke()}})}
+    // clover patches
+    for(let i=0;i<10;i++){const x=Math.random()*TS,y=Math.random()*TS;wrap(()=>{for(let k=0;k<5;k++){const lx=x+(Math.random()-.5)*14,ly=y+(Math.random()-.5)*10;c.fillStyle=k%2?'#5aa83a':'#3d8a2a';for(let l=0;l<3;l++){const a=l*TAU/3;c.beginPath();c.arc(lx+Math.cos(a)*1.8,ly+Math.sin(a)*1.8,1.7,0,TAU);c.fill()}}})}
+    noise(c,TS,TS,1200,['rgba(0,0,0,.07)','rgba(255,255,200,.05)'],1,2)});
   const shadowE=(c,x,y,rx,ry=rx*.38,a=.3)=>{c.fillStyle=`rgba(0,0,0,${a})`;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()};
   // decorations per chunk (seeded)
   const hash=(i,j)=>{let h=i*374761393+j*668265263;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
@@ -194,7 +202,7 @@ function knight(api){
       c.fillStyle='rgba(0,0,0,.55)';c.fillRect(P.x-22,P.y+8,44,6);c.fillStyle=P.hp/P.max>.35?'#6cff6a':'#ff4a4a';c.fillRect(P.x-22,P.y+8,44*P.hp/P.max,6);
       c.restore();
       // night: darkness with light around the knight, torches and magic
-      {const toS=(x,y)=>[(x-cx)*Z,(y-cy)*Z];nt.globalCompositeOperation='source-over';nt.clearRect(0,0,W,H);nt.fillStyle='rgba(8,10,40,.74)';nt.fillRect(0,0,W,H);nt.globalCompositeOperation='destination-out';
+      {const toS=(x,y)=>[(x-cx)*Z,(y-cy)*Z];nt.globalCompositeOperation='source-over';nt.clearRect(0,0,W,H);nt.fillStyle='rgba(10,14,46,.62)';nt.fillRect(0,0,W,H);nt.globalCompositeOperation='destination-out';
         const hole=(x,y,r,a=1)=>{nt.fillStyle=rg(nt,x,y,0,r,[[0,`rgba(0,0,0,${a})`],[.55,`rgba(0,0,0,${a*.8})`],[1,'rgba(0,0,0,0)']]);nt.fillRect(x-r,y-r,r*2,r*2)};
         hole(W/2,H/2-20,250+(L('aura')?40:0),.82);for(const [x,y] of torches){const [sx,sy]=toS(x,y-44);hole(sx,sy,170+Math.sin(t*9+x)*6,.95)}for(const s of shots){const [sx,sy]=toS(s.x,s.y);hole(sx,sy,60,.8)}for(const g of gems){if(g.heal)continue;const [sx,sy]=toS(g.x,g.y);hole(sx,sy,22,.6)}
         c.drawImage(NT,0,0);c.save();c.globalCompositeOperation='lighter';for(const [x,y] of torches){const [sx,sy]=toS(x,y-46);c.globalAlpha=.55+.1*Math.sin(t*11+x);c.drawImage(GL.o,sx-40,sy-40,80,80)}c.globalAlpha=1;c.restore()}
