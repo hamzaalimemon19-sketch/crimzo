@@ -2,10 +2,10 @@
 // It starts after the first tap or key press (browsers require that), can be muted with the header button,
 // gets quieter while a game is being played, and pauses when the tab is hidden.
 (function(){
-  const KEY='crimzo-music';
+  const KEY='crimzo-music2';
   let on=(()=>{try{const v=localStorage.getItem(KEY);return v==null?true:JSON.parse(v)}catch(e){return true}})();
   let A=null,master,duckG,lp,dly,fb,started=false,timer=null,nextT=0,step=0,ducked=false;
-  const VOL=.11;
+  const VOL=.6;
   // A minor, calm: Am - F - C - G (each chord 2 bars of 8 eighth notes)
   const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BASS=[45,41,48,43];
   const PENT=[69,72,74,76,79,81,84];
@@ -40,13 +40,20 @@
       nextT+=BEAT;step++}
   }
   function level(){if(!A)return;const t=A.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(on?VOL:0,t,.6);duckG.gain.setTargetAtTime(ducked?.35:1,t,.5)}
-  function start(){if(started||!on)return;try{if(!A)init();A.resume?.();started=true;nextT=A.currentTime+.1;schedule();timer=setInterval(schedule,250);level()}catch(e){}}
-  function set(v){on=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}if(on){if(!started)start();else{A.resume?.();level()}}else level();render()}
-  const first=()=>{start();removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true)};
-  addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+  // iPhone: make sound play even when the silent switch is on
+  let unl=null;function iosUnlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    if(unl)return;try{const n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      unl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));unl.loop=true;unl.setAttribute('playsinline','');unl.play().catch(()=>{unl=null})}catch(e){unl=null}}
+  function start(){if(!on)return;try{iosUnlock();if(!A)init();if(A.state!='running')A.resume?.();if(started)return;started=true;nextT=A.currentTime+.1;schedule();timer=setInterval(schedule,250);level()}catch(e){}}
+  function set(v){on=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}if(on){if(!started)start();else{iosUnlock();A.resume?.();level()}}else level();render()}
+  // keep trying on every tap/click/key until the browser lets the sound run (iPhones need a finished tap)
+  const EV=['pointerdown','pointerup','touchend','click','keydown'];
+  const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#mbtn')&&!started)return;start();if(A&&A.state=='running'&&started)EV.forEach(k=>removeEventListener(k,first,true))};
+  EV.forEach(k=>addEventListener(k,first,true));
   document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend?.();else if(on)A.resume?.()});
   function button(){return `<button class="mbtn" id="mbtn" type="button" aria-pressed="${!on}" title="${on?'Mute music':'Play music'}">${on?'🎵':'🔇'}<span>${on?'Mute music':'Play music'}</span></button>`}
   function render(){const b=document.getElementById('mbtn');if(b)b.outerHTML=button()}
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mbtn');if(b){e.preventDefault();set(!on)}});
-  CRIMZO.music={button,set,isOn:()=>on,duck(v){ducked=!!v;level()}};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mbtn');if(b){e.preventDefault();if(!started&&on){start();render();return}set(!on)}});
+  CRIMZO.music={button,set,isOn:()=>on,_st:()=>({state:A&&A.state,started}),duck(v){ducked=!!v;level()}};
 })();
