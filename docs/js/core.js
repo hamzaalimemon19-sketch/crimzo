@@ -12,3 +12,12 @@ const frame = (id, inner, a='#3d0a13', b='#0d0306') =>
   `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><radialGradient id="bg-${id}" cx="70%" cy="20%" r="95%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="320" height="200" fill="url(#bg-${id})"/>${inner}</svg>`;
 
 const CRIMZO={games:[],add(g){this.games.push(g)}};
+
+/* ---------- Shared sound effects (WebAudio, respects the M mute key) ---------- */
+const SFX=(()=>{let A=null,M=null,nz=null;const muted=()=>store.get('mute',false);
+  const init=()=>{if(A)return A;try{A=new (window.AudioContext||window.webkitAudioContext)();M=A.createGain();M.gain.value=.5;M.connect(A.destination);
+    nz=A.createBuffer(1,A.sampleRate,A.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){A=null}return A};
+  const tone=(f,d=.15,v=.2,type='square',f2)=>{if(muted()||!init())return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(M);o.start(t);o.stop(t+d+.02)};
+  const noise=(d=.2,v=.3,freq=1200,q=1,f2)=>{if(muted()||!init())return;const t=A.currentTime,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=nz;fl.type='lowpass';fl.frequency.setValueAtTime(freq,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(M);s.start(t);s.stop(t+d+.02)};
+  return{tone,noise,resume(){init()?.resume?.()},boom(v=.5){noise(.6,v,900,1,60);tone(80,.4,v*.6,'sine',30)},
+    toggle(){store.set('mute',!muted())},get muted(){return muted()}}})();

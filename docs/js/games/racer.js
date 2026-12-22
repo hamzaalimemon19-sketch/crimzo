@@ -36,7 +36,7 @@ function racer(api){
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
     reset(){pos=0;speed=0;max=9500;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
-      for(let z=3000;z<DRAW*SEG;z+=1600+Math.random()*1400){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
+      for(let z=6500;z<DRAW*SEG;z+=1600+Math.random()*1400){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
       max=Math.min(16000,max+dt*30);
@@ -48,7 +48,7 @@ function racer(api){
       const s=segAt(pos);
       if(keys.L)tx=Math.max(-LIM,tx-dt*2.6);if(keys.R)tx=Math.min(LIM,tx+dt*2.6);tx=clamp(tx,-LIM,LIM);hit=Math.max(0,hit-dt);spark=Math.max(0,spark-dt);
       const before=px;px+=(tx-px)*Math.min(1,dt*7);px-=s.curve*dt*pct*pct*.15;if(Math.abs(px)>LIM){const sg=Math.sign(px);px=sg*LIM;if(hit<=0&&pct>.15){speed*=.72;hit=.35;spark=.45;sparkSide=sg;tx=sg*(LIM-.25)}else tx=clamp(tx,-LIM,LIM)}
-      steer+=(clamp((px-before)/dt*.6+s.curve*.08*pct,-1,1)-steer)*Math.min(1,dt*8);
+      {const want=clamp((keys.L?-.8:0)+(keys.R?.8:0)+(keys.L||keys.R?0:(tx-px)*2.4)+s.curve*.06*pct,-1,1),d=want-steer;steer+=clamp(d*Math.min(1,dt*6),-dt*3,dt*3)}
       sky+=s.curve*pct*dt*.004;shake=spark>0?spark*1.6:0;flash=Math.max(0,flash-dt);
       for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);const dz=sd(c.z,pos);if(dz<330&&dz>-120&&Math.abs(c.off-px)<.36)return api.end('You crashed into a car!')}
       const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}
