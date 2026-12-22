@@ -28,7 +28,7 @@ function racer(api){
   let DUST=null;
   const GW=mkc(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,235,200,.95)');g.addColorStop(.3,'rgba(255,200,150,.35)');g.addColorStop(1,'rgba(255,190,140,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
   const HZ=[70,14,26],mixc=(a,t)=>`rgb(${a[0]+(HZ[0]-a[0])*t|0},${a[1]+(HZ[1]-a[1])*t|0},${a[2]+(HZ[2]-a[2])*t|0})`;
-  let pos,speed,max,px,tx,keys={},cars,coins,acc,sky,shake,steer,flash,hit=0,spark=0,sparkSide=0;const LIM=.95;
+  let pos,speed,max,px,tx,keys={},cars,coins,acc,sky,shake,steer,flash,hit=0,spark=0,sparkSide=0,pops=[],ncoin=0;const LIM=.95;
   const segAt=z=>segs[Math.floor(z/SEG)%N];
   // traffic: all cars cruise at the same speed and are placed so one lane is always open
   const LANE=[-.66,0,.66],LSP=[.36,.36,.36],sd=(a,b)=>{let d=(a-b)%LEN;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;return d};
@@ -36,7 +36,7 @@ function racer(api){
     if(ok.length){const l=ok[rnd(ok.length)];cars.push({z,l,off:LANE[l],col:COLS[rnd(COLS.length)]})}};
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
-    reset(){pos=0;speed=0;max=9500;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
+    reset(){pops=[];ncoin=0;pos=0;speed=0;max=9500;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
       for(let z=6500;z<DRAW*SEG;z+=(1600+Math.random()*1400)*DIFF.p(1.6,1,.75)){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
@@ -53,7 +53,8 @@ function racer(api){
       sky+=s.curve*pct*dt*.004;shake=spark>0?spark*1.6:0;flash=Math.max(0,flash-dt);
       for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);const dz=sd(c.z,pos);if(dz<330&&dz>-120&&Math.abs(c.off-px)<.36)return api.end('You crashed into a car!')}
       const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}
-      for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
+      for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;ncoin++;pops.push({t:1.1,x:(o.off-px)*120});o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
+      for(const q of pops)q.t-=dt;pops=pops.filter(q=>q.t>0);
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
     key(k,down){if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down},
     ptr(type,x,y){const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;return}if(!inB)tx=clamp((x/W-.5)*2.6,-LIM,LIM)},
@@ -172,7 +173,10 @@ function racer(api){
       // brake button (tap and hold)
       const on=keys.B||keys.PB;c.fillStyle=on?'#e11d2e':'rgba(20,6,10,.85)';c.strokeStyle=on?'#fff':'#e11d2e';c.lineWidth=2;c.beginPath();c.roundRect(BR.x,BR.y,BR.w,BR.h,14);c.fill();c.stroke();
       c.fillStyle=on?'#fff':'#3a0d16';c.beginPath();c.roundRect(BR.x+30,BR.y+12,48,38,8);c.fill();c.strokeStyle=on?'#e11d2e':'#5a1520';c.lineWidth=3;for(let k=0;k<3;k++){c.beginPath();c.moveTo(BR.x+38,BR.y+21+k*10);c.lineTo(BR.x+70,BR.y+21+k*10);c.stroke()}
-      c.fillStyle='#fff';c.font='15px "Russo One",sans-serif';c.textAlign='center';c.fillText('BRAKE',BR.x+BR.w/2,BR.y+72);c.textAlign='left'}
+      c.fillStyle='#fff';c.font='15px "Russo One",sans-serif';c.textAlign='center';c.fillText('BRAKE',BR.x+BR.w/2,BR.y+72);c.textAlign='left';
+      c.save();c.textAlign='center';for(const q of pops){const k=1.1-q.t;c.globalAlpha=Math.min(1,q.t*2);c.font=`${30+k*14}px "Russo One",sans-serif`;c.lineWidth=6;c.strokeStyle='rgba(60,30,0,.8)';c.strokeText('+50',W/2+q.x,H*.42-k*70);c.fillStyle='#ffd23f';c.fillText('+50',W/2+q.x,H*.42-k*70)}
+      c.globalAlpha=1;if(ncoin){c.textAlign='left';c.font='18px "Russo One",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('🪙 '+ncoin+'  (+'+ncoin*50+')',W*.61,H*.115);c.fillStyle='#ffd23f';c.fillText('🪙 '+ncoin+'  (+'+ncoin*50+')',W*.61,H*.115)}c.restore();
+    }
   };
 }
 
