@@ -11,10 +11,10 @@ const PLAYI='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
 const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
 const ICON={All:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Sports:'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20',Action:'M13 2L4 14h7l-1 8 9-12h-7z',Flying:'M2 16l20-8-6 10-4-3-4 5v-5z',Racing:'M4 21V4h12l-2 4 2 4H6',Arcade:'M6 9h12a4 4 0 014 4v2a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-2a4 4 0 014-4zM8 11v4M6 13h4',Puzzle:'M4 4h6v3a2 2 0 104 0V4h6v6h-3a2 2 0 100 4h3v6h-6v-3a2 2 0 10-4 0v3H4z',Strategy:'M9 3h6v4l2 2v2H7V9l2-2zM8 11h8l1 8H7zM5 19h14v2H5z'};
 let slideT=null,slide=0;
-const POP=['formula','chess','knight','tanks','racer','golf','hoops','archery','drill'];
+const POP=['formula','moto','stick','plane','knight','tanks','racer','golf','hoops'];
 const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
 function home(){
-  const S=GAMES.find(g=>g.id=='plane')||GAMES[0];
+  const S=GAMES.find(g=>g.id=='chess')||GAMES[0];
   const recent=store.get('recent',[]).map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const pop=POP.map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const fresh=GAMES.filter(g=>g.isNew);
@@ -26,11 +26,11 @@ function home(){
     <div class="shbg"><img class="pst kb" data-p="${S.id}" alt=""></div><div class="shfade"></div><div class="shscan"></div>
     ${[...Array(16)].map((_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${-(i*.83)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}
     <div class="shin">
-      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Landing simulator</span>
+      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Play the computer or a friend</span>
       <h1>${S.name}</h1>
       <p>${S.blurb}</p>
-      <ul class="shfeat"><li><b>7</b>camera views</li><li><b>5</b>weather types</li><li><b>∞</b>landings</li></ul>
-      <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Fly now</a><span class="free">Free · no download · phone or PC</span></div>
+      <ul class="shfeat"><li><b>3</b>computer levels</li><li><b>2</b>player mode</li><li><b>∞</b>games</li></ul>
+      <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Play chess</a><span class="free">Free · no download · phone or PC</span></div>
     </div>
   </section>
   <div class="perks"><div><b>${GAMES.length}</b><span>free games</span></div><div><b>0</b><span>downloads</span></div><div><b>3</b><span>difficulty levels</span></div><div><b>Phone + PC</b><span>works everywhere</span></div></div>
