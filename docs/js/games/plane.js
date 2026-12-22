@@ -111,7 +111,7 @@ function plane(api){
   const CARS=[...Array(26)].map((_,i)=>({road:i%2,off:R()*16000,spd:(14+R()*14)*(R()<.5?-1:1),c:[[200,30,40],[230,230,235],[40,60,140],[30,30,34],[150,150,155],[220,180,40]][(R()*6)|0]}));
   const MTN=[...Array(96)].map((_,i)=>{const a=i/96*Math.PI*2;return[a,.012+.02*Math.abs(Math.sin(a*3.1))+.012*Math.abs(Math.sin(a*7.3+1))]});
   const stars=[...Array(150)].map(()=>{const a=R()*Math.PI*2,e=.04+R()*1.2;return[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e),.4+R()*1.1]});
-  const clouds=[...Array(26)].map(()=>({x:(R()-.5)*14000,y:800+R()*900,z:-6000+R()*16000,s:300+R()*500}));
+  const clouds=[...Array(26)].map(()=>({x:(R()-.5)*14000,y:800+R()*900,z:-6000+R()*16000,s:300+R()*500})),CL2=clouds.filter((_,i)=>i%2);
   const drops=[...Array(110)].map(()=>({a:R()*Math.PI*2,r:R()*420,l:4+R()*10,s:.5+R()}));
 
   // cockpit frame and panel, drawn once
@@ -129,7 +129,9 @@ function plane(api){
   const PANEL=mk(W*2,(H-PY+6)*2,(k)=>{k.scale(2,2);k.translate(0,-(PY-6));k.fillStyle='#16181d';k.fillRect(0,PY-6,W,H);k.fillStyle='rgba(255,255,255,.08)';k.fillRect(0,PY-6,W,1);panelArt(k)});
 
   // ---------- state ----------
-  let mode=store.get('plane-mode','land'),msel=mode=='takeoff'?1:0,lo=null,stalled0=false,lvl=0,lv=LV[0],P=null,phase='fly',t=0,T=0,keys={},stick={x:0,y:0,on:false,ox:0,oy:0},btn=null,td,report,crashMsg,msg=null,callNext=0,shake=0,flash=0,boltT=5,aud=null,muted=store.get('mute',false),lastStep=0,ended=false,stallT=0;
+  const touch=matchMedia('(pointer:coarse)').matches;
+  let LOW=touch,pfA=0,pfN=0;
+  let showCk=store.get('plane-ck',true),mode=store.get('plane-mode','land'),msel=mode=='takeoff'?1:0,lo=null,stalled0=false,lvl=0,lv=LV[0],P=null,phase='fly',t=0,T=0,keys={},stick={x:0,y:0,on:false,ox:0,oy:0},btn=null,td,report,crashMsg,msg=null,callNext=0,shake=0,flash=0,boltT=5,aud=null,muted=store.get('mute',false),lastStep=0,ended=false,stallT=0;
   let camMode=(store.get('plane-cam',0)|0)%7,chase=null,SUN=[.5,.6,.5],bShadows=[];
   const level=n=>{const q=DIFF.p(.45,1,1.5),f=o=>({...o,wind:o.wind*q,turb:o.turb*q});if(n<LV.length)return f(LV[n]);const k=n-LV.length,b=LV[3+(k%2)];return f({...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)})};
   const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
@@ -140,7 +142,7 @@ function plane(api){
     if(mode=='takeoff'){Object.assign(P,{x:200,y:0,z:1250,v:0,hdg:-Math.PI/2,pitch:0,bank:0,gam:0,vy:0,thr:0,flap:0,fa:0,gear:true,gearT:1,manF:1,eng:0,n1:0,onRW:0,grassT:0});phase='trun'}
     const s=lv.sun||lv.moon||[.3,.6,.4];SUN=norm(s);const SS=norm([s[0],Math.max(.38,norm(s)[1]),s[2]]);
     bShadows=lv.night?[]:MESH.filter(m=>m.shadow).map(m=>{const k=m.h/SS[1],pts=[[m.x0,m.z0],[m.x1,m.z0],[m.x1,m.z1],[m.x0,m.z1]];return{x:(m.x0+m.x1)/2,z:(m.z0+m.z1)/2,p:hull([...pts,...pts.map(p=>[p[0]-SS[0]*k,p[1]-SS[2]*k])]).map(p=>[p[0],.06,p[1]])}});
-    msg=mode=='takeoff'?{text:'TAKE-OFF '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:'You are parked at the gate. Press E (or ENGINE) to start the engine',t:4,col:'#fff'}:{text:'LANDING '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:lvl==0?'Power, flaps and gear are automatic - just steer to the runway!':lv.wind?'Crosswind '+Math.abs(Math.round(lv.wind*KT))+' kt from the '+(lv.wind>0?'left':'right'):'',t:4.5,col:'#fff'}};
+    msg=mode=='takeoff'?{text:'TAKE-OFF '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:touch?'Parked at the gate · tap START ENGINE':'Parked at the gate · press E to start the engine',t:4,col:'#fff'}:{text:'LANDING '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:lvl==0?'Power, flaps and gear are automatic - just steer to the runway!':lv.wind?'Crosswind '+Math.abs(Math.round(lv.wind*KT))+' kt from the '+(lv.wind>0?'left':'right'):'',t:4.5,col:'#fff'}};
   const say=(text,col='#fff',dur=1.6,sub='')=>{msg={text,sub,t:dur,col}};
   const crash=m=>{if(phase=='crash')return;phase='crash';t=0;crashMsg=m;shake=1.2;aud?.boom()};
   const cycleCam=()=>{camMode=(camMode+1)%CAMS.length;store.set('plane-cam',camMode);chase=null;say(CAMS[camMode],'#fff',1.2,'press C to change the view');aud?.beep(700,.05,.08)};
@@ -183,11 +185,11 @@ function plane(api){
     const tx=night&&f.tex!=TERM?TEXN:f.tex,big=f.tex==TERM;C.drawImage(tx,0,0,big?256:Math.min(256,f.w*4),big?128:Math.min(512,f.h*4),0,0,1,1);C.restore();
     C.beginPath();s.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1]));C.closePath();
     const k=night?(f.tex==TERM?.3:1):lv.light*lit;if(k<.99){C.fillStyle=`rgba(0,0,0,${1-k})`;C.fill()}const fg=fogT(d);if(fg>.01){C.fillStyle=`rgba(${haze[0]|0},${haze[1]|0},${haze[2]|0},${fg})`;C.fill()}};
-  const drawMesh=m=>{for(const f of m.f){if(f.n[0]*(f.cx-ex)+f.n[1]*(f.cy-ey)+f.n[2]*(f.cz-ez)>=0)continue;const d=Math.hypot(f.cx-ex,f.cz-ez),lit=shadeK(f.n);if(f.tex&&d<2800)texFace(f,lit,d);else poly(f.p,col(f.c,d,lit),1)}
+  const drawMesh=m=>{for(const f of m.f){if(f.n[0]*(f.cx-ex)+f.n[1]*(f.cy-ey)+f.n[2]*(f.cz-ez)>=0)continue;const d=Math.hypot(f.cx-ex,f.cz-ez),lit=shadeK(f.n);if(f.tex&&d<(LOW?900:2800))texFace(f,lit,d);else poly(f.p,col(f.c,d,lit),1)}
     if(night&&m.night&&(((m.x0*7)|0)%3)){const d=Math.hypot((m.x0+m.x1)/2-ex,m.z0-ez);if(d<4000)light((m.x0+m.x1)/2,2,ez<m.z0?m.z0-.3:m.z1+.3,'amber',.5,.3)}};
-  const drawTree=tr=>{const r=cam(tr.x,0,tr.z),d=r[2];if(d<4||d>fog1)return;const sx=F*r[0]/d,sy=-F*r[1]/d;if(sx<-650||sx>650)return;const top=cam(tr.x,tr.h,tr.z),ty=-F*top[1]/top[2],w=tr.h*.34*F/d,hh=sy-ty;
+  const drawTree=tr=>{const r=cam(tr.x,0,tr.z),d=r[2];if(d<4||d>(LOW?Math.min(fog1,1300):fog1))return;const sx=F*r[0]/d,sy=-F*r[1]/d;if(sx<-650||sx>650)return;const top=cam(tr.x,tr.h,tr.z),ty=-F*top[1]/top[2],w=tr.h*.34*F/d,hh=sy-ty;
     C.fillStyle=col([70,50,35],d);C.fillRect(sx-w*.1,sy-hh*.35,w*.2,hh*.35);const cy=ty+hh*.42,rh=Math.max(.5,Math.abs(hh)*.46);C.fillStyle=col(tr.c,d,.85);C.beginPath();C.ellipse(sx,cy,w,rh,0,0,7);C.fill();
-    if(w>1.5&&!night){C.fillStyle=col(tr.c,d,1.25);C.beginPath();C.ellipse(sx-w*.3*Math.sign(SUN[0]||1),cy-rh*.3,w*.55,rh*.5,0,0,7);C.fill()}};
+    if(w>1.5&&!night&&!LOW){C.fillStyle=col(tr.c,d,1.25);C.beginPath();C.ellipse(sx-w*.3*Math.sign(SUN[0]||1),cy-rh*.3,w*.55,rh*.5,0,0,7);C.fill()}};
   // the 3D jet
   const rotP=(pose,p)=>{const cb=Math.cos(pose.bank),sb=Math.sin(pose.bank),cpp=Math.cos(pose.pitch),spp=Math.sin(pose.pitch),chh=Math.cos(pose.hdg),shh=Math.sin(pose.hdg);
     const x1=p[0]*cb+p[1]*sb,y1=-p[0]*sb+p[1]*cb,z1=p[2],y2=y1*cpp+z1*spp,z2=-y1*spp+z1*cpp;return[x1*chh+z2*shh,y2,-x1*shh+z2*chh]};
@@ -202,10 +204,10 @@ function plane(api){
       let cc=f.liv?liv:f.c;if(!night)cc=mix(cc,lv.sky?lv.sky[1]:[200,210,230],.1*Math.max(0,n[1])+.08*rim*rim);const lit=night?.55+.25*dl:.5+.55*dl+sp*(f.c==GLS_||f.c==WIN_?1.6:.75)+.08*rim;list.push({q,z:z-(f.bias||0),c:cc,lit,d:Math.hypot(cx-ex,cz-ez)})}
     list.sort((a,b)=>b.z-a.z);for(const o of list)polyQ(o.q,col(o.c,o.d,night?o.lit*2.6:o.lit),1)};
   let shC=null;
-  const jetShadow=pose=>{if(night||pose.y>400)return;const a=.34*(1-pose.y/400)*lv.light;if(a<.02)return;const cv=C.canvas;if(!shC||shC.width!=cv.width||shC.height!=cv.height){shC=document.createElement('canvas');shC.width=cv.width;shC.height=cv.height}
-    const sc=shC.getContext('2d');sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,shC.width,shC.height);sc.setTransform(C.getTransform());const S=norm([SUN[0],Math.max(.38,SUN[1]),SUN[2]]),keep=C;C=sc;C.fillStyle='#000';
+  const jetShadow=pose=>{if(night||pose.y>400)return;const a=.34*(1-pose.y/400)*lv.light;if(a<.02)return;if(LOW){const S=norm([SUN[0],Math.max(.38,SUN[1]),SUN[2]]);C.fillStyle=`rgba(0,0,0,${a*.8})`;C.beginPath();for(const f of MODEL){if(f.part=='g'||f.n[1]<.5||f.bias)continue;const w=facePts(pose,f);if(!w)continue;const q=w.map(p=>{const k=p[1]/S[1];return cam(p[0]-S[0]*k,.05,p[2]-S[2]*k)});if(q.some(r=>r[2]<=1))continue;q.forEach((r,i)=>{const x=F*r[0]/r[2],y=-F*r[1]/r[2];i?C.lineTo(x,y):C.moveTo(x,y)});C.closePath()}C.fill('nonzero');return}const cv=C.canvas,hw=Math.ceil(cv.width/2),hh=Math.ceil(cv.height/2);if(!shC||shC.width!=hw||shC.height!=hh){shC=document.createElement('canvas');shC.width=hw;shC.height=hh}
+    const sc=shC.getContext('2d');sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,hw,hh);const m=C.getTransform();sc.setTransform(m.a/2,m.b/2,m.c/2,m.d/2,m.e/2,m.f/2);const S=norm([SUN[0],Math.max(.38,SUN[1]),SUN[2]]),keep=C;C=sc;C.fillStyle='#000';
     for(const f of MODEL){if(f.part=='g'||f.n[1]<.2)continue;const w=facePts(pose,f);if(!w)continue;const q=w.map(p=>{const k=p[1]/S[1];return cam(p[0]-S[0]*k,.05,p[2]-S[2]*k)});if(q.every(r=>r[2]<=1))continue;const cl=clip(q);if(!cl)continue;path(cl);C.fill()}
-    C=keep;C.save();C.setTransform(1,0,0,1,0,0);C.globalAlpha=a;C.drawImage(shC,0,0);C.restore()};
+    C=keep;C.save();C.setTransform(1,0,0,1,0,0);C.globalAlpha=a;C.drawImage(shC,0,0,cv.width,cv.height);C.restore()};
   const jetLights=(pose)=>{const blink=(T*1.1)%1,strobe=(T*1.3)%1<.06||((T*1.3)%1>.14&&(T*1.3)%1<.2);const L=(p,k,s,g)=>{const w=toW(pose,p);light(w[0],w[1],w[2],k,s,g)};
     L([-17.2,.75,-6.6],'red',.25,1.2);L([17.2,.75,-6.6],'green',.25,1.2);L([0,1.6,-18.8],'white',.2,1);if(blink<.12){L([0,2.4,-2],'red',.3,1.6);L([0,-2.15,-2],'red',.3,1.6)}
     if(strobe){L([-17.2,.8,-6.9],'white',.35,2);L([17.2,.8,-6.9],'white',.35,2)}if(pose.gearT>.5){L([-3.2,-.6,4.3],'white',.35,2);L([3.2,-.6,4.3],'white',.35,2)}};
@@ -232,7 +234,7 @@ function plane(api){
     api.add(tot);phase='report';t=0;msg=null;aud?.beep(660,.15,.15);setTimeout(()=>aud?.beep(990,.25,.15),150)};
 
   // ---------- instruments ----------
-  const togEng=()=>{if(P.v>3)return;P.eng=!P.eng;aud?.beep(P.eng?440:300,.15,.12,'triangle');say(P.eng?'ENGINE STARTING':'ENGINE OFF','#6cff9a',1.6,P.eng?'Wait for it to spin up, then press ↑ for a little power':'')};
+  const togEng=()=>{if(P.v>3)return;P.eng=!P.eng;aud?.beep(P.eng?440:300,.15,.12,'triangle');say(P.eng?'ENGINE STARTING':'ENGINE OFF','#6cff9a',1.6,P.eng?(touch?'Wait for it to spin up, then tap + for a little power':'Wait for it to spin up, then press ↑ for a little power'):'')};
   const BTN=[{id:'up',x:14,y:376,w:49,h:66},{id:'down',x:67,y:376,w:49,h:66},{id:'gear',x:328,y:336,w:138,h:52},{id:'flaps',x:328,y:392,w:138,h:52},{id:'brake',x:676,y:336,w:112,h:108},{id:'cam',x:682,y:12,w:106,h:34},{id:'eng',x:682,y:52,w:106,h:34}];
   const pfd=(c)=>{const x0=128,y0=334,w=190,h=110;c.save();c.beginPath();c.roundRect(x0,y0,w,h,6);c.clip();
     const k=3.2,cx=x0+w/2,cy=y0+h/2;c.save();c.translate(cx,cy);c.rotate(-P.bank);const off=P.pitch*180/Math.PI*k;
@@ -296,9 +298,9 @@ function plane(api){
       for(let i=0;i<MTN.length;i++){const a=MTN[i],b=MTN[(i+1)%MTN.length],e0=a[1]*layer,e1=b[1]*layer,d0=[Math.sin(a[0]),0,Math.cos(a[0])],d1=[Math.sin(b[0]),0,Math.cos(b[0])];
         const p0=dirPt(d0),p1=dirPt(d1),t0=dirPt([d0[0],Math.tan(e0),d0[2]]),t1=dirPt([d1[0],Math.tan(e1),d1[2]]);if(!p0||!p1||!t0||!t1||Math.abs(p0[0]-p1[0])>600)continue;
         c.beginPath();c.moveTo(p0[0],p0[1]+2);c.lineTo(t0[0],t0[1]);c.lineTo(t1[0],t1[1]);c.lineTo(p1[0],p1[1]+2);c.fill()}}
-    for(const cl of clouds){const r=cam(cl.x,cl.y,cl.z);if(r[2]<50)continue;const s=cl.s*F/r[2],sx=F*r[0]/r[2],sy=-F*r[1]/r[2];if(sx<-900-s||sx>900+s)continue;c.globalAlpha=(night?.12:lv.rain?.5:.85)*(1-fogT(r[2])*.6);c.drawImage(CLOUD,sx-s,sy-s/2,s*2,s)}c.globalAlpha=1;
+    for(const cl of LOW?CL2:clouds){const r=cam(cl.x,cl.y,cl.z);if(r[2]<50)continue;const s=cl.s*F/r[2],sx=F*r[0]/r[2],sy=-F*r[1]/r[2];if(sx<-900-s||sx>900+s)continue;c.globalAlpha=(night?.12:lv.rain?.5:.85)*(1-fogT(r[2])*.6);c.drawImage(CLOUD,sx-s,sy-s/2,s*2,s)}c.globalAlpha=1;
     g=c.createLinearGradient(0,yh,0,yh+F*ey/Math.max(400,fog0)*2+40);g.addColorStop(0,rgb(haze));g.addColorStop(1,rgb(mix(mul([84,120,60],lv.light),haze,.35)));c.fillStyle=g;c.fillRect(-1200,yh,2400,4000);
-    for(const f of fields)quad(f.x0,f.z0,f.x1,f.z1,f.c,1);
+    for(const f of fields){if(LOW&&Math.hypot((f.x0+f.x1)/2-ex,(f.z0+f.z1)/2-ez)>2300)continue;quad(f.x0,f.z0,f.x1,f.z1,f.c,1)}
     const water=mix(mul([60,100,140],lv.light),lv.sky[1],.35);
     {const d=Math.hypot(-1700-ex,700-ez);if(d<fog1+600)poly(lake,rgb(mix(water,haze,fogT(d))))}
     for(let i=0;i<river.length-1;i++){const [x0,z0]=river[i],[x1,z1]=river[i+1],d=Math.hypot((x0+x1)/2-ex,(z0+z1)/2-ez);if(d>fog1+400)continue;poly([[x0,.04,z0-38],[x1,.04,z1-38],[x1,.04,z1+38],[x0,.04,z0+38]],rgb(mix(water,haze,fogT(d))))}
@@ -369,9 +371,10 @@ function plane(api){
     {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/'+CAMS.length+' · press C',b.x+b.w/2,b.y+28)}
     if(mode=='takeoff'&&(phase=='trun'||phase=='climb')){const b=BTN[6],on=P.eng;c.fillStyle=on?'rgba(20,90,50,.75)':'rgba(140,20,30,.8)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle=on?'#6cff9a':'#ff6b7a';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText(on?(P.n1<1?'STARTING '+Math.round(P.n1*100)+'%':'ENGINE ON'):'START ENGINE',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ddd';c.fillText('press E',b.x+b.w/2,b.y+28)}
     pfd(c);nd(c);
+    const HX=mode=='takeoff'&&!touch&&showCk&&(phase=='trun'||phase=='climb')?477:W/2;
     c.textAlign='center';
-    if(msg&&msg.t>0){c.globalAlpha=Math.min(1,msg.t*2);c.font='24px "Russo One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText(msg.text,W/2,72);c.fillStyle=msg.col;c.fillText(msg.text,W/2,72);
-      if(msg.sub){c.font='15px Outfit,sans-serif';c.lineWidth=4;c.strokeText(msg.sub,W/2,96);c.fillStyle='#fff';c.fillText(msg.sub,W/2,96)}c.globalAlpha=1}
+    if(msg&&msg.t>0){c.globalAlpha=Math.min(1,msg.t*2);c.font='24px "Russo One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText(msg.text,HX,72);c.fillStyle=msg.col;c.fillText(msg.text,HX,72);
+      if(msg.sub){c.font='15px Outfit,sans-serif';c.lineWidth=4;c.strokeText(msg.sub,HX,96);c.fillStyle='#fff';c.fillText(msg.sub,HX,96)}c.globalAlpha=1}
     else if(phase=='fly'){const kt=P.v*KT,vs=VS[P.flap]*KT;let h=null,hc='#ffc857';
       if(P.v<VS[P.flap]){h='STALL! Nose down (W) and more power (↑)';hc='#ff4a3d'}
       else if(!P.gear&&P.y<90){h='Landing gear is UP! Press G';hc='#ff4a3d'}
@@ -379,7 +382,7 @@ function plane(api){
       else if(P.y<9&&P.z>-60){h='Gently raise the nose (S) to touch down softly';hc='#6cff9a'}
       else if(lvl==0&&camMode==0&&P.z<-2500){h='Just steer - power, flaps and gear are automatic';hc='#fff'}
       else if(lvl==0&&camMode==0){h='Keep the green circle on the runway · lights: 2 white + 2 red';hc='#fff'}
-      if(h){c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(W/2-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,W/2,73)}}
+      if(h){c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(HX-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,HX,73)}}
     if(stick.on){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,40,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(stick.ox+stick.x*40,stick.oy-stick.y*40,13,0,7);c.fill()}
     if(phase=='report'&&report){c.fillStyle='rgba(8,3,4,.85)';c.beginPath();c.roundRect(W/2-210,50,420,232,16);c.fill();c.strokeStyle='#e11d2e';c.lineWidth=2;c.stroke();
       c.fillStyle='#6cff9a';c.font='24px "Russo One",sans-serif';c.fillText(report.title||'LANDED!',W/2,88);c.font='14px Outfit,sans-serif';
@@ -387,20 +390,26 @@ function plane(api){
       c.textAlign='center';c.fillStyle='#fff';c.font='20px "Russo One",sans-serif';c.fillText('+'+report.tot+' points',W/2,246);c.font='13px Outfit,sans-serif';c.fillStyle='#bbb';c.fillText((mode=='takeoff'?'Next take-off in ':'Next landing in ')+Math.max(1,Math.ceil(5-t))+'…  (click to go now)',W/2,270)}
     else if(phase=='trun'||phase=='climb'){let h=null,hc='#ffc857';const kt=P.v*KT;
       if(phase=='trun'){const vr=VS[P.flap]*1.1,head=Math.abs(((P.hdg+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);
-        if(!P.eng){h='Press E (or START ENGINE) to start the engine';hc='#fff'}else if(P.n1<.97){h='Engine starting… '+Math.round(P.n1*100)+'%';hc='#fff'}
+        if(!P.eng){h=touch?'Tap START ENGINE (top right)':'Press E (or START ENGINE) to start the engine';hc='#fff'}else if(P.n1<.97){h='Engine starting… '+Math.round(P.n1*100)+'%';hc='#fff'}
         else if(!isPaved(P.x,P.z)){h='You are on the grass! Steer back onto the grey road';hc='#ff4a3d'}
-        else if(!P.onRW){if(kt>32){h='Too fast! Slow down (B to brake) - taxi under 30 kt';hc='#ff4a3d'}else if(P.v<.5&&P.thr<.1){h='Press ↑ for a little power to start rolling';hc='#fff'}else{h='Follow the yellow line to the runway · steer with A / D';hc='#ffc857'}}
+        else if(!P.onRW){if(kt>32){h=touch?'Too fast! Hold BRAKE - taxi under 30 kt':'Too fast! Slow down (B to brake) - taxi under 30 kt';hc='#ff4a3d'}else if(P.v<.5&&P.thr<.1){h=touch?'Tap + for a little power to start rolling':'Press ↑ for a little power to start rolling';hc='#fff'}else{h=touch?'Follow the yellow line · drag left / right to steer':'Follow the yellow line to the runway · steer with A / D';hc='#ffc857'}}
         else if(head>.12&&P.v<20){h='Turn onto the runway and line up on the white centre line';hc='#ffc857'}
-        else if(P.flap==0&&P.v<20){h='Set take-off flaps: press F (flaps 1 or 2)';hc='#ffc857'}
-        else if(P.thr<.9&&P.v<vr){h='Ready! FULL POWER: hold ↑';hc='#6cff9a'}
+        else if(P.flap==0&&P.v<20){h=touch?'Set take-off flaps: tap FLAPS (1 or 2)':'Set take-off flaps: press F (flaps 1 or 2)';hc='#ffc857'}
+        else if(P.thr<.9&&P.v<vr){h=touch?'Ready! FULL POWER: hold +':'Ready! FULL POWER: hold ↑';hc='#6cff9a'}
         else if(P.v<vr){h='Speed '+Math.round(kt)+' kt · pull up at '+Math.round(vr*KT)+' kt';hc='#fff'}else{h=touch?'ROTATE! Drag up':'ROTATE! Hold S';hc='#6cff9a'}}
-      else{const ft=P.y*FT;if(P.v<VS[P.flap]*1.05){h='TOO SLOW! Lower the nose (W) and add power (↑)';hc='#ff4a3d'}else if(P.gear&&ft>60){h='Raise the landing gear: press G';hc='#ffc857'}else if(P.flap>0&&ft>500){h='Raise the flaps: press R';hc='#ffc857'}else if(P.pitch>.3){h='Not too steep!';hc='#ffc857'}else{h='Climb to 1,000 ft · '+Math.round(ft)+' ft';hc='#6cff9a'}}
-      if(h&&!(msg&&msg.t>0)){c.textAlign='center';c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(W/2-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,W/2,73)}}
+      else{const ft=P.y*FT;if(P.v<VS[P.flap]*1.05){h=touch?'TOO SLOW! Lower the nose and add power (+)':'TOO SLOW! Lower the nose (W) and add power (↑)';hc='#ff4a3d'}else if(P.gear&&ft>60){h=touch?'Raise the landing gear: tap GEAR':'Raise the landing gear: press G';hc='#ffc857'}else if(P.flap>0&&ft>500){h=touch?'Raise the flaps: tap FLAPS until 0':'Raise the flaps: press R';hc='#ffc857'}else if(P.pitch>.3){h='Not too steep!';hc='#ffc857'}else{h='Climb to 1,000 ft · '+Math.round(ft)+' ft';hc='#6cff9a'}}
+      if(h&&!(msg&&msg.t>0)){c.textAlign='center';c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(HX-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,HX,73)}}
+    if(mode=='takeoff'&&!touch&&showCk&&(phase=='trun'||phase=='climb')){const ck=P.ck||{},vr=Math.round(VS[Math.max(1,P.flap)]*1.1*KT),ft=Math.round(P.y*FT);
+      const L=[['eng','Start the engine','E'],['rw','Drive to the runway (yellow line)','↑ A D'],['line','Line up on the centre line','A D'],['flap','Set flaps 1 or 2','F'],['pwr','Full power','hold ↑'],['rot','Lift the nose at '+vr+' kt','hold S'],['gear','Raise the landing gear','G'],['fup','Raise the flaps','R'],['alt','Climb to 1,000 ft ('+Math.max(0,ft)+')','W S']];
+      const cur=L.findIndex(l=>!ck[l[0]]),x0=10,y0=12,w=262,h=26+L.length*19;c.save();c.fillStyle='rgba(8,4,6,.72)';c.beginPath();c.roundRect(x0,y0,w,h,10);c.fill();c.strokeStyle='rgba(225,29,46,.6)';c.lineWidth=1.5;c.stroke();
+      c.textAlign='left';c.fillStyle='#ff4757';c.font='12px "Russo One",sans-serif';c.fillText('TAKE-OFF CHECKLIST',x0+10,y0+17);c.fillStyle='#888';c.font='9px Outfit,sans-serif';c.textAlign='right';c.fillText('H hides',x0+w-10,y0+17);
+      L.forEach(([k,txt,key],i)=>{const y=y0+36+i*19,done=!!ck[k],now=i==cur;if(now){c.fillStyle=`rgba(225,29,46,${.28+.12*Math.sin(T*5)})`;c.beginPath();c.roundRect(x0+5,y-13,w-10,18,5);c.fill()}
+        c.textAlign='left';c.font='12px Outfit,sans-serif';c.fillStyle=done?'#6cff9a':now?'#fff':'#9a8a8e';c.fillText((done?'✓ ':(i+1)+'. ')+txt,x0+12,y);
+        c.textAlign='right';c.font='bold 10px Outfit,sans-serif';c.fillStyle=done?'#3d8a5a':now?'#ffc857':'#6a5a5e';c.fillText(key,x0+w-10,y)});c.restore()}
     if(phase=='menu')drawMenu(c);
     if(phase=='crash'){c.fillStyle=`rgba(${t<.3?'255,200,120':'120,0,10'},${Math.min(.65,.3+t*.3)})`;c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='40px "Russo One",sans-serif';c.fillText('CRASH',W/2,150);c.font='17px Outfit,sans-serif';c.fillText(crashMsg,W/2,184)}
     c.textAlign='left'};
 
-  const touch=matchMedia('(pointer:coarse)').matches;
   const MB=[{x:W/2-330,y:120,w:310,h:200,k:'land',ic:'🛬',t:'LANDING',d:['Fly down to the runway','and touch down gently']},{x:W/2+20,y:120,w:310,h:200,k:'takeoff',ic:'🛫',t:'TAKE OFF',d:['Speed down the runway, pull up','and climb to 1,000 ft']}];
   const pickMode=i=>{mode=MB[i].k;msel=i;store.set('plane-mode',mode);spawn();aud?.beep(660,.08,.1)};
   const drawMenu=c=>{c.fillStyle='rgba(6,2,4,.62)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font='30px "Russo One",sans-serif';c.fillText('CHOOSE YOUR FLIGHT',W/2,86);
@@ -419,13 +428,14 @@ function plane(api){
       const px=Math.max(-1,Math.min(1,stick.x+(keys['KeyD']?1:0)-(keys['KeyA']?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys['KeyS']?1:0)-(keys['KeyW']?1:0)));
       P.inX+=(px-P.inX)*Math.min(1,dt*10);P.inY+=(py-P.inY)*Math.min(1,dt*10);P.fa+=(P.flap*.2-P.fa)*Math.min(1,dt*1.5);
       if(btn=='up'||keys.ArrowUp){P.thr=Math.min(1,P.thr+dt*.45);P.manT=T}if(btn=='down'||keys.ArrowDown){P.thr=Math.max(0,P.thr-dt*.45);P.manT=T}
-      if(phase=='trun'||phase=='climb'){if(P.eng)P.n1=Math.min(1,P.n1+dt/4);else P.n1=Math.max(0,P.n1-dt/3)}
+      if(phase=='trun'||phase=='climb'){if(P.eng)P.n1=Math.min(1,P.n1+dt/4);else P.n1=Math.max(0,P.n1-dt/3);
+        const ck=P.ck||(P.ck={});if(P.eng&&P.n1>=.97)ck.eng=1;if(P.onRW||phase=='climb')ck.rw=1;const hd=Math.abs(Math.atan2(Math.sin(P.hdg),Math.cos(P.hdg)));if((P.onRW&&hd<.12&&Math.abs(P.x)<8)||phase=='climb')ck.line=1;if(ck.line&&P.flap>0)ck.flap=1;if(ck.line&&P.thr>.9)ck.pwr=1;if(phase=='climb'){ck.rot=1;if(!P.gear)ck.gear=1;if(ck.gear&&P.flap==0)ck.fup=1}}
       else if(T-P.manT>4){if(phase=='roll')P.thr=Math.max(0,P.thr-dt*2);else if(phase=='fly'&&P.y<11&&P.z>-400)P.thr=Math.max(0,P.thr-dt*.8);else if(phase=='fly'){const tv=VS[P.flap]*1.3+(P.z<-4000?8:0);P.thr=clamp(P.thr+clamp((tv-P.v)*.06,-.5,.5)*dt,.05,1)}}
       if(phase=='fly'&&!P.manF){const ft=P.y*FT,want=ft<1300||P.z>-3500?3:ft<2600||P.z>-7000?2:1;P.afT-=dt;if(P.flap<want&&P.afT<=0){P.flap++;P.afT=1.5;aud?.beep(500,.08,.1,'triangle')}}
       const gt0=P.gearT;P.gearT=Math.max(0,Math.min(1,P.gearT+(P.gear?1:-1)*dt/3));if(gt0<1&&P.gearT==1)aud?.clunk();
       if(lv.storm){boltT-=dt;flash=Math.max(0,flash-dt*2.5);if(boltT<0){boltT=4+Math.random()*7;flash=1;aud?.thunder()}}
       const vs=VS[P.flap];
-      if(phase=='climb'){const ft=P.y*FT;if(P.gear&&ft>60&&!P.gearHint){P.gearHint=1;say('POSITIVE CLIMB','#6cff9a',2,'Raise the landing gear: press G')}
+      if(phase=='climb'){const ft=P.y*FT;if(P.gear&&ft>60&&!P.gearHint){P.gearHint=1;say('POSITIVE CLIMB','#6cff9a',2,touch?'Raise the landing gear: tap GEAR':'Raise the landing gear: press G')}
         if(P.v<VS[P.flap])stalled0=true;if(ft>=1000)return toDone();
         if(P.y<=0){if(Math.abs(P.x)<WD/2+6&&P.z<lv.L&&-P.vy<2.5){phase='trun';P.y=0;P.vy=0;P.gam=0;say('TOO EARLY - KEEP ROLLING','#ffc857',1.4,'Wait for more speed, then pull up');}else return crash('The plane sank back to the ground')}}
       if(phase=='fly'||phase=='climb'){const tb=lv.turb;P.tbP+=((Math.random()-.5)*tb*.5-P.tbP)*Math.min(1,dt*2);P.tbR+=((Math.random()-.5)*tb*1.2-P.tbR)*Math.min(1,dt*2);
@@ -461,7 +471,7 @@ function plane(api){
     key(k,down){keys[k]=down;if(!down)return;aud?.A.resume?.();if(k=='KeyM')setMute(!muted);if(k=='KeyC')cycleCam();
       if(phase=='menu'){if(k=='ArrowLeft'||k=='ArrowUp'||k=='Digit1')msel=0;if(k=='ArrowRight'||k=='ArrowDown'||k=='Digit2')msel=1;if(k=='Enter'||k=='Space'||k=='Digit1'||k=='Digit2')pickMode(msel);return}
       if(phase=='report'){if((k=='Space'||k=='Enter')&&t>.8)next();return}if(phase!='fly'&&phase!='roll'&&phase!='trun'&&phase!='climb')return;
-      if(k=='KeyE'&&mode=='takeoff'&&phase=='trun')togEng();if(k=='KeyG'&&(phase=='fly'||phase=='climb')){P.gear=!P.gear;aud?.beep(300,.1,.1,'triangle')}if(k=='KeyF'){P.manF=1;P.flap=(P.flap+1)%4;aud?.beep(500,.08,.1,'triangle')}if(k=='KeyR'&&P.flap>0)P.flap--},
+      if(k=='KeyE'&&mode=='takeoff'&&phase=='trun')togEng();if(k=='KeyH'){showCk=!showCk;store.set('plane-ck',showCk)}if(k=='KeyG'&&(phase=='fly'||phase=='climb')){P.gear=!P.gear;aud?.beep(300,.1,.1,'triangle')}if(k=='KeyF'){P.manF=1;P.flap=(P.flap+1)%4;aud?.beep(500,.08,.1,'triangle')}if(k=='KeyR'&&P.flap>0)P.flap--},
     ptr(type,x,y){aud?.A.resume?.();
       if(type=='down'&&phase=='menu'){for(const [i,m] of MB.entries())if(x>=m.x&&x<=m.x+m.w&&y>=m.y&&y<=m.y+m.h){pickMode(i)}return}
       if(type=='move'&&phase=='menu'){for(const [i,m] of MB.entries())if(x>=m.x&&x<=m.x+m.w&&y>=m.y&&y<=m.y+m.h)msel=i;return}
@@ -472,7 +482,7 @@ function plane(api){
       if(type=='move'&&stick.on){stick.x=Math.max(-1,Math.min(1,(x-stick.ox)/70));stick.y=Math.max(-1,Math.min(1,-(y-stick.oy)/70));return}
       if(type=='up'){btn=null;stick={on:false,ox:0,oy:0,x:0,y:0}}},
     _S:()=>({hdg:P.hdg,thr:P.thr,flap:P.flap,gear:P.gear,eng:P.eng,n1:P.n1,phase,mode,v:P.v*KT|0,ft:P.y*FT|0,pitch:+P.pitch.toFixed(3),z:P.z|0,x:+P.x.toFixed(1)}),
-    draw(c,dt){if(!P)return;if(aud){const tk=mode=='takeoff'&&P.n1!=null&&phase=='trun';aud.update(tk?P.thr*P.n1:P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash'&&!(tk&&P.n1<.05),camMode<2)};render(c,dt)}};
+    draw(c,dt){if(!P)return;if(!LOW&&dt>0&&dt<.5){pfA+=dt;pfN++;if(pfN>=90){if(pfA/pfN>.027)LOW=true;pfA=0;pfN=0}}if(aud){const tk=mode=='takeoff'&&P.n1!=null&&phase=='trun';aud.update(tk?P.thr*P.n1:P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash'&&!(tk&&P.n1<.05),camMode<2)};render(c,dt)}};
 }
 
 CRIMZO.add({id:'plane',ctl:{pc:[['W / S','Nose down / nose up'],['A / D','Turn the plane'],['↑ / ↓','More / less power'],['E','Start the engine (take-off)'],['F · R · G · C','Flaps down · flaps up · gear · camera']],touch:[['Choose','🛬 Landing or 🛫 Take off'],['START ENGINE','Take-off: start the engine'],['+ −','Power'],['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
