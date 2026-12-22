@@ -384,3 +384,10 @@ main{max-width:1320px}
 .ditem:hover{border-color:var(--red2)}
 @media(max-width:400px){.dme{display:none}.logo span{font-size:22px}}
 .cbg .pst[data-p="moto"]{object-position:8% 50%}
+/* music button */
+.mbtn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px 0 11px;border-radius:14px;border:1px solid rgba(255,71,87,.35);background:rgba(20,8,11,.8);color:#fff;font:700 14px Outfit,sans-serif;cursor:pointer;font-size:18px;transition:background .2s,border-color .2s}
+.mbtn span{font:700 14px Outfit,sans-serif}
+.mbtn:hover{background:#2a0c14;border-color:#ff4757}
+.mbtn[aria-pressed="true"]{opacity:.75}
+@media(max-width:720px){.mbtn{height:40px;padding:0 10px}.mbtn span{font-size:12px}}
+@media(max-width:480px){.mbtn span{display:none}.mbtn{padding:0 9px;height:40px;font-size:16px}.hacts{gap:6px}.logo span{font-size:22px}.logo img{width:36px;height:36px}}
