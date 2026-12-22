@@ -10,9 +10,10 @@ function hopper(api){
   const PG=(()=>{const c=document.createElement('canvas').getContext('2d'),g=c.createLinearGradient(0,0,60,0);g.addColorStop(0,'#3a0f17');g.addColorStop(.3,'#6a1a26');g.addColorStop(.55,'#3a0f17');g.addColorStop(1,'#14050a');return g})();
   const CG=(()=>{const c=document.createElement('canvas').getContext('2d'),g=c.createLinearGradient(-6,0,66,0);g.addColorStop(0,'#a50e1d');g.addColorStop(.3,'#ff4a5c');g.addColorStop(.6,'#e11d2e');g.addColorStop(1,'#7e0c1e');return g})();
   const BRK=(()=>{const c=document.createElement('canvas').getContext('2d'),t=mk(60,24,(k)=>{k.fillStyle='rgba(0,0,0,.18)';k.fillRect(0,11,60,2);k.fillRect(0,23,60,1);k.fillRect(20,0,2,11);k.fillRect(44,12,2,11)});return c.createPattern(t,'repeat')})();
+  const CGLOW=GFX.glow('rgba(255,60,80,.55)',64);let trail=[];
   const city=Array.from({length:14},(_,i)=>({x:i*40,h:40+rnd(90),w:30+rnd(14)}));
   return {w:W,h:H,
-    reset(){GAP=DIFF.p(215,170,138);y=270;vy=-250;pipes=[];t=.9;dist=0;rot=0;wing=0;puffs=[]},
+    reset(){trail=[];GAP=DIFF.p(215,170,138);y=270;vy=-250;pipes=[];t=.9;dist=0;rot=0;wing=0;puffs=[]},
     step(dt){vy=Math.min(620,vy+1350*dt);y+=vy*dt;rot+=(clamp(vy/800,-.45,1.2)-rot)*Math.min(1,dt*9);wing+=dt*(vy<0?26:10);dist+=dt;flap+=dt;t-=dt;
       if(t<=0){t=1.45;pipes.push({x:W+20,g:150+Math.random()*(H-60-300),p:false})}
       for(const p of pipes){p.x-=175*dt;if(!p.p&&p.x+60<BX){p.p=true;api.add(1)}
@@ -32,12 +33,16 @@ function hopper(api){
         c.fillStyle=PG;c.save();c.translate(p.x,0);c.fillRect(0,0,60,top);c.fillRect(0,bot,60,H-bot);
         c.fillStyle=BRK;c.fillRect(0,0,60,top-18);c.fillRect(0,bot+18,60,H-bot);
         c.fillStyle=CG;c.beginPath();c.roundRect(-6,top-22,72,22,5);c.roundRect(-6,bot,72,22,5);c.fill();
+        c.globalCompositeOperation='lighter';c.globalAlpha=.55+.15*Math.sin(T*3+p.x*.05);c.drawImage(CGLOW,-30,top-50,120,70);c.drawImage(CGLOW,-30,bot-20,120,70);c.globalAlpha=1;c.globalCompositeOperation='source-over';
+        c.fillStyle='rgba(255,200,120,.55)';for(let yy=top-60;yy>8;yy-=46)c.fillRect(24,yy,12,16);for(let yy=bot+50;yy<H-80;yy+=46)c.fillRect(24,yy,12,16);
         c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-2,top-19,64,3);c.fillRect(-2,bot+3,64,3);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-6,top-4,72,4);c.fillRect(-6,bot+18,72,4);c.restore()}
       const gg=c.createLinearGradient(0,H-60,0,H);gg.addColorStop(0,'#4a1420');gg.addColorStop(1,'#1a060b');c.fillStyle=gg;c.fillRect(0,H-60,W,60);
+      for(const p of pipes){const g2=c.createLinearGradient(0,H-56,0,H-10);g2.addColorStop(0,'rgba(255,74,92,.28)');g2.addColorStop(1,'rgba(255,74,92,0)');c.fillStyle=g2;c.fillRect(p.x-6,H-56,72,46)}
       c.fillStyle='#ff3348';c.fillRect(0,H-60,W,4);c.fillStyle='rgba(255,180,190,.4)';c.fillRect(0,H-60,W,1);
       c.fillStyle='rgba(0,0,0,.25)';const go=(dist*175)%40;for(let x=-go;x<W+40;x+=40){c.beginPath();c.moveTo(x,H-56);c.lineTo(x+20,H-56);c.lineTo(x+4,H);c.lineTo(x-16,H);c.fill()}
       const sh=clamp((H-60-y)/400,0,1);c.fillStyle=`rgba(0,0,0,${.35*(1-sh)})`;c.beginPath();c.ellipse(BX,H-57,18*(1-sh*.5),4,0,0,7);c.fill();
       for(const q of puffs){q.t+=dt;q.x-=dt*120;q.y+=dt*30}puffs=puffs.filter(q=>q.t<.5);for(const q of puffs){c.globalAlpha=.5*(1-q.t/.5);c.fillStyle='#ffd9dd';c.beginPath();c.arc(q.x,q.y,4+q.t*18,0,7);c.fill()}c.globalAlpha=1;
+      trail.push({x:BX-12,y:y+2,t:0});for(const q of trail){q.t+=dt;q.x-=175*dt}trail=trail.filter(q=>q.t<.35);c.globalCompositeOperation='lighter';for(const q of trail){c.globalAlpha=(1-q.t/.35)*.35;c.fillStyle='#ff6a7a';c.beginPath();c.arc(q.x,q.y,5*(1-q.t/.35)+1,0,7);c.fill()}c.globalAlpha=1;c.globalCompositeOperation='source-over';
       c.save();c.translate(BX,y);c.rotate(rot);
       c.fillStyle='#b3101f';c.beginPath();c.moveTo(-14,-2);c.lineTo(-27,-9);c.lineTo(-24,0);c.lineTo(-28,6);c.lineTo(-14,5);c.fill();
       const bd=c.createRadialGradient(-4,-7,2,0,0,19);bd.addColorStop(0,'#ff7a86');bd.addColorStop(.6,'#ff3b4e');bd.addColorStop(1,'#a50e1d');c.fillStyle=bd;c.beginPath();c.ellipse(0,0,18,16,0,0,7);c.fill();

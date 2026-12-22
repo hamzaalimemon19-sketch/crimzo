@@ -112,18 +112,27 @@ function play(g){
     app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
   showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
-  const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
+  const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
-  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=G.w*dpr;cv.height=G.h*dpr;cv.style.setProperty('--ar',G.w/G.h);ctx.scale(dpr,dpr);
+  // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
+  let RK=0,CAP=3,fr=0,ft=0,okT=0;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((G.big||2.4e6)/(G.w*G.h)));k=Math.max(1,Math.round(Math.min(k,CAP)*8)/8);
+    if(k==RK)return;RK=k;cv.width=Math.round(G.w*k);cv.height=Math.round(G.h*k);ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingQuality='high'};
+  cv.style.setProperty('--ar',G.w/G.h);fit();const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
   G.mount?.($('.screen'),cv);
   G.reset();
   // touch buttons
-  const mkPad=(el,list)=>{el.innerHTML='';for(const [lab,code] of list||[]){const b=document.createElement('button');b.textContent=lab;b.setAttribute('aria-label',code.replace('Arrow',''));
-    const up=e=>{e.preventDefault();if(b.classList.contains('on')){b.classList.remove('on');if(st.state=='play')G.key?.(code,false)}};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch(_){}b.classList.add('on');if(st.state=='play')G.key?.(code,true)});
-    for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
+  // Touch buttons: each finger "owns" the button under it, so you can slide from ◀ to ▶ without lifting. A short buzz confirms each press.
+  const held=new Map(),buzz=()=>{try{navigator.vibrate?.(12)}catch(_){}};
+  const press=(b,on)=>{const code=b.dataset.code;if(on){if(b.classList.contains('on'))return;b.classList.add('on');buzz();if(st.state=='play')G.key?.(code,true)}else{if(!b.classList.contains('on'))return;b.classList.remove('on');if(st.state=='play')G.key?.(code,false)}};
+  const btnAt=(x,y)=>{let best=null,bd=1e9;for(const b of pad.querySelectorAll('button')){const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(x-cx,y-cy);if(d<r.width*.85&&d<bd){bd=d;best=b}}return best};
+  const fingerTo=(id,b)=>{const old=held.get(id);if(old==b)return;held.set(id,b);if(old&&![...held.values()].includes(old))press(old,false);if(b)press(b,true)};
+  const fingerUp=id=>{const old=held.get(id);held.delete(id);if(old&&![...held.values()].includes(old))press(old,false)};
+  const mkPad=(el,list)=>{el.innerHTML='';for(const [lab,code] of list||[]){const b=document.createElement('button');b.textContent=lab;b.dataset.code=code;b.setAttribute('aria-label',code.replace('Arrow',''));
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.releasePointerCapture?.(e.pointerId)}catch(_){}fingerTo(e.pointerId,b)});b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
+  pad.onpointermove=e=>{if(held.has(e.pointerId))fingerTo(e.pointerId,btnAt(e.clientX,e.clientY))};
+  for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(held.has(e.pointerId))fingerUp(e.pointerId)});
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
   const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
     if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.();setTimeout(showFsb,300);showHint()};
@@ -140,20 +149,38 @@ function play(g){
   document.addEventListener('fullscreenchange',()=>setTimeout(showFsb,50));document.addEventListener('webkitfullscreenchange',()=>setTimeout(showFsb,50));
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.w,(e.clientY-r.top)/r.height*G.h]};
   for(const [ev,t] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']])
-    cv.addEventListener(ev,e=>{if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
+    cv.addEventListener(ev,e=>{if(ev=='pointerdown'){try{cv.setPointerCapture(e.pointerId)}catch(_){}}if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
+  // soft cinematic vignette over every game (pre-drawn once, so it costs almost nothing)
+  const VIG=GFX.mk(256,Math.round(256*G.h/G.w),c=>{const w=256,h=c.canvas.height,g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.hypot(w,h)*.56);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.26)');c.fillStyle=g;c.fillRect(0,0,w,h)});
   let last=0,raf;
+  // Game controllers: stick / d-pad = arrows, A = Space, B / LT = brake (↓), RT = ↑, X = E, Y = C (camera), Start = play again.
+  const GP={},GMAP=[[0,'Space'],[1,'ArrowDown'],[2,'KeyE'],[3,'KeyC'],[6,'ArrowDown'],[7,'ArrowUp'],[12,'ArrowUp'],[13,'ArrowDown'],[14,'ArrowLeft'],[15,'ArrowRight']];
+  const pollPad=()=>{const pads=navigator.getGamepads?.();if(!pads)return;const want={};for(const gp of pads){if(!gp)continue;const ax=gp.axes||[],bt=gp.buttons||[];
+      if((ax[0]||0)<-.35)want.ArrowLeft=1;if((ax[0]||0)>.35)want.ArrowRight=1;if((ax[1]||0)<-.5)want.ArrowUp=1;if((ax[1]||0)>.5)want.ArrowDown=1;
+      for(const[i,k]of GMAP)if(bt[i]?.pressed||(bt[i]?.value||0)>.4)want[k]=1;if(bt[9]?.pressed)want.Enter=1}
+    for(const k of new Set([...Object.keys(GP),...Object.keys(want)])){const on=!!want[k];if(on==!!GP[k])continue;GP[k]=on;
+      if(st.state!='play'){if(on&&(k=='Space'||k=='Enter'))start();continue}
+      if(on)G.key?.(k,true);else G.key?.(k,false)}};
+
   // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
-  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden)G.draw(ctx,dt);raf=requestAnimationFrame(loop)};
+  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;pollPad();
+    if(st.state=='play'&&dt>0){fr++;ft+=dt;if(fr>=60){const avg=ft/fr;fr=0;ft=0;if(avg>1/48&&RK>1){CAP=Math.max(1,RK-.375);fit()}else if(avg<1/58){okT++;if(okT>4&&CAP<3){okT=0;CAP+=.25;fit()}}else okT=0}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
-  run={g:G,st,start,stop(){cancelAnimationFrame(raf);G.destroy?.();exitFS()}};
+  const releaseAll=()=>{for(const id of [...held.keys()])fingerUp(id);for(const k of Object.keys(DOWN)){delete DOWN[k];if(st.state=='play')G.key?.(k,false)}};
+  run={g:G,st,start,releaseAll,src:g.make.toString(),stop(){cancelAnimationFrame(raf);ro?.disconnect();removeEventListener('resize',fit);releaseAll();G.destroy?.();exitFS()}};
 }
 
-addEventListener('keydown',e=>{if(!run)return;const k=e.code;
-  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&e.target.tagName!='INPUT')e.preventDefault();
-  if(run.st.state!='play'){if((k=='Space'||k=='Enter')&&e.target.tagName!='BUTTON'&&e.target.tagName!='INPUT')run.start();return}
+const DOWN={},WASD={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyS:'ArrowDown',KeyD:'ArrowRight'};
+const alias=k=>{const a=WASD[k];return a&&run&&!run.src.includes("'"+k+"'")?a:null};
+addEventListener('keydown',e=>{if(!run)return;const k=e.code;if(e.target.tagName=='INPUT')return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
+  if(run.st.state!='play'){if((k=='Space'||k=='Enter')&&e.target.tagName!='BUTTON')run.start();return}
   if(k=='Escape'&&isFS()){exitFS();return}
-  run.g.key?.(k,true)});
-addEventListener('keyup',e=>{if(run&&run.st.state=='play')run.g.key?.(e.code,false)});
+  if(e.repeat&&DOWN[k])return;DOWN[k]=1;run.g.key?.(k,true);const a=alias(k);if(a){DOWN[a]=1;run.g.key?.(a,true)}});
+addEventListener('keyup',e=>{if(!run)return;const k=e.code;delete DOWN[k];if(run.st.state=='play'){run.g.key?.(k,false);const a=alias(k);if(a){delete DOWN[a];run.g.key?.(a,false)}}});
+// Let go of every key and button if the window loses focus, so nothing gets stuck "held down".
+for(const ev of ['blur','pagehide'])addEventListener(ev,()=>run?.releaseAll());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)run?.releaseAll()});
 
 const app=$('#app');
 function route(){
