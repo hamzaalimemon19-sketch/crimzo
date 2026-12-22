@@ -44,7 +44,7 @@ function tanks(api){
   const say=(t,sub='')=>banner={t,sub,d:2.4};
   const nextWave=()=>{wave++;layCrates();P.hp=Math.min(P.max,P.hp+20);dc.globalCompositeOperation='destination-out';dc.fillStyle='rgba(0,0,0,.45)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='source-over';
     const list=[];if(wave%5==0){list.push('boss');for(let i=0;i<Math.floor(wave/5);i++)list.push('fast','light')}else{const n=1+wave;for(let i=0;i<n;i++){const r=Math.random();list.push(wave>=3&&r<.22?'heavy':wave>=2&&r<.5?'fast':'light')}}
-    say(wave%5==0?'BOSS WAVE':'WAVE '+wave,wave==1?(TOUCH?'Drag to drive · your tank aims and fires by itself':'WASD to drive · aim with the mouse · click to fire'):list.length+' enemy tanks');
+    say(wave%5==0?'BOSS WAVE':'WAVE '+wave,wave==1?(TOUCH?'Drag to drive · your tank aims and fires by itself':'Arrows / WASD to drive · your tank aims and fires by itself'):list.length+' enemy tanks');
     const spots=[[60,60],[W-60,60],[400,50],[60,250],[W-60,250],[200,50],[600,50]];
     list.forEach((k,i)=>{const s=spots[(i+rnd(7))%spots.length];marks.push({x:s[0]+(Math.random()-.5)*30,y:s[1]+(Math.random()-.5)*20,k,t:1.2+i*.7})})};
   const spawn=(m)=>{const ty=TYPES[m.k],hp=Math.round(ty.hp*(m.k=='boss'?1+wave*.15:1+wave*.06));foes.push({x:m.x,y:m.y,a:Math.PI/2,ta:Math.PI/2,r:18*ty.s,hp,max:hp,rl:1+Math.random(),tread:0,recoil:0,flash:0,s:ty.s,col:ty.col,k:m.k,ty,side:Math.random()<.5?1:-1,dist:0});
@@ -112,11 +112,11 @@ function tanks(api){
       const L=Math.hypot(mx,my);if(L>1){mx/=L;my/=L}
       drive(P,mx,my,P.rapid>0?175:150,dt);
       let aimX=mouse.x,aimY=mouse.y,auto=false;
-      if(TOUCH||mouse.idle>3){const tg=foes.filter(f=>los(P.x,P.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];if(tg){aimX=tg.x;aimY=tg.y;auto=true}}
+      if(TOUCH||mouse.idle==null||mouse.idle>1.5){const tg=foes.filter(f=>los(P.x,P.y,f.x,f.y)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];if(tg){aimX=tg.x;aimY=tg.y;auto=true}}
       if(mouse.idle!=null)mouse.idle+=dt;
-      P.ta=turnTo(P.ta,Math.atan2(aimY-P.y,aimX-P.x),TOUCH?5:14,dt);P.rl-=dt;P.recoil=Math.max(0,P.recoil-dt*4);P.flash=Math.max(0,P.flash-dt);
+      P.ta=turnTo(P.ta,Math.atan2(aimY-P.y,aimX-P.x),auto?6:14,dt);P.rl-=dt;P.recoil=Math.max(0,P.recoil-dt*4);P.flash=Math.max(0,P.flash-dt);
       P.hurtT=(P.hurtT||0)+dt;if(P.hurtT>4&&P.hp>0)P.hp=Math.min(P.max,P.hp+4*dt);P.triple=Math.max(0,P.triple-dt);P.rapid=Math.max(0,P.rapid-dt);P.shield=Math.max(0,P.shield-dt);
-      const want=TOUCH?auto&&Math.abs(((Math.atan2(aimY-P.y,aimX-P.x)-P.ta+Math.PI*3)%TAU)-Math.PI)<.2:mouse.down||keys.Space;
+      const want=(TOUCH||auto)&&!mouse.down&&!keys.Space?auto&&Math.abs(((Math.atan2(aimY-P.y,aimX-P.x)-P.ta+Math.PI*3)%TAU)-Math.PI)<.2:mouse.down||keys.Space;
       if(want&&P.rl<=0){P.rl=P.rapid>0?.22:.45;fire(P,true)}
       if(P.hp<35&&Math.random()<dt*10)fx.push({k:'smoke',x:P.x,y:P.y,vx:(Math.random()-.5)*20,vy:-30,l:1,m:1,r:6,col:'50,45,40'});
       // enemies
@@ -189,9 +189,9 @@ function tanks(api){
       if(banner){const a=Math.min(1,banner.d*2,(2.4-banner.d)*4);c.globalAlpha=a;c.textAlign='center';c.fillStyle=banner.t=='BOSS WAVE'?'#ff5466':'#fff';c.font='44px "Russo One",sans-serif';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=14;c.fillText(banner.t,W/2,H*.42);c.font='17px Outfit,sans-serif';c.fillStyle='#ffe6c8';c.fillText(banner.sub,W/2,H*.42+32);c.shadowBlur=0;c.globalAlpha=1}
     }};
 }
-CRIMZO.add({id:'tanks',isNew:true,ctl:{pc:[['W A S D','Drive'],['Mouse','Aim the cannon'],['Click / Space','Fire'],['M','Sound on / off']],touch:[['Drag anywhere','Drive'],['Auto','Your tank aims and fires by itself']]},
+CRIMZO.add({id:'tanks',isNew:true,ctl:{pc:[['Arrows / W A S D','Drive'],['Auto','Your tank aims and fires by itself'],['Mouse + click','Optional: aim and fire yourself'],['M','Sound on / off']],touch:[['Drag anywhere','Drive'],['Auto','Your tank aims and fires by itself']]},
   name:'Tank Siege',cat:'Action',make:tanks,blurb:'Command a red battle tank in a walled arena. Smash crates, grab power-ups and survive endless waves of enemy armour.',
-  how:'Drive with W A S D or the arrow keys, aim with the mouse and click (or hold Space) to fire. On a phone, drag anywhere to drive and your tank aims and fires by itself. Stone walls block shells, wooden crates break and may drop power-ups: + repairs your armour, 3 gives a triple shot, » gives rapid fire and ◆ gives a shield. Every 5th wave the Iron Goliath attacks.',score:'Score',
+  how:'Drive with the arrow keys or W A S D (on a phone, drag anywhere). Your tank aims and fires at the closest enemy by itself, so just focus on driving! If you want, aim with the mouse and click to fire yourself. Stone walls block shells, wooden crates break and may drop power-ups: + repairs your armour, 3 gives a triple shot, » gives rapid fire and ◆ gives a shield. Every 5th wave the Iron Goliath attacks.',score:'Score',
   art:()=>frame('tanks',`<rect width="320" height="200" fill="#5d5a33"/><rect x="40" y="40" width="70" height="30" fill="#8a8a86"/><rect x="220" y="120" width="40" height="40" fill="#a8743a" stroke="#6a4318" stroke-width="4"/>
     <g transform="translate(160 120) rotate(-20)"><rect x="-26" y="-20" width="52" height="10" rx="3" fill="#1a1814"/><rect x="-26" y="10" width="52" height="10" rx="3" fill="#1a1814"/><rect x="-22" y="-12" width="44" height="24" rx="5" fill="#c4162a"/><rect x="4" y="-3" width="40" height="6" fill="#444"/><rect x="-12" y="-11" width="22" height="22" rx="8" fill="#e11d2e"/></g>
     <circle cx="250" cy="60" r="18" fill="#ffb03a" opacity=".8"/><circle cx="250" cy="60" r="8" fill="#fff6d8"/>`,'#6b6a3c','#2a2914')});

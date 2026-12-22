@@ -307,7 +307,11 @@ knight(c){
   for(let i=0;i<900;i++){const x=R()*W,y=H*.7+R()*H*.3,h=6+R()*16;c.strokeStyle=R()<.5?'#3a6a24':'#1a3a10';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*6,y-h);c.stroke()}
   // horde of glowing eyes + slimes
   for(let i=0;i<60;i++){const x=R()*W,y=H*.66+R()*H*.12;if(Math.abs(x-W*.62)<120)continue;c.fillStyle='rgba(255,60,40,.9)';c.fillRect(x,y,4,3);c.fillRect(x+9,y,4,3);glow(c,x+6,y,14,'rgba(255,60,40,.5)')}
-  for(const [x,y,s,col] of [[W*.32,H*.86,1.2,'#4fc23a'],[W*.88,H*.9,1.4,'#4fc23a'],[W*.42,H*.95,.9,'#7a4a8a'],[W*.98,H*.8,.9,'#4fc23a']]){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(0,4,46,10,0,0,TAU);c.fill();c.fillStyle=rg(c,-12,-40,4,60,[[0,'#d8ffb8'],[.4,col],[1,'#0a2a08']]);c.beginPath();c.moveTo(-44,0);c.quadraticCurveTo(-50,-64,0,-68);c.quadraticCurveTo(50,-64,44,0);c.fill();c.fillStyle='#10300c';c.beginPath();c.arc(-14,-30,7,0,TAU);c.arc(14,-30,7,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-16,-50,10,5,-.4,0,TAU);c.fill();c.restore()}
+  const foe=(x,y,s,tun,wp)=>{c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(0,2,34,8,0,0,TAU);c.fill();limb(c,[[-6,-44],[-10,-22],[-12,0]],11,'#1e140c');limb(c,[[6,-44],[12,-22],[14,0]],11,'#1e140c');
+    c.fillStyle=lg(c,-16,-92,16,-40,[[0,tun],[1,'#120a06']]);c.beginPath();c.roundRect(-16,-92,32,50,10);c.fill();c.fillStyle='#d8a07a';c.beginPath();c.arc(2,-104,12,0,TAU);c.fill();c.fillStyle='#1a1008';c.beginPath();c.arc(0,-108,12,Math.PI,TAU);c.fill();c.fillStyle='rgba(140,20,20,.9)';c.fillRect(-10,-100,24,6);
+    if(wp=='torch'){limb(c,[[8,-80],[24,-100]],8,'#1e140c');c.strokeStyle='#4a2e16';c.lineWidth=6;c.beginPath();c.moveTo(24,-100);c.lineTo(30,-150);c.stroke();glow(c,30,-160,110,'rgba(255,150,60,.9)');c.fillStyle='#ffb04a';c.beginPath();c.moveTo(22,-150);c.quadraticCurveTo(30,-190,38,-150);c.fill()}
+    else{limb(c,[[8,-80],[28,-70]],8,'#1e140c');c.fillStyle='#c8ccd8';c.beginPath();c.moveTo(28,-74);c.lineTo(80,-96);c.lineTo(30,-66);c.fill()}c.restore()};
+  foe(W*.32,H*.9,1.3,'#7a4a2a','torch');foe(W*.88,H*.92,1.45,'#2f6a3e','sword');foe(W*.42,H*.99,1,'#8a7a3a','sword');foe(W*.99,H*.84,1,'#7a4a2a','torch');
   // gems
   for(let i=0;i<16;i++){const x=W*.3+R()*W*.65,y=H*.78+R()*H*.2;glow(c,x,y,24,'rgba(90,180,255,.8)');c.fillStyle='#7ad0ff';c.beginPath();c.moveTo(x,y-9);c.lineTo(x+6,y);c.lineTo(x,y+9);c.lineTo(x-6,y);c.fill()}
   // knight hero

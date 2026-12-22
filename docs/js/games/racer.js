@@ -168,7 +168,7 @@ function racer(api){
   };
 }
 
-CRIMZO.add({id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['↓ / Space','Brake']],touch:[['◀ ▶','Steer'],['BRAKE','Slow down']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
+CRIMZO.add({id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['↓ / Space','Brake']],touch:[['◀ ▶ or slide your finger','Steer'],['BRAKE','Slow down']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
   blurb:'Car racing from the driver\'s seat. Speed down a midnight highway full of curves, hills and traffic.',
   how:'Steer with the mouse, your finger or the arrow keys. Hold the BRAKE button (or Down / Space) to slow down. Stay on the road to keep your speed, dodge cars and grab gold coins for 50 points.',score:'Score',
   art:()=>frame('racer',
