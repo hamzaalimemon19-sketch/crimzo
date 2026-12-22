@@ -338,7 +338,7 @@ function plane(api){
       else{g=c.createRadialGradient(W/2,CY,200,W/2,CY,520);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.fillRect(0,0,W,PY)}
       c.drawImage(PANEL,0,PY-6,W,H-PY+6)}
     // panel
-    c.fillStyle='#bbb';c.font='10px Outfit,sans-serif';c.textAlign='left';c.fillText('POWER (W / S)',16,346);c.fillStyle='#111';c.fillRect(16,352,98,16);c.fillStyle=P.thr>.9?'#ff9f43':'#2ad48a';c.fillRect(17,353,96*P.thr,14);c.fillStyle='#fff';c.font='bold 11px Outfit,sans-serif';c.textAlign='center';c.fillText(Math.round(P.thr*100)+'%',65,364);
+    c.fillStyle='#bbb';c.font='10px Outfit,sans-serif';c.textAlign='left';c.fillText('POWER',16,346);c.fillStyle='#111';c.fillRect(16,352,98,16);c.fillStyle=P.thr>.9?'#ff9f43':'#2ad48a';c.fillRect(17,353,96*P.thr,14);c.fillStyle='#fff';c.font='bold 11px Outfit,sans-serif';c.textAlign='center';c.fillText(Math.round(P.thr*100)+'%',65,364);
     button(c,BTN[0],'+','',0);button(c,BTN[1],'−','',0);
     button(c,BTN[2],P.gear?'GEAR DOWN':'GEAR UP','press G',P.gear);button(c,BTN[3],'FLAPS '+P.flap,'press F',P.flap>0);button(c,BTN[4],'BRAKE','hold B',phase=='roll'&&(btn=='brake'||keys.KeyB||keys.Space));
     {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/'+CAMS.length+' · press C',b.x+b.w/2,b.y+28)}
@@ -349,7 +349,7 @@ function plane(api){
     else if(phase=='fly'){const kt=P.v*KT,vs=VS[P.flap]*KT;let h=null,hc='#ffc857';
       if(P.v<VS[P.flap]){h='STALL! Nose down and more power';hc='#ff4a3d'}
       else if(!P.gear&&P.y<90){h='Landing gear is UP! Press G';hc='#ff4a3d'}
-      else if(T-P.manT<4&&kt<vs*1.12)h='Too slow: more power (W)';else if(T-P.manT<4&&kt>vs*1.6&&P.z>-2200)h='Too fast: less power (S)';
+      else if(T-P.manT<4&&kt<vs*1.12)h='Too slow: more power';else if(T-P.manT<4&&kt>vs*1.6&&P.z>-2200)h='Too fast: less power';
       else if(P.y<9&&P.z>-60){h='Gently raise the nose (↑) to touch down softly';hc='#6cff9a'}
       else if(lvl==0&&camMode==0&&P.z<-2500){h='Just steer - power, flaps and gear are automatic';hc='#fff'}
       else if(lvl==0&&camMode==0){h='Keep the green circle on the runway · lights: 2 white + 2 red';hc='#fff'}
@@ -371,7 +371,7 @@ function plane(api){
       if(phase=='report'){if(t>5)next();return}
       const px=Math.max(-1,Math.min(1,stick.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)));
       P.inX+=(px-P.inX)*Math.min(1,dt*10);P.inY+=(py-P.inY)*Math.min(1,dt*10);P.fa+=(P.flap*.2-P.fa)*Math.min(1,dt*1.5);
-      if(keys.KeyW||btn=='up'){P.thr=Math.min(1,P.thr+dt*.45);P.manT=T}if(keys.KeyS||btn=='down'){P.thr=Math.max(0,P.thr-dt*.45);P.manT=T}
+      if(btn=='up'){P.thr=Math.min(1,P.thr+dt*.45);P.manT=T}if(btn=='down'){P.thr=Math.max(0,P.thr-dt*.45);P.manT=T}
       if(T-P.manT>4){if(phase=='roll')P.thr=Math.max(0,P.thr-dt*2);else if(phase=='fly'&&P.y<11&&P.z>-400)P.thr=Math.max(0,P.thr-dt*.8);else if(phase=='fly'){const tv=VS[P.flap]*1.3+(P.z<-4000?8:0);P.thr=clamp(P.thr+clamp((tv-P.v)*.06,-.5,.5)*dt,.05,1)}}
       if(phase=='fly'&&!P.manF){const ft=P.y*FT,want=ft<1300||P.z>-3500?3:ft<2600||P.z>-7000?2:1;P.afT-=dt;if(P.flap<want&&P.afT<=0){P.flap++;P.afT=1.5;aud?.beep(500,.08,.1,'triangle')}}
       const gt0=P.gearT;P.gearT=Math.max(0,Math.min(1,P.gearT+(P.gear?1:-1)*dt/3));if(gt0<1&&P.gearT==1)aud?.clunk();
@@ -406,9 +406,9 @@ function plane(api){
     draw(c,dt){if(!P)return;if(aud)aud.update(P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash',camMode<2);render(c,dt)}};
 }
 
-CRIMZO.add({id:'plane',ctl:{pc:[['← → ↑ ↓','Steer the plane (↓ = nose up)'],['Auto','Power, flaps and gear are done for you'],['W / S · F · G','Optional: power · flaps · gear'],['C','Change camera']],touch:[['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
+CRIMZO.add({id:'plane',ctl:{pc:[['← → ↑ ↓','Steer the plane (↓ = nose up)'],['Auto','Power, flaps and gear are done for you'],['F · G','Optional: flaps · gear'],['C','Change camera']],touch:[['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
   blurb:'A real landing simulator. Fly a jet from the cockpit, a passenger window or a chase camera, and touch down gently on the runway.',
-  how:'Just steer! Use the arrow keys (Down pulls the nose up, like a real plane) or drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use W / S, F and G if you want to fly it yourself. Keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to switch between 7 views: cockpit, passenger window, chase, runway, under the plane, side and top. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
+  how:'Just steer! Use the arrow keys (Down pulls the nose up, like a real plane) or drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use F (flaps) and G (gear) if you want to fly it yourself. W / A / S / D steer just like the arrow keys. Keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to switch between 7 views: cockpit, passenger window, chase, runway, under the plane, side and top. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="120" fill="#ff9e64" opacity=".35"/><circle cx="250" cy="100" r="22" fill="#ffd28a" opacity=".8"/>
      <path d="M0 112 L40 96 L80 108 L120 92 L170 110 L220 96 L270 108 L320 98 V112Z" fill="#7d6a8a" opacity=".6"/>
