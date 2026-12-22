@@ -8,7 +8,7 @@ function ttt(api){
     if(b.every(Boolean)){res='D';msg='Draw';wait=1;return true}return false};
   return {w:420,h:420,
     reset:fresh,
-    step(dt){if(cpuT>0){cpuT-=dt;if(cpuT<=0){const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);b[Math.random()<.28?e[rnd(e.length)]:mm(b,'O').i]='O';check()}}
+    step(dt){if(cpuT>0){cpuT-=dt;if(cpuT<=0){const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);b[Math.random()<DIFF.p(.65,.28,0)?e[rnd(e.length)]:mm(b,'O').i]='O';check()}}
       if(wait>0){wait-=dt;if(wait<=0){if(res=='O')api.end();else fresh()}}},
     ptr(type,x,y){if(type!='down'||cpuT>0||wait>0)return;const i=Math.floor(y/140)*3+Math.floor(x/140);if(i<0||i>8||b[i])return;b[i]='X';if(!check())cpuT=.45},
     draw(c,dt){T+=dt;for(let i=0;i<9;i++)an[i]=b[i]?Math.min(1,an[i]+dt*4):0;if(line)la=Math.min(1,la+dt*3);else la=0;

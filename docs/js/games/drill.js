@@ -29,7 +29,7 @@ function drill(api){
   const DK=mk(W,H),dk=DK.getContext('2d');
   // ---------- state ----------
   let x,vx,d,sp,hearts,fuel,objs,parts,trail,spawnD,keys,tx,inv,shield,magnet,turbo,t,gemsN,lastM,banner,curL,shake,endT,bitA;
-  const reset=()=>{x=W/2;vx=0;d=-40;sp=0;hearts=3;fuel=100;objs=[];parts=[];trail=[];spawnD=420;keys={};tx=null;inv=0;shield=0;magnet=0;turbo=0;t=0;gemsN=0;lastM=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};curL=0;shake=0;endT=0;bitA=0};
+  const reset=()=>{x=W/2;vx=0;d=-40;sp=0;hearts=DIFF.p(5,3,2);fuel=100;objs=[];parts=[];trail=[];spawnD=420;keys={};tx=null;inv=0;shield=0;magnet=0;turbo=0;t=0;gemsN=0;lastM=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};curL=0;shake=0;endT=0;bitA=0};
   reset();
   const LOf=(dd)=>Math.max(0,Math.floor(dd/LH))%LAY.length,depthK=()=>Math.min(1,d/16000);
   const pickGem=()=>{const r=Math.random()-depthK()*.5,L=Math.floor(Math.max(0,d)/LH);if(r<-.35&&L>=3)return'diamond';if(r<-.1&&L>=2)return'ruby';if(r<.2&&L>=1)return'gold';if(r<.55)return'iron';return'coal'};
@@ -49,7 +49,7 @@ function drill(api){
     reset(){reset();SFX.resume()},
     step(dt){t+=dt;shake=Math.max(0,shake-dt*30);if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
       if(endT){endT-=dt;sp*=1-dt*3;d+=sp*dt;if(endT<=0){endT=-1;api.end((hearts<=0?'Drill wrecked':'Out of fuel')+' at '+Math.max(0,Math.floor(d/10))+' m · '+gemsN+' gems')}else for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);return}
-      const target=Math.min(540,200+Math.max(0,d)/110)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
+      const target=Math.min(540,200+Math.max(0,d)/110)*DIFF.p(.8,1,1.2)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
       // steer
       const kd=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
       if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(tx!=null){vx+=(clamp((tx-x)*7,-380,380)-vx)*Math.min(1,dt*10)}else vx*=1-Math.min(1,dt*6);

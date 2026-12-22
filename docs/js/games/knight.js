@@ -108,7 +108,7 @@ function knight(api){
       P.vx+=(mx*P.sp-P.vx)*Math.min(1,dt*12);P.vy+=(my*P.sp-P.vy)*Math.min(1,dt*12);P.x+=P.vx*dt;P.y+=P.vy*dt;if(Math.abs(P.vx)>10)P.f=P.vx>0?1:-1;P.ph+=Math.hypot(P.vx,P.vy)*dt*.07;
       P.inv=Math.max(0,P.inv-dt);if(L('regen'))P.hp=Math.min(P.max,P.hp+L('regen')*.6*dt);
       // spawn
-      const rate=.9+t/28,alive=foes.length;spawnAcc+=dt*rate;while(spawnAcc>1&&alive<230){spawnAcc--;const r=Math.random();spawn(t>110&&r<.08?'heavy':t>45&&r<.26?'spear':t>18&&r<.44?'archer':'bandit')}
+      const rate=(.9+t/28)*DIFF.p(.7,1,1.3),alive=foes.length;spawnAcc+=dt*rate;while(spawnAcc>1&&alive<230){spawnAcc--;const r=Math.random();spawn(t>110&&r<.08?'heavy':t>45&&r<.26?'spear':t>18&&r<.44?'archer':'bandit')}
       if(t>30&&Math.random()<dt/25){const a=Math.random()*TAU,k=t>120?'spear':'bandit';for(let i=0;i<14;i++)spawn(k,a+(i-7)*.05)}
       bossT-=dt;if(bossT<=0){bossT=180;boss=spawn('boss');fx.push({k:'banner',t:'THE BLACK KNIGHT',l:3,m:3});SFX.tone(110,.8,.25,'sawtooth',70)}
       // weapons
@@ -136,7 +136,7 @@ function knight(api){
           else if(e.st=='chg'){const cs=e.ty.sp*(e.k=='boss'?7:4.6);vx=e.dx*cs;vy=e.dy*cs;e.sT-=dt;if(Math.random()<.5)fx.push({k:'puff',x:e.x,y:e.y,vx:0,vy:0,l:.4,m:.4,col:'150,130,100'});if(e.sT<=0){e.st='run';e.cd=e.k=='boss'?3.5:2.6}}}
         const gx=(e.x/48)|0,gy=(e.y/48)|0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=grid.get((gx+i)+','+(gy+j));if(!a)continue;for(const o of a){if(o===e)continue;const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy),mn=e.ty.r+o.ty.r;if(od<mn&&od>0){const pf=(mn-od)/mn*120;vx+=ox/od*pf;vy+=oy/od*pf}}}
         e.x+=(vx+e.kb.x)*dt;e.y+=(vy+e.kb.y)*dt;e.kb.x*=1-dt*8;e.kb.y*=1-dt*8;
-        if(d<e.ty.r+14&&P.inv<=0){P.hp-=e.ty.dmg;P.inv=.6;shake=6;SFX.tone(180,.12,.15,'square',90);dmgTxt.push({x:P.x,y:P.y-60,t:'-'+e.ty.dmg,l:.8,red:1});if(P.hp<=0){P.hp=0;deadT=2;SFX.boom(.5)}}
+        if(d<e.ty.r+14&&P.inv<=0){P.hp-=Math.round(e.ty.dmg*DIFF.p(.5,1,1.5));P.inv=.6;shake=6;SFX.tone(180,.12,.15,'square',90);dmgTxt.push({x:P.x,y:P.y-60,t:'-'+e.ty.dmg,l:.8,red:1});if(P.hp<=0){P.hp=0;deadT=2;SFX.boom(.5)}}
         if(d>1100&&e.k!='boss'){e.dead=true}}
       for(const a of arrows){a.l-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;if(Math.hypot(a.x-P.x,a.y-(P.y-30))<16){a.l=0;if(P.inv<=0&&!P.spin){P.hp-=5;P.inv=.5;shake=4;SFX.tone(220,.1,.12,'square',110);dmgTxt.push({x:P.x,y:P.y-60,t:'-5',l:.8,red:1});if(P.hp<=0){P.hp=0;deadT=2;SFX.boom(.5)}}}
         if(P.sw&&Math.hypot(a.x-P.x,a.y-P.y)<P.sw.R){a.l=0;fx.push({k:'spark',x:a.x,y:a.y,vx:0,vy:0,l:.3,m:.3,col:'255,230,160'})}}

@@ -119,7 +119,7 @@ function plane(api){
   // ---------- state ----------
   let lvl=0,lv=LV[0],P=null,phase='fly',t=0,T=0,keys={},stick={x:0,y:0,on:false,ox:0,oy:0},btn=null,td,report,crashMsg,msg=null,callNext=0,shake=0,flash=0,boltT=5,aud=null,muted=store.get('mute',false),lastStep=0,ended=false,stallT=0;
   let camMode=(store.get('plane-cam',0)|0)%7,chase=null,SUN=[.5,.6,.5],bShadows=[];
-  const level=n=>{if(n<LV.length)return LV[n];const k=n-LV.length,b=LV[3+(k%2)];return{...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)}};
+  const level=n=>{const q=DIFF.p(.45,1,1.5),f=o=>({...o,wind:o.wind*q,turb:o.turb*q});if(n<LV.length)return f(LV[n]);const k=n-LV.length,b=LV[3+(k%2)];return f({...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)})};
   const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
     for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
   const spawn=()=>{lv=level(lvl);const D=3300+(lvl>1?300:0),v=88,a=10*(VS[0]/v)**2*Math.PI/180;

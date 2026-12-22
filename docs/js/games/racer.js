@@ -36,7 +36,7 @@ function racer(api){
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
     reset(){pos=0;speed=0;max=9500;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
-      for(let z=6500;z<DRAW*SEG;z+=1600+Math.random()*1400){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
+      for(let z=6500;z<DRAW*SEG;z+=(1600+Math.random()*1400)*DIFF.p(1.6,1,.75)){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
       max=Math.min(16000,max+dt*30);

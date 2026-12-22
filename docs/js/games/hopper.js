@@ -1,5 +1,5 @@
 function hopper(api){
-  const W=400,H=600,GAP=170,BX=110; let y,vy,pipes,t,dist,flap=0,rot=0,wing=0,T=0,puffs=[];
+  const W=400,H=600,BX=110; let GAP=170,y,vy,pipes,t,dist,flap=0,rot=0,wing=0,T=0,puffs=[];
   const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'));return cv};
   const STARS=Array.from({length:50},()=>[Math.random()*W,Math.random()*H*.5,Math.random()*1.4+.4,Math.random()*6]);
   const sky=(w,h,c0,c1,win,maxH)=>mk(w,h,(c)=>{let x=0;while(x<w){const bw=26+Math.random()*30,bh=h*.35+Math.random()*(h*.65);if(x+bw>w-2){x=w;break}
@@ -12,7 +12,7 @@ function hopper(api){
   const BRK=(()=>{const c=document.createElement('canvas').getContext('2d'),t=mk(60,24,(k)=>{k.fillStyle='rgba(0,0,0,.18)';k.fillRect(0,11,60,2);k.fillRect(0,23,60,1);k.fillRect(20,0,2,11);k.fillRect(44,12,2,11)});return c.createPattern(t,'repeat')})();
   const city=Array.from({length:14},(_,i)=>({x:i*40,h:40+rnd(90),w:30+rnd(14)}));
   return {w:W,h:H,
-    reset(){y=270;vy=-250;pipes=[];t=.9;dist=0;rot=0;wing=0;puffs=[]},
+    reset(){GAP=DIFF.p(215,170,138);y=270;vy=-250;pipes=[];t=.9;dist=0;rot=0;wing=0;puffs=[]},
     step(dt){vy=Math.min(620,vy+1350*dt);y+=vy*dt;rot+=(clamp(vy/800,-.45,1.2)-rot)*Math.min(1,dt*9);wing+=dt*(vy<0?26:10);dist+=dt;flap+=dt;t-=dt;
       if(t<=0){t=1.45;pipes.push({x:W+20,g:150+Math.random()*(H-60-300),p:false})}
       for(const p of pipes){p.x-=175*dt;if(!p.p&&p.x+60<BX){p.p=true;api.add(1)}

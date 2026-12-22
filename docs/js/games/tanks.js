@@ -64,7 +64,7 @@ function tanks(api){
   const drive=(t,dx,dy,sp,dt)=>{const L=Math.hypot(dx,dy);if(L<.1)return 0;const want=Math.atan2(dy,dx);t.a=turnTo(t.a,want,5,dt);const al=Math.cos(((want-t.a+Math.PI*3)%TAU)-Math.PI);
     const v=sp*Math.max(0,al)*Math.min(1,L);const ox=t.x,oy=t.y;t.x+=Math.cos(t.a)*v*dt;t.y+=Math.sin(t.a)*v*dt;push(t);const moved=Math.hypot(t.x-ox,t.y-oy);t.tread+=moved;t.dist+=moved;
     if(t.dist>7){t.dist=0;dc.save();dc.translate(t.x,t.y);dc.rotate(t.a);dc.fillStyle='rgba(30,24,12,.22)';for(const sd of[-1,1])dc.fillRect(-4,sd*13*t.s-4*t.s,7,8*t.s);dc.restore()}return moved/dt};
-  const damage=(t,d,isP)=>{if(isP){if(P.shield>0){P.shield=Math.max(0,P.shield-2);SFX.tone(700,.08,.1,'triangle',300);return}P.hp-=d;P.hurtT=0;P.flash=.15;shake=Math.min(14,shake+5);SFX.tone(240,.1,.15,'square',120);
+  const damage=(t,d,isP)=>{if(isP){if(P.shield>0){P.shield=Math.max(0,P.shield-2);SFX.tone(700,.08,.1,'triangle',300);return}P.hp-=d*DIFF.p(.5,1,1.45);P.hurtT=0;P.flash=.15;shake=Math.min(14,shake+5);SFX.tone(240,.1,.15,'square',120);
       if(P.hp<=0&&!overT){P.hp=0;overT=2;burst(P.x,P.y,'boom',2.2);SFX.boom(.6)}return}
     t.hp-=d;t.flash=.1;SFX.tone(600,.05,.08,'square',300);if(t.hp<=0&&!t.dead){t.dead=true;burst(t.x,t.y,'boom',t.k=='boss'?3:1.5);SFX.boom(t.k=='boss'?.8:.45);hitStop=.05;
       const v=Math.round(t.ty.val*(1+wave*.1));score+=v;api.add(v);fx.push({k:'txt',x:t.x,y:t.y-20,t:'+'+v,l:1,m:1});

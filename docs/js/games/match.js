@@ -1,5 +1,5 @@
 function match(api){
-  const S=105,G=115,O=15; let deck,open,moves,lock,pairs,endT,T=0;
+  const S=105,G=115,O=15; let peek=0,deck,open,moves,lock,pairs,endT,T=0;
   const sym=(c,i,x,y,r)=>{const sg=c.createLinearGradient(0,y-r,0,y+r);if(i%2){sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#d9c4c8')}else{sg.addColorStop(0,'#ff7a86');sg.addColorStop(1,'#d01a2c')}c.fillStyle=sg;c.strokeStyle=sg;c.lineWidth=8;c.beginPath();
     if(i==0)c.arc(x,y,r,0,7);if(i==1)c.rect(x-r*.85,y-r*.85,r*1.7,r*1.7);if(i==2){c.moveTo(x,y-r);c.lineTo(x+r,y+r*.8);c.lineTo(x-r,y+r*.8)}
     if(i==3){c.moveTo(x,y-r*1.1);c.lineTo(x+r,y);c.lineTo(x,y+r*1.1);c.lineTo(x-r,y)}
@@ -10,11 +10,11 @@ function match(api){
     c.fill()};
   return {w:480,h:505,
     reset(){const v=[0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7];for(let i=v.length-1;i>0;i--){const j=rnd(i+1);[v[i],v[j]]=[v[j],v[i]]}
-      deck=v.map(v=>({v,up:0,done:false,f:0}));open=[];moves=0;lock=0;pairs=0;endT=0},
-    step(dt){if(lock>0){lock-=dt;if(lock<=0){open.forEach(c=>c.up=0);open=[]}}if(endT>0){endT-=dt;if(endT<=0)api.end()}},
-    ptr(type,x,y){if(type!='down'||lock>0||endT>0)return;const i=Math.floor((x-O)/G),j=Math.floor((y-O)/G);if(i<0||j<0||i>3||j>3)return;
+      deck=v.map(v=>({v,up:0,done:false,f:0}));open=[];moves=0;lock=0;pairs=0;endT=0;peek=DIFF.p(2.6,0,0);if(peek)deck.forEach(c=>c.up=1)},
+    step(dt){if(peek>0){peek-=dt;if(peek<=0)deck.forEach(c=>c.up=0)}if(lock>0){lock-=dt;if(lock<=0){open.forEach(c=>c.up=0);open=[]}}if(endT>0){endT-=dt;if(endT<=0)api.end()}},
+    ptr(type,x,y){if(type!='down'||peek>0||lock>0||endT>0)return;const i=Math.floor((x-O)/G),j=Math.floor((y-O)/G);if(i<0||j<0||i>3||j>3)return;
       const c=deck[j*4+i];if(c.up||c.done)return;c.up=1;open.push(c);
-      if(open.length==2){moves++;if(open[0].v==open[1].v){open.forEach(c=>{c.done=true;c.pop=1});open=[];pairs++;api.add(100);if(pairs==8){api.add(Math.max(0,400-moves*15));endT=.7}}else{lock=.8;open.forEach(c=>c.sh=.5)}}},
+      if(open.length==2){moves++;if(open[0].v==open[1].v){open.forEach(c=>{c.done=true;c.pop=1});open=[];pairs++;api.add(100);if(pairs==8){api.add(Math.max(0,400-moves*15));endT=.7}}else{lock=DIFF.p(1,.8,.45);open.forEach(c=>c.sh=.5)}}},
     draw(c,dt){T+=dt;const bg=c.createRadialGradient(240,230,40,240,250,380);bg.addColorStop(0,'#2a0c14');bg.addColorStop(1,'#0c0407');c.fillStyle=bg;c.fillRect(0,0,480,505);
       c.fillStyle='rgba(255,255,255,.025)';for(let i=0;i<480;i+=24)for(let j=(i/24)%2*12;j<505;j+=24){c.beginPath();c.arc(i,j,1.5,0,7);c.fill()}
       deck.forEach((d,k)=>{d.f+=((d.up||d.done?1:0)-d.f)*Math.min(1,dt*11);d.pop=Math.max(0,(d.pop||0)-dt*2.2);d.sh=Math.max(0,(d.sh||0)-dt*2.5);

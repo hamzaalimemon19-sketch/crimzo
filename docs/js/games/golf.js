@@ -1,6 +1,6 @@
 // Mini Golf 3D: hold the ball, pull back, aim and let go. 9 holes with posts, slopes, sand, water and moving blocks.
 function golf(api){
-  const W=800,H=500,TAU=Math.PI*2,{mk,lg,rg,glow}=GFX,BR=.2,HR=.36,WH=.34;
+  const W=800,H=500,TAU=Math.PI*2,{mk,lg,rg,glow}=GFX,BR=.2,WH=.34;let HR=.36;
   const rect=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
   const HOLES=[
     {par:2,green:rect(-2.5,-1.5,2.5,16),tee:[0,0],hole:[0,13.5]},
@@ -58,7 +58,7 @@ function golf(api){
     if(!cam)cam={...tgt};const k=Math.min(1,dt*(moving?2.5:6));for(const q of['x','y','z','p'])cam[q]+=(tgt[q]-cam[q])*k;let dy=tgt.yaw-cam.yaw;dy=((dy+Math.PI*3)%TAU)-Math.PI;cam.yaw+=dy*Math.min(1,dt*8);
     ex=cam.x;ey=cam.y;ez=cam.z;cy_=Math.cos(cam.yaw);sy_=Math.sin(cam.yaw);ca=Math.cos(cam.p);sa=Math.sin(cam.p)};
   return{w:W,h:H,
-    reset(){reset();SFX.resume()},
+    reset(){HR=DIFF.p(.46,.36,.3);reset();SFX.resume()},
     step(dt){t+=dt;stT+=dt;if(msg){msg.l-=dt;if(msg.l<=0)msg=null}if(intro>0)intro-=dt;
       if(state=='done'){if(stT>2.4){hi++;if(hi>=HOLES.length){state='over';return api.end('Course finished! '+scores.reduce((a,b)=>a+b,0)+' strokes (par '+HOLES.reduce((a,h)=>a+h.par,0)+')')}load()}return}
       if(state=='over')return;
@@ -69,7 +69,7 @@ function golf(api){
         const hx=Hh.hole[0]-ball.x,hz=Hh.hole[1]-ball.z,hd=Math.hypot(hx,hz);if(hd<HR*1.6&&s<2.6){vel.x+=hx/hd*4*dt;vel.z+=hz/hd*4*dt}
         ball.x+=vel.x*dt;ball.z+=vel.z*dt;collide();
         if(!inPoly(ball.x,ball.z,Hh.green)){ball.x=lastShotPos.x;ball.z=lastShotPos.z;vel={x:0,z:0}}
-        if(hd<HR){if(s<3.1){state='sink';sinkT=0;SFX.tone(660,.1,.2,'sine',990);setTimeout(()=>SFX.tone(990,.18,.2,'sine',1320),110);return}else{vel.x*=.85;vel.z*=.85;vel.x+=-hz/hd*.4}}
+        if(hd<HR){if(s<DIFF.p(3.8,3.1,2.6)){state='sink';sinkT=0;SFX.tone(660,.1,.2,'sine',990);setTimeout(()=>SFX.tone(990,.18,.2,'sine',1320),110);return}else{vel.x*=.85;vel.z*=.85;vel.x+=-hz/hd*.4}}
         const s2=Math.hypot(vel.x,vel.z);if(s2<.06&&Math.hypot(ax,az)<.01||s2<.03){vel={x:0,z:0};if(strokes>=10){finishHole(true);return}state='aim';power=0;
           const ty=Math.atan2(hx,hz);if(Hh.walls||Hh.green.length>4)yaw=yaw;else yaw=ty}}},
     key(k,down){keys[k]=down;if(down)SFX.resume();if(k=='KeyM'&&down)SFX.toggle();

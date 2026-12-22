@@ -12,6 +12,8 @@ const frame = (id, inner, a='#3d0a13', b='#0d0306') =>
   `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><radialGradient id="bg-${id}" cx="70%" cy="20%" r="95%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="320" height="200" fill="url(#bg-${id})"/>${inner}</svg>`;
 
 const CRIMZO={games:[],add(g){this.games.push(g)}};
+// Difficulty chosen on each game's cover: 0 easy, 1 normal, 2 hard. DIFF.p(easy,normal,hard) picks a value.
+const DIFF={get v(){return clamp(+store.get('diff',1)||0,0,2)},p(a,b,c){return [a,b,c][this.v]}};
 
 /* ---------- Shared sound effects (WebAudio, respects the M mute key) ---------- */
 const SFX=(()=>{let A=null,M=null,nz=null;const muted=()=>store.get('mute',false);

@@ -11,34 +11,45 @@ const PLAYI='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
 const card=g=>`<a class="card" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}</div><div class="t"><div><h3>${g.name}</h3><small>${g.cat}</small></div>${best(g.id)?`<span class="best">Best ${best(g.id)}</span>`:''}</div></a>`;
 const ICON={All:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Sports:'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20',Action:'M13 2L4 14h7l-1 8 9-12h-7z',Flying:'M2 16l20-8-6 10-4-3-4 5v-5z',Racing:'M4 21V4h12l-2 4 2 4H6',Arcade:'M6 9h12a4 4 0 014 4v2a3 3 0 01-5 2l-2-2H9l-2 2a3 3 0 01-5-2v-2a4 4 0 014-4zM8 11v4M6 13h4',Puzzle:'M4 4h6v3a2 2 0 104 0V4h6v6h-3a2 2 0 100 4h3v6h-6v-3a2 2 0 10-4 0v3H4z',Strategy:'M9 3h6v4l2 2v2H7V9l2-2zM8 11h8l1 8H7zM5 19h14v2H5z'};
 let slideT=null,slide=0;
+const POP=['formula','chess','knight','tanks','racer','golf','hoops','archery','drill'];
+const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
 function home(){
-  const feat=[...GAMES.filter(g=>g.isNew),...GAMES.filter(g=>!g.isNew)].slice(0,5);if(slide>=feat.length)slide=0;
+  const S=GAMES.find(g=>g.id=='plane')||GAMES[0];
   const recent=store.get('recent',[]).map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
+  const pop=POP.map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
+  const fresh=GAMES.filter(g=>g.isNew);
+  if(query||cat!='All'){app.innerHTML=`
+  <div class="chips" role="group" aria-label="Categories">${chips()}</div>
+  <h2><span class="bar2"></span>${query?`Results for “${esc(query)}”`:cat+' games'}</h2><div class="grid" id="grid"></div>`;drawGrid();wireChips();return}
   app.innerHTML=`
-  <section class="hero" aria-roledescription="carousel" aria-label="Featured games">
-    <div class="glow g1"></div><div class="glow g2"></div><div class="gridbg"></div>
-    ${[...Array(14)].map((_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${-(i*.83)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}
-    ${feat.map((f,i)=>`<div class="slide${i==slide?' on':''}" aria-hidden="${i!=slide}">
-      <div class="copy"><span class="tag"><b>FEATURED</b> ${f.cat}</span><h1>${f.name}</h1><p>${f.blurb}</p>
-        <div class="btns"><a class="cta" href="#play-${f.id}" tabindex="${i==slide?0:-1}">${PLAYI}Play now</a><span class="free">100% free · no download</span></div></div>
-      <a class="art" href="#play-${f.id}" tabindex="-1" aria-label="Play ${f.name}">${f.art()}<img class="pst" data-p="${f.id}" alt=""></a></div>`).join('')}
-    <div class="dots">${feat.map((f,i)=>`<button aria-label="Show ${f.name}" aria-pressed="${i==slide}" data-i="${i}"><span></span></button>`).join('')}</div>
+  <section class="showc" aria-label="Featured game: ${S.name}">
+    <div class="shbg"><img class="pst kb" data-p="${S.id}" alt=""></div><div class="shfade"></div><div class="shscan"></div>
+    ${[...Array(16)].map((_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${-(i*.83)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}
+    <div class="shin">
+      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Landing simulator</span>
+      <h1>${S.name}</h1>
+      <p>${S.blurb}</p>
+      <ul class="shfeat"><li><b>7</b>camera views</li><li><b>5</b>weather types</li><li><b>∞</b>landings</li></ul>
+      <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Fly now</a><span class="free">Free · no download · phone or PC</span></div>
+    </div>
   </section>
-  <div class="perks"><div><b>${GAMES.length}</b><span>free games</span></div><div><b>0</b><span>downloads</span></div><div><b>1 tap</b><span>to start playing</span></div><div><b>Phone + PC</b><span>works everywhere</span></div></div>
-  <div class="chips" role="group" aria-label="Categories">${CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c==cat}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${ICON[c]||ICON.All}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>${c}</button>`).join('')}</div>
-  ${recent.length&&!query&&cat=='All'?`<h2><span class="bar2"></span>Keep playing</h2><div class="row">${recent.map(card).join('')}</div>`:''}
-  <h2><span class="bar2"></span>${query?'Results':cat=='All'?'All games':cat+' games'}</h2>
+  <div class="perks"><div><b>${GAMES.length}</b><span>free games</span></div><div><b>0</b><span>downloads</span></div><div><b>3</b><span>difficulty levels</span></div><div><b>Phone + PC</b><span>works everywhere</span></div></div>
+  <div class="chips" role="group" aria-label="Categories">${chips()}</div>
+  ${recent.length?`<h2><span class="bar2"></span>Keep playing</h2><div class="row">${recent.map(card).join('')}</div>`:''}
+  <h2><span class="bar2"></span>Popular games <span class="fire">🔥</span></h2>
+  <div class="pop">${pop.map((g,i)=>big(g,i+1)).join('')}</div>
+  ${fresh.length?`<h2><span class="bar2"></span>New on Crimzo</h2><div class="row wide">${fresh.map(g=>big(g)).join('')}</div>`:''}
+  <h2><span class="bar2"></span>All games</h2>
   <div class="grid" id="grid"></div>`;
-  drawGrid();
-  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;home()});
-  const show=i=>{slide=(i+feat.length)%feat.length;app.querySelectorAll('.slide').forEach((el,k)=>{el.classList.toggle('on',k==slide);el.setAttribute('aria-hidden',k!=slide);el.querySelector('.cta').tabIndex=k==slide?0:-1});app.querySelectorAll('.dots button').forEach((b,k)=>b.setAttribute('aria-pressed',k==slide))};
-  app.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{show(+b.dataset.i);clearInterval(slideT);slideT=setInterval(()=>show(slide+1),6000)});
-  clearInterval(slideT);slideT=setInterval(()=>{if(document.querySelector('.hero'))show(slide+1);else clearInterval(slideT)},6000);
-  const hero=app.querySelector('.hero');hero.onmousemove=e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));hero.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))};
+  drawGrid();wireChips();
+  const sh=app.querySelector(".showc");sh.onmousemove=e=>{const r=sh.getBoundingClientRect();sh.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));sh.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))};
 }
+const chips=()=>CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c==cat}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${ICON[c]||ICON.All}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>${c}</button>`).join('');
+const wireChips=()=>app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;home();fillP()});
+const findG=q=>GAMES.filter(g=>(cat=='All'||g.cat==cat||q)&&(g.name+' '+g.cat+' '+g.blurb).toLowerCase().includes(q));
 function drawGrid(){
-  const list=GAMES.filter(g=>(cat=='All'||g.cat==cat)&&(g.name+' '+g.cat+' '+g.blurb).toLowerCase().includes(query));
-  const el=$('#grid');if(el)el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">No games match “${esc(query)}”.</p>`;fillP();
+  const list=findG(query);
+  const el=$('#grid');if(el)el.innerHTML=list.length?list.map(g=>big(g)).join(''):`<p class="empty">No games match “${esc(query)}”.</p>`;fillP();
 }
 
 const fillP=()=>{const im=[...document.querySelectorAll('img.pst[data-p]:not([src])')];let i=0;const f=()=>{const el=im[i++];if(!el)return;if(el.isConnected&&CRIMZO.poster){const u=CRIMZO.poster(el.dataset.p);if(u){el.onload=()=>el.classList.add('ok');el.src=u}}requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -70,6 +81,8 @@ function play(g){
           ${best(g.id)?`<div class="cbest">Your best: <b>${best(g.id)}</b></div>`:''}
           <div class="devh">Choose your device</div>
           <div class="devs" role="group" aria-label="Choose your device">${DEV.map(([id,n,ic])=>`<button data-d="${id}" aria-pressed="${id==dev}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
+          <div class="devh">Difficulty</div>
+          <div class="devs difs" role="group" aria-label="Choose difficulty">${['Easy','Normal','Hard'].map((n,i)=>`<button data-v="${i}" aria-pressed="${i==DIFF.v}"><span class="dd">${'●'.repeat(i+1)}${'○'.repeat(2-i)}</span>${n}</button>`).join('')}</div>
           <div class="ctls" id="ctl"></div>
           <button class="cta big pulse" id="go">${PLAYI}Play</button>
         </div>
@@ -96,8 +109,9 @@ function play(g){
   const st={state:'cover',score:0};
   const hud=()=>{$('#sc').textContent=st.score};
   const showCtl=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];$('#ctl').innerHTML=list.map(([k,v])=>`<div class="ck"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
-    app.querySelectorAll('.devs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
-  showCtl();app.querySelectorAll('.devs button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
+    app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
+  app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
   const api={add(n){st.score+=n;hud()},end(msg){if(st.state!='play')return;G.ended?.();st.state='over';const b=best(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
@@ -108,7 +122,7 @@ function play(g){
   // touch buttons
   const mkPad=(el,list)=>{el.innerHTML='';for(const [lab,code] of list||[]){const b=document.createElement('button');b.textContent=lab;b.setAttribute('aria-label',code.replace('Arrow',''));
     const up=e=>{e.preventDefault();if(b.classList.contains('on')){b.classList.remove('on');if(st.state=='play')G.key?.(code,false)}};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);b.classList.add('on');if(st.state=='play')G.key?.(code,true)});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture?.(e.pointerId)}catch(_){}b.classList.add('on');if(st.state=='play')G.key?.(code,true)});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,up);b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
   const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
@@ -148,7 +162,23 @@ function route(){
   if(g)play(g);else home();fillP();
   scrollTo(0,0);
 }
-$('#q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();if(location.hash.startsWith('#play-'))location.hash='';else home()});
+const qi=$('#q'),sg=$('#sugg');let sgI=-1;qi.placeholder='Search '+GAMES.length+' free games…';
+const sugg=()=>{const q=qi.value.trim().toLowerCase();const list=q?findG(q).slice(0,6):[];sgI=-1;
+  sg.innerHTML=list.map(g=>`<a href="#play-${g.id}" role="option"><span class="si">${g.art()}<img class="pst" data-p="${g.id}" alt=""></span><span><b>${g.name}</b><small>${g.cat}</small></span></a>`).join('')||(q?`<p>No games found</p>`:'');
+  sg.hidden=!q;fillP()};
+qi.addEventListener('input',()=>{query=qi.value.trim().toLowerCase();sugg();if(!location.hash.startsWith('#play-')){home();fillP()}});
+qi.addEventListener('focus',sugg);qi.addEventListener('blur',()=>setTimeout(()=>sg.hidden=true,180));
+qi.addEventListener('keydown',e=>{const it=[...sg.querySelectorAll('a')];if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();sgI=(sgI+(e.key=='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((a,k)=>a.classList.toggle('on',k==sgI))}
+  if(e.key=='Enter'&&it.length){location.hash=(it[sgI]||it[0]).getAttribute('href').slice(1);qi.value='';query='';sg.hidden=true;qi.blur()}if(e.key=='Escape'){qi.value='';query='';sg.hidden=true;home();fillP()}});
+sg.addEventListener('click',()=>{qi.value='';query='';sg.hidden=true});
+addEventListener('keydown',e=>{if(e.key=='/'&&document.activeElement!=qi&&!(run&&run.st.state=='play')){e.preventDefault();qi.focus()}});
+// Background: slow crimson embers and faint neon light
+{const cv=$('#fx'),c=cv.getContext('2d');let W,H,P=[];const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;P=[...Array(Math.min(90,Math.round(W*H/16000)))].map(()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*2.2,v:8+Math.random()*26,d:Math.random()*6,a:.25+Math.random()*.6}))};
+ rs();addEventListener('resize',rs);const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=0;
+ const f=t=>{requestAnimationFrame(f);if(t-last<33||document.hidden||(run&&run.st.state=='play'&&!$('#hs')?.hidden))return;const dt=Math.min(.1,(t-last)/1000);last=t;c.clearRect(0,0,W,H);
+  for(const p of P){if(!still){p.y-=p.v*dt;p.x+=Math.sin(t/1600+p.d)*.3;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}}const tw=.6+.4*Math.sin(t/500+p.d*3);
+   c.globalAlpha=p.a*tw;c.fillStyle='#ff3b50';c.shadowColor='#ff1e3c';c.shadowBlur=10;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}c.globalAlpha=1;c.shadowBlur=0};
+ requestAnimationFrame(f)}
 addEventListener('hashchange',route);
 route();
 }

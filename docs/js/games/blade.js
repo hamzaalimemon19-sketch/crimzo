@@ -113,7 +113,7 @@ function blade(api){
       shake=Math.max(0,shake-dt*40);stormFx=Math.max(0,stormFx-dt*1.5);
       if(overT){overT-=dt;if(overT<=0){overT=-1;api.end('Defeated · '+kills+' foes · best combo '+best)}}
       S.cd=Math.max(0,S.cd-dt);S.inv=Math.max(0,S.inv-dt);S.pt-=dt;if(S.pt<=0)S.pose='idle';if(S.pose=='idle'||S.pose=='hurt')S.x+=(CX-S.x)*Math.min(1,dt*5);
-      if(!overT){spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.42,1.4-diff()*.95)*(.8+Math.random()*.4);spawn();if(diff()>.5&&Math.random()<.25)spawn()}}
+      if(!overT){spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.42,1.4-diff()*.95)*(.8+Math.random()*.4)*DIFF.p(1.4,1,.78);spawn();if(diff()>.5&&Math.random()<.25)spawn()}}
       for(const e of foes){e.ph+=dt*12;const dx=S.x-e.x,ad=Math.abs(dx);
         if(e.state=='run'){if(e.k=='archer'&&e.shots<2&&ad<340){e.state='aim';e.shootT=.9}else if(ad<56){e.state='atk';e.atk=0}else e.x+=Math.sign(dx)*e.sp*dt}
         else if(e.state=='aim'){e.draw=Math.min(1,e.draw+dt*1.4);e.shootT-=dt;if(e.shootT<=0){arrows.push({x:e.x-e.side*20,y:GY-52,v:-e.side*(360+diff()*160)});e.shots++;e.draw=0;SFX.noise(.1,.1,3000,1,1200);if(e.shots>=2)e.state='run';else e.shootT=1.4}}
