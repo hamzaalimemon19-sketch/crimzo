@@ -100,7 +100,7 @@ function golf(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'golf',ctl:{pc:[['Drag back','Aim and power'],['Let go','Putt']],touch:[['Drag back','Aim and power'],['Let go','Putt']]},name:'Mini Golf',cat:'Sports',isNew:true,make:golf,
+CRIMZO.add({id:'golf',ctl:{pc:[['Drag back','Aim and power'],['Let go','Putt']],touch:[['Drag back','Aim and power'],['Let go','Putt']]},name:'Mini Golf',cat:'Sports',make:golf,
   blurb:'Six holes of crazy golf with bumpers, sand traps, water and a spinning windmill. Can you beat par?',
   how:'Press and drag back to aim (the arrow shows the direction and power), then let go to hit the ball. Get it in the hole in as few strokes as you can. Sand slows the ball down. Water costs you a stroke. Watch out for the windmill! Under par gives big points and a hole in one gives a huge bonus.',score:'Score',
   art:()=>frame('golf',`<rect width="320" height="200" fill="#3d7a34"/><circle cx="30" cy="30" r="22" fill="#2e6a2a"/><circle cx="290" cy="170" r="26" fill="#2e6a2a"/>

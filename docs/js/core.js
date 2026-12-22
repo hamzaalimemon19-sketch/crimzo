@@ -21,3 +21,13 @@ const SFX=(()=>{let A=null,M=null,nz=null;const muted=()=>store.get('mute',false
   const noise=(d=.2,v=.3,freq=1200,q=1,f2)=>{if(muted()||!init())return;const t=A.currentTime,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=nz;fl.type='lowpass';fl.frequency.setValueAtTime(freq,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(M);s.start(t);s.stop(t+d+.02)};
   return{tone,noise,resume(){init()?.resume?.()},boom(v=.5){noise(.6,v,900,1,60);tone(80,.4,v*.6,'sine',30)},
     toggle(){store.set('mute',!muted())},get muted(){return muted()}}})();
+
+/* ---------- Shared drawing helpers ---------- */
+const GFX={
+  mk(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn&&fn(cv.getContext('2d'),w,h);return cv},
+  lg(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,k])=>g.addColorStop(o,k));return g},
+  rg(c,x,y,r0,r,st){const g=c.createRadialGradient(x,y,r0,x,y,r);st.forEach(([o,k])=>g.addColorStop(o,k));return g},
+  glow(col,n=64){return GFX.mk(n,n,(c)=>{c.fillStyle=GFX.rg(c,n/2,n/2,0,n/2,[[0,col],[1,'rgba(0,0,0,0)']]);c.fillRect(0,0,n,n)})},
+  noise(c,w,h,n,cols,s0=1,s1=3){for(let i=0;i<n;i++){c.fillStyle=cols[(Math.random()*cols.length)|0];const s=s0+Math.random()*(s1-s0);c.fillRect(Math.random()*w,Math.random()*h,s,s)}},
+  shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return`rgb(${m(r)},${m(g)},${m(b)})`}
+};

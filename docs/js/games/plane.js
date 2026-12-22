@@ -401,7 +401,7 @@ function plane(api){
     draw(c,dt){if(!P)return;if(aud)aud.update(P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash',camMode<2);render(c,dt)}};
 }
 
-CRIMZO.add({id:'plane',ctl:{pc:[['↓ ↑','Nose up / down (like a real plane)'],['← →','Tilt wings'],['W / S','Power'],['F · G','Flaps · Gear'],['B','Brake'],['C','Camera']],touch:[['Drag the sky','Steer the plane'],['+ −','Power'],['GEAR · FLAPS','Tap the buttons'],['BRAKE','Hold after landing'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',isNew:true,make:plane,
+CRIMZO.add({id:'plane',ctl:{pc:[['↓ ↑','Nose up / down (like a real plane)'],['← →','Tilt wings'],['W / S','Power'],['F · G','Flaps · Gear'],['B','Brake'],['C','Camera']],touch:[['Drag the sky','Steer the plane'],['+ −','Power'],['GEAR · FLAPS','Tap the buttons'],['BRAKE','Hold after landing'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
   blurb:'A real landing simulator. Fly a jet from the cockpit, a passenger window or a chase camera, and touch down gently on the runway.',
   how:'Like a real plane: press Down to pull the nose up and Up to push the nose down, left and right arrows bank the wings (or drag on the screen like a joystick). W / S or the + and − buttons change the power. F lowers the flaps, G lowers the landing gear, B brakes after landing. Press C (or the CAMERA button) to switch between the cockpit, a passenger window, a chase camera and a runway camera. Keep the green circle on the runway and the 4 lights beside the runway at 2 white + 2 red. Touch down softly for a Butter landing! Every landing gets harder: sunset, night, fog and rain, then a thunderstorm.',score:'Score',
   art:()=>frame('plane',

@@ -114,7 +114,7 @@ function archery(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'archery',ctl:{pc:[['Move mouse','Aim the bow'],['Click','Fire']],touch:[['Touch & slide','Aim the bow'],['Let go','Fire']]},name:'Bullseye',cat:'Sports',isNew:true,make:archery,
+CRIMZO.add({id:'archery',ctl:{pc:[['Move mouse','Aim the bow'],['Click','Fire']],touch:[['Touch & slide','Aim the bow'],['Let go','Fire']]},name:'Bullseye',cat:'Sports',make:archery,
   blurb:'Archery in a sunny meadow. Hit the gold, pop balloons, earn bonus arrows and light up fire arrows for double points.',
   how:'Touch the screen (or move the mouse) to aim: a line comes out of the bow. The further your finger is from the bow, the stronger the shot. Let go (or click) to fire. Watch the WIND. Pop balloons for 5 points (gold ones give 20 and a free arrow). A bullseye gives a free arrow. 3 great shots in a row light up FIRE ARROWS for double points. The game ends when you run out of arrows.',score:'Points',
   art:()=>frame('archery',`<rect width="320" height="200" fill="#7fb7ea"/><circle cx="270" cy="34" r="20" fill="#fff6d0"/><path d="M0 130 Q80 100 160 120 T320 110 V200 H0Z" fill="#6c9a55"/><rect y="150" width="320" height="50" fill="#4f8a3a"/>

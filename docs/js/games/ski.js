@@ -90,7 +90,7 @@ function ski(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['◀ ▶','Steer'],['Or touch & slide','Steer']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',isNew:true,make:ski,
+CRIMZO.add({id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['◀ ▶','Steer'],['Or touch & slide','Steer']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
   blurb:'Race down a snowy mountain. Ski through the flag gates, fly off ramps and dodge the trees as you go faster and faster.',
   how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree, a rock or another skier ends the run. It gets faster and busier the further you go.',score:'Points',
   art:()=>frame('ski',`<rect width="320" height="200" fill="#eef5fd"/><path d="M0 60 Q160 40 320 70" stroke="#d5e2f2" stroke-width="30" fill="none"/>
