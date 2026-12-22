@@ -246,3 +246,19 @@ h2{font-size:30px;text-shadow:0 0 24px rgba(225,29,46,.35)}
 main{max-width:1320px}
 .bar{max-width:1320px}
 @media(max-width:760px){.shfade{background:linear-gradient(0deg,rgba(5,2,3,.97) 0%,rgba(5,2,3,.85) 55%,rgba(5,2,3,.25) 100%)}.showc{min-height:0}.shin{padding:150px 20px 24px}.showc p{font-size:16px}.search .slash{display:none}.shfeat li{padding:6px 10px;font-size:14px}}
+
+/* touch pads: bigger on tablets, stacked into neat clusters when the phone is held upright */
+.pad{padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.pad button{transition:transform .06s,background .06s;font-family:system-ui,sans-serif}
+@media (pointer:coarse) and (min-width:700px) and (min-height:700px){.pad{padding:22px 26px}.padl,.padr{gap:18px}.pad button{width:94px;height:94px;font-size:36px}}
+@media (orientation:portrait){
+  .pad{--pb:clamp(54px,calc((100vw - 64px)/4.3),78px);align-items:flex-end}
+  .padl,.padr{flex-wrap:wrap-reverse;justify-content:center;width:calc(2*var(--pb) + 12px);gap:10px 12px}
+  .pad button{width:var(--pb);height:var(--pb);font-size:calc(var(--pb)*.38)}
+  .ghint{bottom:auto;top:112px}
+  body.fsmode .screen[data-land="1"] .rot{top:12px;left:12px;transform:none;font-size:13px;max-width:calc(100% - 84px);white-space:normal;text-align:left}
+  .padr:has(>button:nth-child(4)) button:nth-child(1){order:3}.padr:has(>button:nth-child(4)) button:nth-child(2){order:4}.padr:has(>button:nth-child(4)) button:nth-child(3){order:1}.padr:has(>button:nth-child(4)) button:nth-child(4){order:2}
+}
+@media (orientation:portrait) and (pointer:coarse) and (min-width:700px){.pad{--pb:104px;padding:30px 40px}.padl,.padr{gap:16px 20px;width:calc(2*var(--pb) + 20px)}}
+.pad button.hot{border-color:#ffd34a;background:rgba(255,190,40,.35);box-shadow:0 0 0 3px rgba(255,211,74,.35),0 0 28px rgba(255,200,60,.8);animation:hotp .6s ease-in-out infinite alternate}
+@keyframes hotp{to{transform:scale(1.08)}}

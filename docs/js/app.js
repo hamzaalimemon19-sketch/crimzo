@@ -130,7 +130,7 @@ function play(g){
   const fingerTo=(id,b)=>{const old=held.get(id);if(old==b)return;held.set(id,b);if(old&&![...held.values()].includes(old))press(old,false);if(b)press(b,true)};
   const fingerUp=id=>{const old=held.get(id);held.delete(id);if(old&&![...held.values()].includes(old))press(old,false)};
   const mkPad=(el,list)=>{el.innerHTML='';for(const [lab,code] of list||[]){const b=document.createElement('button');b.textContent=lab;b.dataset.code=code;b.setAttribute('aria-label',code.replace('Arrow',''));
-    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.releasePointerCapture?.(e.pointerId)}catch(_){}fingerTo(e.pointerId,b)});b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();hideHint();try{b.releasePointerCapture?.(e.pointerId)}catch(_){}fingerTo(e.pointerId,b)});b.addEventListener('contextmenu',e=>e.preventDefault());el.appendChild(b)}};
   pad.onpointermove=e=>{if(held.has(e.pointerId))fingerTo(e.pointerId,btnAt(e.clientX,e.clientY))};
   for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(held.has(e.pointerId))fingerUp(e.pointerId)});
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
@@ -163,7 +163,7 @@ function play(g){
       if(on)G.key?.(k,true);else G.key?.(k,false)}};
 
   // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
-  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;pollPad();
+  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;pollPad();if(G.padHot&&!pad.hidden){const hot=G.padHot();for(const b of pad.querySelectorAll('button'))b.classList.toggle('hot',hot.includes(b.dataset.code))}
     if(st.state=='play'&&dt>0){fr++;ft+=dt;if(fr>=60){const avg=ft/fr;fr=0;ft=0;if(avg>1/48&&RK>1){CAP=Math.max(1,RK-.375);fit()}else if(avg<1/58){okT++;if(okT>4&&CAP<3){okT=0;CAP+=.25;fit()}}else okT=0}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
   const releaseAll=()=>{for(const id of [...held.keys()])fingerUp(id);for(const k of Object.keys(DOWN)){delete DOWN[k];if(st.state=='play')G.key?.(k,false)}};
