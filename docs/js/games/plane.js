@@ -388,7 +388,7 @@ function plane(api){
       if(phase=='crash'){if(t>1.9&&!ended){ended=true;api.end(crashMsg)}return}
       if(phase=='report'){if(t>5)next();return}
       if(phase=='menu'){return}
-      const px=Math.max(-1,Math.min(1,stick.x+((keys.ArrowRight||keys['KeyD'])?1:0)-((keys.ArrowLeft||keys['KeyA'])?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys['KeyS']?1:0)-(keys['KeyW']?1:0)));
+      const px=Math.max(-1,Math.min(1,stick.x+(keys['KeyD']?1:0)-(keys['KeyA']?1:0))),py=Math.max(-1,Math.min(1,stick.y+(keys['KeyS']?1:0)-(keys['KeyW']?1:0)));
       P.inX+=(px-P.inX)*Math.min(1,dt*10);P.inY+=(py-P.inY)*Math.min(1,dt*10);P.fa+=(P.flap*.2-P.fa)*Math.min(1,dt*1.5);
       if(btn=='up'||keys.ArrowUp){P.thr=Math.min(1,P.thr+dt*.45);P.manT=T}if(btn=='down'||keys.ArrowDown){P.thr=Math.max(0,P.thr-dt*.45);P.manT=T}
       if(phase=='trun'||phase=='climb'){if(T-P.manT>4)P.thr=phase=='trun'&&t<3?0:Math.min(P.y*FT>1000?.85:1,P.thr+dt*.5)}
@@ -413,7 +413,7 @@ function plane(api){
         const ft=P.y*FT;if(phase=='fly'&&!P.gear&&ft<900&&P.vy<0&&P.z>-4500){P.gear=true;say('GEAR DOWN','#6cff9a',1.4,'The landing gear came down by itself');aud?.beep(300,.1,.1,'triangle')}if(callNext<CALLS.length&&ft<=CALLS[callNext]){if(P.vy<0&&!(msg&&msg.t>0&&msg.sub)){say(String(CALLS[callNext]),'#6cff9a',.7);aud?.beep(880,.08,.08)}callNext++}
         if(phase=='climb'){}else if(P.y<=0)touchdown();else if(P.z>lv.L-200&&P.y>25){say('GO AROUND','#ffc857',2.4,'You were too high - try this landing again');const keepMsg=msg;spawn();msg=keepMsg}}
       else if(phase=='trun'){P.y=0;P.vy=0;P.bank+=(0-P.bank)*Math.min(1,dt*3);P.hdg+=px*.14*dt*Math.min(1,P.v/30);
-        if(t>=3&&t-dt<3)say('FULL POWER!','#6cff9a',1.4,'Keep it on the white centre line with ← →');
+        if(t>=3&&t-dt<3)say('FULL POWER!','#6cff9a',1.4,'Keep it on the white centre line with A / D');
         const drag=P.v*P.v*.00022+.25;P.v=Math.max(0,P.v+(P.thr*THR*1.35-drag)*dt);P.x+=Math.sin(P.hdg)*P.v*dt;P.z+=Math.cos(P.hdg)*P.v*dt;
         const can=P.v>VR*.92;P.pitch=clamp(P.pitch+(can&&py>0?py*.16:-.12)*dt,0,.3);
         if(P.v>=VR&&P.v-dt*4<VR)say('ROTATE!','#6cff9a',2,touch?'Drag up to lift the nose':'Hold S to lift the nose');
@@ -441,9 +441,9 @@ function plane(api){
     draw(c,dt){if(!P)return;if(aud)aud.update(P.thr,P.v,lv.rain||0,performance.now()-lastStep<250&&!ended&&phase!='report'&&phase!='crash',camMode<2);render(c,dt)}};
 }
 
-CRIMZO.add({id:'plane',ctl:{pc:[['W / S','Nose down / nose up'],['← → / A D','Turn the plane'],['↑ / ↓','More / less power (it is also automatic)'],['F · G · C','Flaps · gear · camera']],touch:[['Choose','🛬 Landing or 🛫 Take off'],['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
+CRIMZO.add({id:'plane',ctl:{pc:[['W / S','Nose down / nose up'],['A / D','Turn the plane'],['↑ / ↓','More / less power (it is also automatic)'],['F · G · C','Flaps · gear · camera']],touch:[['Choose','🛬 Landing or 🛫 Take off'],['Drag the sky','Steer the plane'],['Auto','Power, flaps and gear are done for you'],['CAMERA','Change view']]},name:'Plane Pilot',cat:'Flying',make:plane,
   blurb:'A real flight simulator: take off or land. Fly a jet from the cockpit, a passenger window or a chase camera, and touch down gently on the runway.',
-  how:'First choose LANDING or TAKE OFF. Tilt the nose with W / S (S pulls the nose up, like a real plane), turn with ← → or A / D, and change power with ↑ / ↓. On a phone or iPad, drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use ↑ ↓ (power), F (flaps) and G (gear) if you want to fly it yourself. TAKE OFF: full power comes on by itself, keep on the centre line, and when it says ROTATE hold S to lift the nose (not too hard, or the tail hits the runway), then climb to 1,000 ft. LANDING: keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to switch between 7 views: cockpit, passenger window, chase, runway, under the plane, side and top. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
+  how:'First choose LANDING or TAKE OFF. Tilt the nose with W / S (S pulls the nose up, like a real plane), turn with A / D, and change power with ↑ / ↓ (the arrow keys only change power). On a phone or iPad, drag on the screen like a joystick. Power, flaps and landing gear are handled for you, but you can still use ↑ ↓ (power), F (flaps) and G (gear) if you want to fly it yourself. TAKE OFF: full power comes on by itself, keep on the centre line, and when it says ROTATE hold S to lift the nose (not too hard, or the tail hits the runway), then climb to 1,000 ft. LANDING: keep the green circle on the runway and the 4 lights beside it at 2 white + 2 red, then gently raise the nose just before you touch down. Press C or CAMERA to switch between 7 views: cockpit, passenger window, chase, runway, under the plane, side and top. Every landing gets harder: sunset, night, fog, rain and then a thunderstorm.',score:'Score',
   art:()=>frame('plane',
     `<rect width="320" height="120" fill="#ff9e64" opacity=".35"/><circle cx="250" cy="100" r="22" fill="#ffd28a" opacity=".8"/>
      <path d="M0 112 L40 96 L80 108 L120 92 L170 110 L220 96 L270 108 L320 98 V112Z" fill="#7d6a8a" opacity=".6"/>
