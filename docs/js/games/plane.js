@@ -27,14 +27,15 @@ function plane(api){
   const CLOUD=mk(128,64,(c)=>{for(let i=0;i<16;i++){const x=24+R()*80,y=24+R()*18,r=12+R()*16,g=c.createRadialGradient(x,y-3,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,.6)');g.addColorStop(.7,'rgba(240,244,250,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
 
   // ---------- the airliner model (local metres: x right, y up, z forward) ----------
+  const WIN_=[40,50,68],GLS_=[22,32,50];
   const MODEL=(()=>{const F=[];
     const add=(p,c,dir,part,extra)=>{let n=[0,0,0];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1])}n=norm(n);
       if(dir&&n[0]*dir[0]+n[1]*dir[1]+n[2]*dir[2]<0)n=n.map(v=>-v);F.push({p,n,c,part:part||'b',...extra})};
-    const WH=[244,244,247],BEL=[188,192,200],LIV=[205,25,40],WIN=[52,60,76],GLS=[26,36,54],GRY=[205,208,214],DK=[38,38,44];
-    const RING=[[19.3,.1,.12],[18.6,.15,.75],[17.4,.28,1.4],[15.6,.32,1.85],[13,.3,2.0],[4,.3,2.0],[-6,.3,2.0],[-10,.4,1.9],[-13.5,.75,1.45],[-16.5,1.25,.8],[-18.6,1.55,.18]],N=16;
+    const WH=[244,244,247],BEL=[188,192,200],LIV=[205,25,40],WIN=WIN_,GLS=GLS_,GRY=[205,208,214],DK=[38,38,44];
+    const RING=[[19.35,.08,.1],[19.05,.11,.5],[18.55,.15,.88],[17.85,.21,1.27],[17.0,.27,1.58],[16.0,.31,1.82],[14.8,.32,1.96],[13,.3,2.0],[8,.3,2.0],[3,.3,2.0],[-2,.3,2.0],[-6,.3,2.0],[-8.5,.33,1.97],[-10.5,.42,1.86],[-12.3,.58,1.64],[-14,.8,1.36],[-15.5,1.03,1.05],[-16.8,1.27,.72],[-17.8,1.43,.42],[-18.6,1.55,.16]],N=24;
     for(let j=0;j<RING.length-1;j++){const [z0,y0,r0]=RING[j],[z1,y1,r1]=RING[j+1];
       for(let k=0;k<N;k++){const a0=k*2*Math.PI/N,a1=(k+1)*2*Math.PI/N,am=(a0+a1)/2,s=Math.sin(am),zm=(z0+z1)/2;
-        let c=WH,liv=0;if(s<-.55)c=BEL;else if(Math.abs(s)<.1&&zm>-14&&zm<16){c=LIV;liv=1}else if(s>.3&&s<.5&&zm>-11&&zm<13)c=WIN;else if(j==2&&s>.1&&s<.8)c=GLS;
+        let c=WH,liv=0;if(s<-.55)c=BEL;else if(s<-.3)c=[222,224,229];else if(Math.abs(s)<.15&&zm>-15&&zm<15.5){c=LIV;liv=1}else if(zm>16.2&&zm<17.5&&s>.2&&s<.72&&Math.abs(Math.cos(am))>.25)c=GLS;
         add([[r0*Math.cos(a0),y0+r0*Math.sin(a0),z0],[r1*Math.cos(a0),y1+r1*Math.sin(a0),z1],[r1*Math.cos(a1),y1+r1*Math.sin(a1),z1],[r0*Math.cos(a1),y0+r0*Math.sin(a1),z0]],c,[Math.cos(am),Math.sin(am),0],'b',{liv})}}
     const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
     for(const s of [-1,1]){
@@ -55,9 +56,20 @@ function plane(api){
       const fin=[[s*.24,1.8,-11.8],[s*.24,8.6,-17.0],[s*.2,8.6,-19.3],[s*.24,1.8,-17.6]];add(fin,LIV,[s,0,0],'b',{liv:1});
       add([[s*.26,4.2,-15.0],[s*.26,6.4,-16.6],[s*.26,6.4,-18.3],[s*.26,4.2,-17.4]],WH,[s,0,0]);
       for(const gx of [s*3]){const gp=(x0,x1,y0,y1,z0,z1,c)=>{add([[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[x1,y0,z1]],c,[0,0,1],'g');add([[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],c,[0,0,-1],'g');add([[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1]],c,[-1,0,0],'g');add([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],c,[1,0,0],'g');add([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],c,[0,-1,0],'g')};
-        gp(gx-.15,gx+.15,-3.2,-1.3,-.9,-.5,[150,150,155]);gp(gx-.75,gx+.75,-3.7,-2.7,-1.6,.2,[28,28,30]);
-        if(s>0){gp(-.12,.12,-3.2,-1.6,14.3,14.6,[150,150,155]);gp(-.4,.4,-3.7,-3.0,14,14.9,[28,28,30])}}}
+        const wheel=(x,y,z,r,w)=>{const M=10;for(let k=0;k<M;k++){const a0=k*2*Math.PI/M,a1=(k+1)*2*Math.PI/M,am=(a0+a1)/2,P0=[y+r*Math.sin(a0),z+r*Math.cos(a0)],P1=[y+r*Math.sin(a1),z+r*Math.cos(a1)];
+          add([[x-w,P0[0],P0[1]],[x+w,P0[0],P0[1]],[x+w,P1[0],P1[1]],[x-w,P1[0],P1[1]]],k%2?[30,30,33]:[40,40,44],[0,Math.sin(am),Math.cos(am)],'g')}
+          for(const sx of [-1,1]){add([...Array(M)].map((_,k)=>[x+sx*w,y+r*Math.sin(k*2*Math.PI/M),z+r*Math.cos(k*2*Math.PI/M)]),[34,34,38],[sx,0,0],'g');add([...Array(6)].map((_,k)=>[x+sx*(w+.01),y+r*.55*Math.sin(k*Math.PI/3),z+r*.55*Math.cos(k*Math.PI/3)]),[170,172,178],[sx,0,0],'g',{bias:.2})}};
+        gp(gx-.13,gx+.13,-3.1,-1.3,-.85,-.55,[170,170,176]);gp(gx-.6,gx+.6,-3.0,-2.86,-1.2,-.2,[120,122,128]);
+        for(const wz of [-1.2,-.2])for(const wx of [-.42,.42])wheel(gx+wx,-3.22,wz,.48,.17);
+        if(s>0){gp(-.1,.1,-3.2,-1.6,14.35,14.55,[170,170,176]);for(const wx of [-.2,.2])wheel(wx,-3.36,14.45,.34,.11)}}}
     add([[-.24,1.8,-11.8],[.24,1.8,-11.8],[.2,8.6,-17],[-.2,8.6,-17]],[215,30,48],[0,.5,1],'b',{liv:1});
+    // decals drawn on top of the skin: cabin windows, doors, cockpit frame, engine spinners
+    const dec=(s,a,z,hw,hh,c,r=2.03,y0=.3)=>{const ca=Math.cos(a)*s,sa=Math.sin(a),cx=ca*r,cy=y0+sa*r,tx=-sa*s,ty=Math.cos(a);
+      add([[cx-tx*hh,cy-ty*hh,z-hw],[cx+tx*hh,cy+ty*hh,z-hw],[cx+tx*hh,cy+ty*hh,z+hw],[cx-tx*hh,cy-ty*hh,z+hw]],c,[ca,sa,0],'b',{bias:.6})};
+    for(const sd of [-1,1]){for(let z=12.4;z>-10.2;z-=.82){if(Math.abs(z-11.2)<.9||Math.abs(z+1.6)<.5||Math.abs(z+9.1)<.9)continue;dec(sd,.43,z,.17,.24,WIN)}
+      for(const dz of [11.2,-9.1]){dec(sd,.12,dz,.5,.95,[214,216,222]);dec(sd,.12,dz,.42,.85,WH,2.04)}
+      dec(sd,.12,-1.6,.32,.55,[214,216,222]);
+      const ex=sd*6.2,ey=-1.55;for(let k=0;k<8;k++){const a0=k*Math.PI/4,a1=(k+1)*Math.PI/4;add([[ex+.38*Math.cos(a0),ey+.38*Math.sin(a0),5.3],[ex,ey,5.75],[ex+.38*Math.cos(a1),ey+.38*Math.sin(a1),5.3]],k%2?[200,204,210]:[150,154,162],[Math.cos(a0),Math.sin(a0),1.2],'e',{side:sd,bias:.8})}}
     return F})();
   const LIVS=[[205,25,40],[30,80,200],[20,140,90],[240,150,20]];
 
@@ -186,7 +198,8 @@ function plane(api){
     for(const f of MODEL){if(filter&&!filter(f))continue;const w=facePts(pose,f);if(!w)continue;const n=rotP({...pose,x:0,y:0,z:0},f.n);
       const cx=(w[0][0]+w[2][0])/2,cy=(w[0][1]+w[2][1])/2,cz=(w[0][2]+w[2][2])/2;if(n[0]*(cx-ex)+n[1]*(cy-ey)+n[2]*(cz-ez)>0)continue;
       const q=w.map(p=>cam(p[0],p[1],p[2]));let z=0;for(const r of q)z+=r[2];z/=q.length;if(z<1.2)continue;
-      const dl=Math.max(0,n[0]*SUN[0]+n[1]*SUN[1]+n[2]*SUN[2]),lit=night?.55+.25*dl:.55+.6*dl+(dl>.85?.15:0);list.push({q,z,c:f.liv?liv:f.c,lit,d:Math.hypot(cx-ex,cz-ez)})}
+      const dl=Math.max(0,n[0]*SUN[0]+n[1]*SUN[1]+n[2]*SUN[2]),vx=ex-cx,vy=ey-cy,vz=ez-cz,vl=Math.hypot(vx,vy,vz)||1,hx=SUN[0]+vx/vl,hy=SUN[1]+vy/vl,hz=SUN[2]+vz/vl,hl=Math.hypot(hx,hy,hz)||1,sp=Math.max(0,(n[0]*hx+n[1]*hy+n[2]*hz)/hl)**28,rim=1-Math.abs((n[0]*vx+n[1]*vy+n[2]*vz)/vl);
+      let cc=f.liv?liv:f.c;if(!night)cc=mix(cc,lv.sky?lv.sky[1]:[200,210,230],.1*Math.max(0,n[1])+.08*rim*rim);const lit=night?.55+.25*dl:.5+.55*dl+sp*(f.c==GLS_||f.c==WIN_?1.6:.75)+.08*rim;list.push({q,z:z-(f.bias||0),c:cc,lit,d:Math.hypot(cx-ex,cz-ez)})}
     list.sort((a,b)=>b.z-a.z);for(const o of list)polyQ(o.q,col(o.c,o.d,night?o.lit*2.6:o.lit),1)};
   let shC=null;
   const jetShadow=pose=>{if(night||pose.y>400)return;const a=.34*(1-pose.y/400)*lv.light;if(a<.02)return;const cv=C.canvas;if(!shC||shC.width!=cv.width||shC.height!=cv.height){shC=document.createElement('canvas');shC.width=cv.width;shC.height=cv.height}
@@ -262,8 +275,9 @@ function plane(api){
     else if(camMode==1){[ex,ey,ez]=toW(pose,[-1.4,1.75,-9.5]);const o=1.0;yaw=P.hdg-o;pit=P.pitch*Math.cos(o)+P.bank*Math.sin(o)-.07;roll=P.bank*Math.cos(o)-P.pitch*Math.sin(o);F=400;vcx=WINS[0][0];vcy=WINS[0][1]}
     else if(camMode==2){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg),tgt=[P.x-s*62,Math.max(2.5,P.y+OY+13),P.z-cc*62];if(!chase)chase=tgt;const k=Math.min(1,dt*3.5);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;
       const lx=P.x+s*10-ex,ly=P.y+OY+2-ey,lz=P.z+cc*10-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=P.bank*.15}
-    else if(camMode>=4){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg);let tgt;
-      if(camMode==4)tgt=[P.x-s*30,Math.max(.8,P.y+OY-9),P.z-cc*30];else if(camMode==5)tgt=[P.x+cc*48-s*8,Math.max(2,P.y+OY+3),P.z-s*48-cc*8];else tgt=[P.x-s*26,P.y+OY+46,P.z-cc*26];
+    else if(camMode==4){[ex,ey,ez]=toW(pose,[0,-2.0,3.2]);yaw=P.hdg;pit=P.pitch-.16;roll=P.bank;F=420}
+    else if(camMode>=5){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg);let tgt;
+      if(camMode==5)tgt=[P.x+cc*48-s*8,Math.max(2,P.y+OY+3),P.z-s*48-cc*8];else tgt=[P.x-s*26,P.y+OY+46,P.z-cc*26];
       if(!chase)chase=tgt;const k=Math.min(1,dt*4);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;const lx=P.x+s*(camMode==6?14:4)-ex,ly=P.y+OY+(camMode==4?1.5:0)-ey,lz=P.z+cc*(camMode==6?14:4)-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=camMode==4?-P.bank*.2:0;F=camMode==6?480:560}
     else{ex=-95;ey=9;ez=Math.min(L-200,Math.max(380,P.z+260));const lx=P.x-ex,ly=P.y+OY-ey,lz=P.z-ez,dd=Math.hypot(lx,ly,lz);yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=0;F=Math.max(520,Math.min(14000,dd*4.2))}
     pit+=(Math.random()-.5)*sk*.02;ch=Math.cos(yaw);sh=Math.sin(yaw);cp=Math.cos(pit);sp=Math.sin(pit);
