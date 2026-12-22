@@ -14,7 +14,7 @@ let slideT=null,slide=0;
 const POP=['formula','moto','stick','plane','knight','tanks','racer','golf','hoops'];
 const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${DY.has(g.id)?'<span class="dribbon">🎯 CHALLENGE</span>':g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
 function home(){
-  const S=GAMES.find(g=>g.id=='plane')||GAMES[0];
+  const S=GAMES.find(g=>g.id=='formula')||GAMES[0];
   const recent=store.get('recent',[]).map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const pop=POP.map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const fresh=GAMES.filter(g=>g.isNew);
@@ -26,11 +26,11 @@ function home(){
     <div class="shbg"><img class="pst kb" data-p="${S.id}" alt=""></div><div class="shfade"></div><div class="shscan"></div>
     ${[...Array(16)].map((_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${-(i*.83)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}
     <div class="shin">
-      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Take off and land a real jet</span>
+      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Race five rivals over three laps</span>
       <h1>${S.name}</h1>
       <p>${S.blurb}</p>
-      <ul class="shfeat"><li><b>2</b>modes: take off &amp; land</li><li><b>7</b>camera views</li><li><b>5</b>weathers</li></ul>
-      <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Fly now</a><span class="free">Free · no download · phone or PC</span></div>
+      <ul class="shfeat"><li><b>5</b>circuits</li><li><b>9</b>camera views</li><li><b>6</b>cars on the grid</li></ul>
+      <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Race now</a><span class="free">Free · no download · phone or PC</span></div>
     </div>
   </section>
   ${DY.homeStrip()}
