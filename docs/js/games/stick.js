@@ -13,7 +13,8 @@ function stick(api){
     hit:P({t:-.45,uF:-.6,fF:.2,uB:-.9,fB:-.3,tF:.35,sF:.2,tB:-.3,sB:-.1}),
     jump:P({t:.1,uF:1.2,fF:2.5,uB:.8,fB:2.7,tF:1.2,sF:-.3,tB:.5,sB:-.9}),
     ko:{t:-1.55,uF:-1.7,fF:-1.9,uB:-1.4,fB:-1.6,tF:1.45,sF:1.5,tB:1.35,sB:1.6},
-    win:P({t:0,uF:2.9,fF:3.1,uB:.3,fB:2.7,tF:.2,sF:.05,tB:-.2,sB:-.1})};
+    win:P({t:0,uF:2.9,fF:3.1,uB:.3,fB:2.7,tF:.2,sF:.05,tB:-.2,sB:-.1}),
+    block:P({t:-.06,uF:1.25,fF:2.75,uB:1.05,fB:2.9,tF:.42,sF:-.1,tB:-.42,sB:-.28})};
   const ATK={
     jab:{w:P({t:.15,uF:.5,fF:2.2}),s:P({t:.22,uF:1.6,fF:1.62,uB:.4,fB:2.8,tF:.55,tB:-.45,sB:-.2}),st:.07,ac:.08,rc:.13,dmg:6,kb:150,ls:0,stun:.3,limb:'hF',snd:[900,.06]},
     cross:{w:P({t:.05,uB:.2,fB:2.4}),s:P({t:.32,uF:.7,fF:2.6,uB:1.6,fB:1.6,tF:.6,sF:.1,tB:-.55,sB:-.3}),st:.08,ac:.08,rc:.16,dmg:8,kb:180,ls:0,stun:.32,limb:'hB',snd:[800,.07]},
@@ -21,6 +22,9 @@ function stick(api){
     kick:{w:P({t:-.15,tF:1.2,sF:-.4,uF:1.2,fF:2.2,uB:-.6,fB:.3}),s:P({t:-.4,tF:1.65,sF:1.6,uF:1.0,fF:1.9,uB:-1.0,fB:-.5,tB:-.1,sB:-.1}),st:.12,ac:.09,rc:.24,dmg:11,kb:320,ls:0,stun:.4,limb:'fF',snd:[500,.1]},
     high:{w:P({t:-.3,tF:1.6,sF:.2}),s:P({t:-.6,tF:2.25,sF:2.25,uB:-1.3,fB:-.9,uF:1.3,fF:2.0,tB:-.15,sB:-.1}),st:.15,ac:.1,rc:.32,dmg:16,kb:440,ls:320,stun:.6,limb:'fF',snd:[420,.14]},
     super:{w:P({t:.5,tF:1.9,sF:-1.6,tB:.9,sB:-1.9,uF:.6,fF:1.6,uB:.3,fB:1.4}),s:P({t:-.7,tF:2.4,sF:2.4,tB:-.4,sB:-1.1,uF:-1.1,fF:-.6,uB:1.6,fB:2.2}),st:.2,ac:.3,rc:.34,dmg:24,kb:720,ls:540,stun:1,limb:'fF',snd:[300,.22]},
+    dash:{w:P({t:.35,uF:.8,fF:1.9,uB:.3,fB:2.6}),s:P({t:.6,uF:1.62,fF:1.6,uB:.1,fB:2.4,tF:.9,sF:.25,tB:-.75,sB:-.45}),st:.05,ac:.14,rc:.24,dmg:14,kb:380,ls:220,stun:.5,limb:'hF',snd:[700,.1]},
+    spin:{w:P({t:.25,tF:-.3,sF:-.6,uF:1.4,fF:2.4}),s:P({t:-.55,tF:1.85,sF:1.9,uF:-1.3,fF:-.9,uB:1.3,fB:1.7,tB:-.15,sB:-.3}),st:.1,ac:.12,rc:.3,dmg:13,kb:300,ls:470,stun:.75,limb:'fF',snd:[450,.12]},
+    blast:{w:P({t:-.12,uF:.3,fF:.9,uB:.2,fB:.8,tF:.5,tB:-.35}),s:P({t:.25,uF:1.62,fF:1.62,uB:1.5,fB:1.55,tF:.55,sF:.05,tB:-.5,sB:-.25}),st:.14,ac:.1,rc:.24,dmg:0,kb:0,ls:0,stun:0,limb:'hF',snd:[300,.1],proj:1},
     air:{w:P({t:-.1,tF:1.2,sF:-.3,tB:.5,sB:-.9}),s:P({t:-.2,tF:1.4,sF:1.4,tB:.5,sB:-.6,uF:1.4,fF:2.3,uB:-.5,fB:.5}),st:.06,ac:.22,rc:.12,dmg:12,kb:320,ls:0,stun:.42,limb:'fF',snd:[520,.1]}};
   const KEYS=['t','uF','fF','uB','fB','tF','sF','tB','sB'];
   // ---------- rivals and stages ----------
@@ -56,9 +60,9 @@ function stick(api){
     return{far,mid}});
   const GLW=GFX.glow('rgba(255,190,120,.8)',64),PINK=GFX.glow('rgba(255,60,140,.7)',64),CYAN=GFX.glow('rgba(60,220,255,.6)',64),FIRE=GFX.glow('rgba(255,140,40,.9)',64),SPARK=GFX.glow('rgba(255,255,230,1)',64);
   // ---------- state ----------
-  let T,me,foe,lvl,phase,phT,camX,camZ,shake,hitstop,slow,fx,pops,msg,timer,parts,keys,buf,combo,comboT,score;
-  const mkF=(x,f,o)=>({x,y:0,vx:0,vy:0,f,hp:100,lag:100,col:o.col,acc:o.acc,name:o.name,pose:Object.assign({},GUARD),act:null,stun:0,inv:0,dcd:0,dodgeT:0,dDir:0,chain:'',chainT:0,ko:false,ai:!!o.ai,think:0,ghosts:[],trail:[],boost:0,walk:0,rib:[],dmgK:o.dmgK||1,won:false,sp:0});
-  const startFight=()=>{const r=RIV[lvl%RIV.length];foe=mkF(AW/2+180,-1,{...r,ai:true,dmgK:DIFF.p(.6,.9,1.2)*(1+lvl*.08)});foe.hp=foe.lag=100+lvl*10;foe.max=foe.hp;
+  let shots=[],T,me,foe,lvl,phase,phT,camX,camZ,shake,hitstop,slow,fx,pops,msg,timer,parts,keys,buf,combo,comboT,score;
+  const mkF=(x,f,o)=>({x,y:0,vx:0,vy:0,f,hp:100,lag:100,col:o.col,acc:o.acc,name:o.name,pose:Object.assign({},GUARD),act:null,stun:0,inv:0,dcd:0,dodgeT:0,dDir:0,chain:'',chainT:0,ko:false,ai:!!o.ai,think:0,gd:100,blk:false,aiBlk:0,bcd:0,ghosts:[],trail:[],boost:0,walk:0,rib:[],dmgK:o.dmgK||1,won:false,sp:0});
+  const startFight=()=>{const r=RIV[lvl%RIV.length];shots=[];foe=mkF(AW/2+180,-1,{...r,ai:true,dmgK:DIFF.p(.72,1.02,1.32)*(1+lvl*.1)});foe.hp=foe.lag=100+lvl*14;foe.max=foe.hp;me.gd=100;me.sp=Math.min(me.sp,60);
     me.x=AW/2-180;me.y=0;me.vx=me.vy=0;me.f=1;me.act=null;me.stun=0;me.ko=false;me.won=false;me.pose=Object.assign({},GUARD);
     phase='intro';phT=0;timer=60;fx=[];pops=[];msg={s:'ROUND '+(lvl+1),sub:r.name+' · '+STG[lvl%3].name,t:1.3};combo=0;comboT=0;camX=AW/2;camZ=1};
   const reset=()=>{T=0;lvl=0;score=0;shake=0;hitstop=0;slow=0;parts=[];keys={};buf=null;me=mkF(0,1,{col:'#f4f4f4',acc:'scarf',name:'YOU'});me.max=100;startFight()};
@@ -81,41 +85,59 @@ function stick(api){
   const touch=matchMedia('(pointer:coarse)').matches;
   const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
   const superAtk=fi=>{if(fi.sp<100||!free(fi))return false;fi.sp=0;fi.act={k:'super',d:ATK.super,t:0,hit:false};fi.chain='';msg={s:fi==me?'⚡ SUPER':'⚡ '+fi.name+' SUPER',t:.6,c:'#ffd34a',small:1};SFX.tone(220,.35,.18,'sawtooth',880);if(fi==me)buzz(30);return true};
+  const doMove=(fi,k)=>{fi.act={k,d:ATK[k],t:0,hit:false};fi.chain='';SFX.noise(.1,.14,2200,1,700)};
+  const blast=fi=>{if(!free(fi)||fi.sp<30||fi.bcd>0||fi.y>2)return false;fi.sp-=30;fi.bcd=1.1;doMove(fi,'blast');return true};
+  const koChk=(a,d)=>{if(d.hp<=0&&!d.ko){d.ko=true;d.stun=9;d.vy=Math.max(d.vy,380);d.vx=a.f*380;slow=1.3;hitstop=.16;shake=22;msg={s:'K.O.!',t:2,c:'#ff4757'};SFX.boom(.5);phase='ko';phT=0;a.won=true;if(a==me)api.ev?.('ko',lvl+1);
+      if(a==me){const b=250*(lvl+1)+Math.round(me.hp*2);api.add(b);score+=b}}};
+  const guardHit=(d,amt,p)=>{d.gd-=amt;d.stun=.14;fx.push({x:p[0],y:p[1],t:0,big:false,col:'#6cf0ff'});SFX.tone(1500,.05,.1,'square',900);
+    if(d.gd<=0){d.gd=0;d.blk=false;d.aiBlk=0;d.stun=1;d.gbT=1.2;msg={s:'GUARD BREAK!',t:.9,c:'#6cf0ff',small:1};SFX.noise(.3,.3,1800,1,300);shake=12}};
+  const ballHit=(b,d)=>{const a=b.o,p=[b.x,b.y];if(d.inv>0||d.ko)return false;
+    if(d.blk&&d.f==-Math.sign(b.vx)){d.hp=Math.max(0,d.hp-2);guardHit(d,30,p);d.vx=Math.sign(b.vx)*80;koChk(a,d);return true}
+    const dmg=10*(a==foe?a.dmgK:1);d.hp=Math.max(0,d.hp-dmg);d.stun=.4;d.act=null;d.dodgeT=0;d.vx=Math.sign(b.vx)*280;d.chain='';a.sp=Math.min(100,a.sp+6);
+    hitstop=.06;shake=10;SFX.noise(.25,.35,1400,1,200);SFX.tone(140,.15,.2,'square',60);fx.push({x:p[0],y:p[1],t:0,big:true,col:a==me?'#6cf0ff':'#ff8a3a'});pops.push({x:p[0],y:p[1]-20,t:0,s:''+Math.round(dmg),c:a==me?'#ffd34a':'#ff6a7a'});
+    for(let i=0;i<14;i++)parts.push({x:p[0],y:p[1],vx:(Math.random()-.5)*600,vy:(Math.random()-.5)*500,l:.45,k:'spk'});
+    if(a==me){comboT=1.1;combo++;const pts=Math.round(dmg*(1+combo*.15));api.add(pts);score+=pts}else{combo=0;buzz(50)}koChk(a,d);return true};
   const dust=(x,n)=>{for(let i=0;i<n;i++)parts.push({x:x+(Math.random()-.5)*30,y:GY-4,vx:(Math.random()-.5)*160,vy:-30-Math.random()*90,l:.5,k:'dust'})};
   const doHit=(a,d,J)=>{const p=J[a.act.d.limb];a.act.hit=true;
     if(d.inv>0){// perfect dodge: slow motion, and the dodger's next hit is boosted
       if(!d.perf){d.perf=1;slow=.5;d.boost=1.6;msg={s:'PERFECT DODGE!',t:1,c:'#6cf0ff'};SFX.tone(1200,.25,.12,'sine',2400);d.sp=Math.min(100,d.sp+22);if(d==me){api.add(50);score+=50;api.ev?.('perfect')}}return}
+    if(d.blk&&d.f==-a.f){const ch=a.act.d.dmg*(a.act.k=='super'?.35:.15)*(a==foe?a.dmgK:1);d.hp=Math.max(0,d.hp-ch);guardHit(d,a.act.d.dmg*(a.act.k=='super'?5:3.2),p);d.vx=a.f*a.act.d.kb*.3;a.sp=Math.min(100,a.sp+4);hitstop=.04;shake=4;if(d==me)buzz(15);koChk(a,d);return}
     let dmg=a.act.d.dmg*(a.boost>0?1.6:1)*(a==foe?a.dmgK:1);a.boost=0;d.hp=Math.max(0,d.hp-dmg);d.stun=a.act.d.stun;d.act=null;d.dodgeT=0;d.vx=a.f*a.act.d.kb;if(a.act.d.ls)d.vy=a.act.d.ls;d.chain='';a.sp=Math.min(100,a.sp+(a.act.k=='super'?0:11));d.sp=Math.min(100,d.sp+7);
     if(a.act.k=='super'){if(a==me)api.ev?.('super');shake=28;slow=.6;msg={s:'SUPER!',t:1,c:'#ffd34a'};SFX.boom(.35);for(let i=0;i<26;i++)parts.push({x:p[0],y:p[1],vx:(Math.random()-.5)*900,vy:(Math.random()-.5)*700,l:.6,k:'spk'})}
     if(d==me)buzz(a.act.d.dmg>12?70:35);else buzz(a.act.k=='super'?90:18);
     hitstop=a.act.d.dmg>12?.1:.06;shake=Math.min(16,4+a.act.d.dmg*.6);SFX.noise(.12+a.act.d.dmg*.008,.35,a.act.d.snd[0]*2,1,120);SFX.tone(a.act.d.snd[0]*.2,a.act.d.snd[1],.22,'square',50);
     fx.push({x:p[0],y:p[1],t:0,big:a.act.d.dmg>12,col:a==me?'#ffd34a':'#ff4757'});pops.push({x:p[0],y:p[1]-20,t:0,s:''+Math.round(dmg),c:a==me?'#ffd34a':'#ff6a7a'});
     if(a==me){comboT=1.1;combo++;api.ev?.('combo',combo);if(combo>1)msg={s:combo+' HIT COMBO',t:.7,c:'#ffd34a',small:1};const pts=Math.round(dmg*(1+combo*.15));api.add(pts);score+=pts}else combo=0;
-    if(d.hp<=0){d.ko=true;d.stun=9;d.vy=Math.max(d.vy,380);d.vx=a.f*380;slow=1.3;hitstop=.16;shake=22;msg={s:'K.O.!',t:2,c:'#ff4757'};SFX.boom(.5);phase='ko';phT=0;a.won=true;if(a==me)api.ev?.('ko',lvl+1);
-      if(a==me){const b=250*(lvl+1)+Math.round(me.hp*2);api.add(b);score+=b}}};
+    koChk(a,d)};
   // ---------- AI ----------
   const aiThink=(a,dt)=>{const o=me,dx=o.x-a.x,dist=Math.abs(dx),dir=Math.sign(dx)||1;a.think-=dt;
-    const dodgeP=DIFF.p(.1,.28,.48)+lvl*.05,agg=DIFF.p(.35,.55,.78)+lvl*.04;
+    const dodgeP=DIFF.p(.16,.34,.54)+lvl*.05,agg=DIFF.p(.42,.64,.86)+lvl*.04,blkP=DIFF.p(.15,.3,.45)+lvl*.04;
+    for(const b of shots)if(b.o==me&&!a.seen?.has(b)&&Math.abs(b.x-a.x)<260&&Math.sign(a.x-b.x)==Math.sign(b.vx)){(a.seen||(a.seen=new Set)).add(b);const r=Math.random();if(r<dodgeP*.8&&free(a)){if(Math.random()<.5)jump(a);else dodge(a);return}else if(r<dodgeP+blkP*.6&&free(a)){a.aiBlk=.6}}
+    if(o.act&&o.act.t>o.act.d.st+o.act.d.ac&&!o.act.hit&&dist<150&&free(a)&&!a.pun&&Math.random()<agg*.7){a.pun=1;attack(a,'p');a.combo=1;return}if(!o.act)a.pun=0;
+    if(dist>320&&a.sp>=30&&a.bcd<=0&&Math.random()<dt*DIFF.p(.35,.7,1.15)&&blast(a))return;
     if(a.sp>=100&&dist<300&&dist>90&&!o.ko&&Math.random()<dt*DIFF.p(.6,1.2,2.2)&&superAtk(a))return;
-    if(o.act&&o.act.t<o.act.d.st&&dist<170&&free(a)&&!a.tried){a.tried=1;if(Math.random()<dodgeP){dodge(a);return}}if(!o.act)a.tried=0;
-    if(a.think>0)return;a.think=DIFF.p(.34,.24,.15)*(.7+Math.random()*.6);
+    if(o.act&&o.act.t<o.act.d.st&&dist<170&&free(a)&&!a.tried){a.tried=1;const r=Math.random();if(r<dodgeP){dodge(a);return}if(r<dodgeP+blkP){a.aiBlk=.42;return}}if(!o.act)a.tried=0;
+    if(a.think>0)return;a.think=DIFF.p(.3,.2,.12)*(.7+Math.random()*.6);
     a.mv=0;if(!free(a))return;
     if(a.hp<a.max*.3&&Math.random()<.25){a.mv=-dir;return}
     if(dist>150){a.mv=dir;if(Math.random()<.08&&dist<320){jump(a);a.wantAir=1}}
-    else if(dist>95){if(Math.random()<agg*.7)attack(a,'k');else a.mv=dir}
+    else if(dist>95){const r=Math.random();if(r<agg*.25&&dist>130)doMove(a,'dash');else if(r<agg*.5)doMove(a,'spin');else if(r<agg*.85)attack(a,'k');else a.mv=dir}
     else{if(Math.random()<agg){attack(a,Math.random()<.65?'p':'k');a.combo=Math.random()<agg?2:0}else if(Math.random()<.3)a.mv=-dir}};
   // ---------- physics per fighter ----------
-  const stepF=(fi,o,dt)=>{fi.dcd=Math.max(0,fi.dcd-dt);fi.inv=Math.max(0,fi.inv-dt);fi.stun=Math.max(0,fi.stun-dt);fi.chainT+=dt;if(fi.chainT>.5&&!fi.act)fi.chain='';
+  const stepF=(fi,o,dt)=>{fi.aiBlk=Math.max(0,fi.aiBlk-dt);fi.bcd=Math.max(0,fi.bcd-dt);fi.gbT=Math.max(0,(fi.gbT||0)-dt);
+    fi.blk=(fi==me?!!keys.B:fi.aiBlk>0)&&!fi.act&&fi.stun<=0&&!fi.ko&&fi.dodgeT<=0&&fi.y<=0&&fi.gbT<=0&&phase=='fight';fi.gd=Math.min(100,fi.gd+dt*(fi.blk?5:30));
+    fi.dcd=Math.max(0,fi.dcd-dt);fi.inv=Math.max(0,fi.inv-dt);fi.stun=Math.max(0,fi.stun-dt);fi.chainT+=dt;if(fi.chainT>.5&&!fi.act)fi.chain='';
     if(fi.inv<=0)fi.perf=0;
     let target=GUARD,rate=12,mv=0;
     if(fi.ko){target=POSE.ko;rate=7}
     else if(fi.won&&phase!='fight'){target=POSE.win;rate=5}
     else if(fi.stun>0){target=POSE.hit;rate=18}
     else if(fi.dodgeT>0){fi.dodgeT-=dt;target=POSE.dodge;rate=26;fi.vx=fi.dDir*560*(.4+fi.dodgeT/.32*.6);if(((T*60)|0)%2==0)fi.ghosts.push({J:fk(fi),t:0})}
+    else if(fi.blk){target=POSE.block;rate=26;fi.vx*=1-Math.min(1,dt*12)}
     else if(fi.act){const a=fi.act,d=a.d;a.t+=dt;const ph=a.t<d.st?0:a.t<d.st+d.ac?1:2;target=ph==0?d.w:ph==1?d.s:d.s;rate=ph==0?22:ph==1?30:10;
-      if(ph==1&&!a.lunge){a.lunge=1;if(a.k=='super'){fi.vx=fi.f*980;fi.vy=330;dust(fi.x,12);shake=Math.max(shake,8)}else if(fi.y<=0)fi.vx=fi.f*(a.k=='upper'?120:170)}
-      if(ph==1){const J=fk(fi),p=J[d.limb];fi.trail.push([p[0],p[1],0]);if(!a.hit&&!o.ko&&hurt(o,p))doHit(fi,o,J)}
-      if(ph==2&&a.t>d.st+d.ac+d.rc*.45&&fi==me&&buf){const b=buf;buf=null;fi.act=null;if(b=='p'||b=='k')attack(fi,b);else if(b=='d')dodge(fi);else if(b=='s')superAtk(fi)}
+      if(ph==1&&!a.lunge){a.lunge=1;if(a.k=='blast'){const J=fk(fi);shots.push({x:J.hF[0]+fi.f*16,y:J.hF[1],vx:fi.f*640,o:fi,t:0});SFX.tone(240,.3,.16,'sawtooth',700);shake=Math.max(shake,4)}else if(a.k=='dash'){fi.vx=fi.f*920;dust(fi.x,8)}else if(a.k=='spin'){fi.vx=fi.f*260}else if(a.k=='super'){fi.vx=fi.f*980;fi.vy=330;dust(fi.x,12);shake=Math.max(shake,8)}else if(fi.y<=0)fi.vx=fi.f*(a.k=='upper'?120:170)}
+      if(ph==1&&!d.proj){const J=fk(fi),p=J[d.limb];fi.trail.push([p[0],p[1],0]);if(!a.hit&&!o.ko&&hurt(o,p))doHit(fi,o,J)}
+      if(ph==2&&a.t>d.st+d.ac+d.rc*.45&&fi==me&&buf){const b=buf;buf=null;fi.act=null;if(b=='p'||b=='k')attack(fi,b);else if(b=='d')dodge(fi);else if(b=='s')superAtk(fi);else if(b=='b')blast(fi);else if(b=='dp')doMove(fi,'dash');else if(b=='dk')doMove(fi,'spin')}
       else if(a.t>d.st+d.ac+d.rc){fi.act=null;fi.chainT=0;if(fi.ai&&fi.combo>0&&!o.ko){fi.combo--;attack(fi,Math.random()<.6?'p':'k')}}}
     else{if(fi==me)mv=(keys.R?1:0)-(keys.L?1:0);else mv=fi.mv||0;if(phase!='fight')mv=0;
       if(fi.y>0)target=POSE.jump;else if(mv){fi.walk+=dt*11*mv*fi.f;const s=Math.sin(fi.walk);target=P({tF:.1+.48*s,sF:.1+.48*s-.35-.3*Math.max(0,-Math.cos(fi.walk)),tB:.1-.48*s,sB:.1-.48*s-.35-.3*Math.max(0,Math.cos(fi.walk)),t:.16})}
@@ -195,6 +217,11 @@ function stick(api){
       if(phase=='fight'){timer-=dt;if(timer<=0){timer=0;const meF=me.hp/me.max,foF=foe.hp/foe.max;phase='ko';phT=0;if(meF>=foF){me.won=true;foe.stun=1;msg={s:'TIME! YOU WIN',t:2,c:'#ffd34a'};const b=150*(lvl+1);api.add(b);score+=b}else{foe.won=true;msg={s:'TIME UP',t:2,c:'#ff4757'};me.lost=1}}}
       if(phase=='fight'&&foe.ai)aiThink(foe,dt);
       stepF(me,foe,dt);stepF(foe,me,dt);
+      if(buf&&free(me)){const b=buf;buf=null;if(b=='dp')doMove(me,'dash');else if(b=='dk')doMove(me,'spin');else if(b=='b')blast(me);else if(b=='p'||b=='k')attack(me,b)}
+      for(const b of shots){b.t+=dt;b.x+=b.vx*dt;const o=b.o==me?foe:me;const top=GY-o.y-150,bot=GY-o.y;if(!b.dead&&Math.abs(b.x-o.x)<30&&b.y>top&&b.y<bot&&ballHit(b,o))b.dead=1;
+        if(Math.random()<.6)parts.push({x:b.x-Math.sign(b.vx)*10,y:b.y+(Math.random()-.5)*14,vx:-b.vx*.2,vy:(Math.random()-.5)*60,l:.25,k:b.o==me?'bl':'fl'})}
+      for(const a of shots)for(const b of shots)if(a!=b&&a.o!=b.o&&!a.dead&&!b.dead&&Math.abs(a.x-b.x)<26){a.dead=b.dead=1;fx.push({x:(a.x+b.x)/2,y:a.y,t:0,big:true,col:'#fff'});SFX.noise(.2,.3,2000,1,400)}
+      shots=shots.filter(b=>!b.dead&&b.t<2.2&&b.x>-100&&b.x<AW+100);
       // keep fighters from overlapping
       if(me.y<30&&foe.y<30&&!me.ko&&!foe.ko){const d=foe.x-me.x,m=46;if(Math.abs(d)<m){const s=Math.sign(d)||1,p=(m-Math.abs(d))/2;me.x=clamp(me.x-s*p,70,AW-70);foe.x=clamp(foe.x+s*p,70,AW-70)}}
       if(phase=='ko'){phT+=dt;if(phT>2.6){if(me.ko||me.lost){api.end((me.ko?'K.O. by '+foe.name:'Time up')+' · reached level '+(lvl+1));phase='over'}else{lvl++;me.hp=Math.min(100,me.hp+35);me.lag=me.hp;startFight()}}}
@@ -221,6 +248,11 @@ function stick(api){
       // boost aura
       for(const fi of[me,foe])if(fi.boost>0){c.globalAlpha=.4+.2*Math.sin(T*12);c.drawImage(SPARK,fi.x-60,(fk(fi).hip[1])-110,120,170);c.globalAlpha=1}
       const order=me.act?[foe,me]:[me,foe];for(const fi of order)drawFighter(c,fi,fi==me?Jm:Jf);
+      for(const[fi,J]of[[me,Jm],[foe,Jf]]){if(fi.blk){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.55+.2*Math.sin(T*14);c.strokeStyle='#6cf0ff';c.lineWidth=6;c.beginPath();const cx=J.sh[0]+fi.f*24,cy=J.sh[1]+6;if(fi.f>0)c.arc(cx,cy,48,-1.3,1.3);else c.arc(cx,cy,48,Math.PI-1.3,Math.PI+1.3);c.stroke();c.restore()}
+        if(fi.gd<100&&!fi.ko){const bx=J.hd[0]-26,by=J.hd[1]-HR-18;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(bx-1,by-1,54,7);c.fillStyle=fi.gd<30?'#ff4757':'#6cf0ff';c.fillRect(bx,by,52*fi.gd/100,5)}}
+      c.globalCompositeOperation='lighter';for(const b of shots){const me_=b.o==me,r=22+Math.sin(T*30)*3;c.drawImage(me_?CYAN:FIRE,b.x-r*2.4,b.y-r*2.4,r*4.8,r*4.8);c.fillStyle=me_?'#e8ffff':'#fff0c0';c.beginPath();c.arc(b.x,b.y,r*.45,0,TAU);c.fill();
+        c.strokeStyle=me_?'rgba(108,240,255,.8)':'rgba(255,150,60,.8)';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,r*.75,T*20,T*20+4);c.stroke()}
+      for(const p of parts)if(p.k=='bl'||p.k=='fl'){c.globalAlpha=Math.min(1,p.l*3);c.fillStyle=p.k=='bl'?'#6cf0ff':'#ff9a3a';c.beginPath();c.arc(p.x,p.y,3+p.l*10,0,TAU);c.fill()}c.globalAlpha=1;c.globalCompositeOperation='source-over';
       // hit sparks
       c.globalCompositeOperation='lighter';for(const f of fx){const k=f.t/.35,r=(f.big?70:46)*(.4+k);c.globalAlpha=1-k;c.drawImage(SPARK,f.x-r,f.y-r,r*2,r*2);c.strokeStyle=f.col;c.lineWidth=3;c.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU+f.x;c.moveTo(f.x+Math.cos(a)*r*.3,f.y+Math.sin(a)*r*.3);c.lineTo(f.x+Math.cos(a)*r*.9,f.y+Math.sin(a)*r*.9)}c.stroke()}c.globalAlpha=1;c.globalCompositeOperation='source-over';
       for(const p of parts){if(p.k=='dust'){c.globalAlpha=p.l*1.2;c.fillStyle=st==1?'#c89a70':'#8a7a80';c.beginPath();c.arc(p.x,p.y,4+(.5-p.l)*14,0,TAU);c.fill()}}c.globalAlpha=1;
@@ -235,23 +267,25 @@ function stick(api){
       if(slow>0){c.fillStyle=`rgba(108,240,255,${Math.min(.12,slow*.2)})`;c.fillRect(0,0,W,H)}
       c.restore();drawHUD(c)},
     key(code,down){
-      if(code=='ArrowLeft'||code=='KeyA')keys.L=down;if(code=='ArrowRight'||code=='KeyD')keys.R=down;
+      if(code=='ArrowLeft'||code=='KeyA')keys.L=down;if(code=='ArrowRight'||code=='KeyD')keys.R=down;if(code=='KeyO'||code=='KeyB'||code=='KeyQ')keys.B=down;
       if(!down)return;
       let a=null;if(code=='KeyJ'||code=='KeyZ'||code=='KeyF')a='p';else if(code=='KeyK'||code=='KeyX'||code=='KeyG')a='k';else if(code=='KeyL'||code=='KeyC'||code=='ShiftLeft'||code=='ShiftRight'||code=='KeyS'||code=='ArrowDown')a='d';
       else if(code=='ArrowUp'||code=='KeyW'||code=='Space'){jump(me);return}
+      else if(code=='KeyH'||code=='KeyR'){if(!blast(me)&&me.sp>=30)buf='b';return}
       else if(code=='KeyI'||code=='KeyE'||code=='KeyV'||code=='KeyU'){if(!superAtk(me)&&me.sp>=100)buf='s';return}
       if(!a)return;
       if(a=='d'){if(!dodge(me))buf='d';return}
+      if(me.dodgeT>0){buf=a=='p'?'dp':'dk';return}
       if(free(me))attack(me,a);else buf=a},
-    ptr(){},padHot:()=>me&&me.sp>=100&&phase=='fight'?['KeyI']:[],
-    _S:()=>({phase,lvl,me:me.hp|0,foe:foe.hp|0,x:me.x|0,fx:foe.x|0,timer:timer|0}),_F:()=>[me,foe],_K:k=>{keys=k}};
+    ptr(){},padHot:()=>me&&phase=='fight'?[...(me.sp>=100?['KeyI']:[]),...(me.sp>=30&&me.bcd<=0?['KeyH']:[])]:[],
+    _S:()=>({shots:shots.length,blk:me.blk,fblk:foe.blk,gd:me.gd|0,sp:me.sp|0,act:me.act?.k,fact:foe.act?.k,phase,lvl,me:me.hp|0,foe:foe.hp|0,x:me.x|0,fx:foe.x|0,timer:timer|0}),_F:()=>[me,foe],_K:k=>{keys=k}};
 }
 CRIMZO.add({id:'stick',isNew:true,name:'Stick Brawl',cat:'Action',make:stick,
-  pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight'],['▲','ArrowUp']],r:[['⚡','KeyI'],['💨','KeyL'],['🦶','KeyK'],['👊','KeyJ']]},
+  pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight'],['▲','ArrowUp']],r:[['🔥','KeyH'],['🛡','KeyO'],['⚡','KeyI'],['💨','KeyL'],['🦶','KeyK'],['👊','KeyJ']]},
   blurb:'A stickman street fight. Punch, kick, dodge and combo your way up a ladder of rivals on a neon rooftop, a sunset dojo and a lava temple.',
-  how:'Move with ← → (or A D), jump with ↑. Punch with J, kick with K, dodge with L. Press punch 3 times for a jab, cross and uppercut; punch then kick for a high kick. Dodge right before a hit for a PERFECT DODGE: time slows down and your next hit is a power hit. Landing hits fills your gold SUPER bar: when it glows, press ⚡ (I or E) for a flying super kick.',
+  how:'Move with ← → (or A D), jump with ↑. Punch with J, kick with K, dodge with L. Press punch 3 times for a jab, cross and uppercut; punch then kick for a high kick. Dodge right before a hit for a PERFECT DODGE: time slows down and your next hit is a power hit. Landing hits fills your gold SUPER bar: when it glows, press ⚡ (I or E) for a flying super kick. NEW MOVES: hold 🛡 BLOCK (O) to take much less damage (watch the blue guard bar, it can break), throw a 🔥 ENERGY BLAST (H) for a third of the gold bar, dodge then punch for a DASH PUNCH, dodge then kick for a SPIN KICK. Rivals now block, throw fireballs and punish missed attacks.',
   score:'Points',
-  ctl:{pc:[['← → / A D','Move'],['↑ / W','Jump'],['J','Punch 👊'],['K','Kick 🦶'],['L / Shift','Dodge 💨'],['I / E','Super ⚡']],touch:[['◀ ▶','Move'],['▲','Jump'],['👊','Punch'],['🦶','Kick'],['💨','Dodge'],['⚡','Super (when gold bar is full)']]},
+  ctl:{pc:[['← → / A D','Move'],['↑ / W','Jump'],['J','Punch 👊'],['K','Kick 🦶'],['L / Shift','Dodge 💨'],['I / E','Super ⚡'],['O (hold)','Block 🛡'],['H','Energy blast 🔥'],['Dodge + J / K','Dash punch / Spin kick']],touch:[['◀ ▶','Move'],['▲','Jump'],['👊','Punch'],['🦶','Kick'],['💨','Dodge'],['⚡','Super (when gold bar is full)'],['🛡 (hold)','Block'],['🔥','Energy blast'],['💨 then 👊 / 🦶','Dash punch / Spin kick']]},
   art:()=>frame('stick',`<rect width="320" height="200" fill="#1a0a20"/><circle cx="240" cy="50" r="22" fill="#ffd8e0"/><rect y="150" width="320" height="50" fill="#120812"/>
     <g stroke="#f4f4f4" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="110" cy="70" r="11" fill="#f4f4f4"/><path d="M110 82 L104 120 M108 92 L138 98 L162 92 M108 92 L92 108 L98 84 M104 120 L120 140 L126 158 M104 120 L88 140 L80 158"/></g>
     <g stroke="#3a7ae8" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="210" cy="76" r="11" fill="#3a7ae8"/><path d="M212 88 L222 124 M214 98 L196 110 L182 100 M214 98 L232 112 L226 90 M222 124 L200 128 L172 118 M222 124 L236 142 L240 158"/></g>
