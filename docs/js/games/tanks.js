@@ -59,16 +59,23 @@ function tanks(api){
   // ---------- state ----------
   const TYPES={light:{col:'#6f7d3c',sp:95,hp:40,rl:2.1,dmg:8,val:100,s:.9,keep:220},fast:{col:'#c9a75e',sp:150,hp:28,rl:1.7,dmg:6,val:120,s:.8,keep:130},
     heavy:{col:'#5c6270',sp:55,hp:130,rl:2.8,dmg:16,val:250,s:1.15,keep:170},boss:{col:'#6a2f78',sp:45,hp:700,rl:1.4,dmg:12,val:1500,s:1.6,keep:200}};
-  let P,foes,shells,fx,pick,marks,score,wave,waveT,banner,keys,mouse,stick,T,shake,overT,hitStop;
+  let allies=[],P,foes,shells,fx,pick,marks,score,wave,waveT,banner,keys,mouse,stick,T,shake,overT,hitStop;
   const reset=()=>{P={x:400,y:430,a:-Math.PI/2,ta:-Math.PI/2,r:19,hp:100,max:100,rl:0,tread:0,recoil:0,flash:0,triple:0,rapid:0,shield:0,s:1,col:'#c4162a',dist:0,vx:0,vy:0};
-    foes=[];shells=[];fx=[];pick=[];marks=[];score=0;wave=0;waveT=1.2;banner=null;keys={};mouse={x:400,y:200,down:false};stick=null;T=0;shake=0;overT=0;hitStop=0;
+    allies=[];foes=[];shells=[];fx=[];pick=[];marks=[];score=0;wave=0;waveT=1.2;banner=null;keys={};mouse={x:400,y:200,down:false};stick=null;T=0;shake=0;overT=0;hitStop=0;
     dc.clearRect(0,0,W,H);layCrates()};
   const say=(t,sub='')=>banner={t,sub,d:2.4};
-  const nextWave=()=>{wave++;api.ev?.('wave',wave);layCrates();P.hp=Math.min(P.max,P.hp+20);dc.globalCompositeOperation='destination-out';dc.fillStyle='rgba(0,0,0,.45)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='source-over';
-    const list=[];if(wave%5==0){list.push('boss');for(let i=0;i<Math.floor(wave/5);i++)list.push('fast','light')}else{const n=1+wave;for(let i=0;i<n;i++){const r=Math.random();list.push(wave>=3&&r<.22?'heavy':wave>=2&&r<.5?'fast':'light')}}
-    say(wave%5==0?'BOSS WAVE':'WAVE '+wave,wave==1?(TOUCH?'Drag to drive · your tank aims and fires by itself':'Arrows / WASD to drive · your tank aims and fires by itself'):list.length+' enemy tanks');
+  const ACOL=['#2a7ad8','#20a8a0','#3a9a3a','#d8a020','#8a5ae8'];
+  const addAlly=()=>{const sd=allies.length%2?1:-1;allies.push({x:clamp(P.x+sd*50,60,W-60),y:clamp(P.y+30,60,H-60),a:-Math.PI/2,ta:-Math.PI/2,r:19,hp:90+wave*4,max:90+wave*4,rl:1,tread:0,recoil:0,flash:0,s:1,col:ACOL[allies.length%ACOL.length],k:'ally',ally:true,side:sd,dist:0,ty:{dmg:20},n:++allyN});
+    burst(allies[allies.length-1].x,allies[allies.length-1].y,'dust',1.2);SFX.tone(660,.12,.15,'triangle',990);setTimeout(()=>SFX.tone(990,.15,.15,'triangle',1320),120)};
+  let allyN=0;
+  const hurtAlly=(a,d)=>{a.hp-=d*DIFF.p(.45,.7,.95);a.flash=.12;a.hurtT=0;if(a.hp<=0&&!a.dead){a.dead=true;burst(a.x,a.y,'boom',1.5);SFX.boom(.4);fx.push({k:'txt',x:a.x,y:a.y-24,t:'TEAMMATE DOWN',l:1.4,m:1.4});
+      dc.save();dc.translate(a.x,a.y);dc.rotate(a.a);dc.globalAlpha=.85;dc.drawImage(sprites(a.col,'p').wreck,-28,-15,56,30);dc.restore()}};
+  const nextWave=()=>{wave++;api.ev?.('wave',wave);layCrates();P.hp=Math.min(P.max,P.hp+20);
+    let joined=false;if(wave>1&&(wave-1)%2==0&&allies.length<5){addAlly();joined=true}for(const a of allies)a.hp=Math.min(a.max,a.hp+30);dc.globalCompositeOperation='destination-out';dc.fillStyle='rgba(0,0,0,.45)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='source-over';
+    const list=[];if(wave%5==0){list.push('boss');for(let i=0;i<Math.floor(wave/5)+allies.length;i++)list.push('fast','light')}else{const n=2+Math.round(wave*1.4)+allies.length*2;for(let i=0;i<n;i++){const r=Math.random();list.push(wave>=3&&r<.22?'heavy':wave>=2&&r<.5?'fast':'light')}}
+    say(joined?'TEAMMATE JOINS!':wave%5==0?'BOSS WAVE':'WAVE '+wave,joined?'Wave '+wave+' · '+list.length+' enemy tanks · your blue teammate fights with you':wave==1?(TOUCH?'Drag to drive · your tank aims and fires by itself':'Arrows / WASD to drive · your tank aims and fires by itself'):list.length+' enemy tanks');
     const spots=[[60,60],[W-60,60],[400,50],[60,250],[W-60,250],[200,50],[600,50]];
-    list.forEach((k,i)=>{const s=spots[(i+rnd(7))%spots.length];marks.push({x:s[0]+(Math.random()-.5)*30,y:s[1]+(Math.random()-.5)*20,k,t:1.2+i*.7})})};
+    list.forEach((k,i)=>{const s=spots[(i+rnd(7))%spots.length];marks.push({x:s[0]+(Math.random()-.5)*30,y:s[1]+(Math.random()-.5)*20,k,t:1.2+i*Math.max(.35,.7-wave*.03)})})};
   const spawn=(m)=>{const ty=TYPES[m.k],hp=Math.round(ty.hp*(m.k=='boss'?1+wave*.15:1+wave*.06));foes.push({x:m.x,y:m.y,a:Math.PI/2,ta:Math.PI/2,r:18*ty.s,hp,max:hp,rl:1+Math.random(),tread:0,recoil:0,flash:0,s:ty.s,col:ty.col,k:m.k,ty,side:Math.random()<.5?1:-1,dist:0});
     burst(m.x,m.y,'dust',1.2)};
   const burst=(x,y,kind,s=1)=>{if(kind=='dust'){for(let i=0;i<14*s;i++){const a=Math.random()*TAU,v=20+Math.random()*80*s;fx.push({k:'smoke',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,m:.8,r:6+Math.random()*10*s,col:'150,130,90'})}return}
@@ -156,7 +163,7 @@ function tanks(api){
       c.fillStyle='rgba(0,0,0,.35)';c.fillRect(-24*s,(y0+3.2)*s,48*s,.6*s);
       // sprockets
       c.fillStyle='#2e2b26';c.beginPath();c.arc(-22.5*s,(y0+3.5)*s,2.6*s,0,TAU);c.arc(22.5*s,(y0+3.5)*s,2.6*s,0,TAU);c.fill()}};
-  function drawTank(c,t){const s=t.s,k=t===P?'p':t.k,S=sprites(t.col,k),z=s/SK;
+  function drawTank(c,t){const s=t.s,k=t===P||t.ally?'p':t.k,S=sprites(t.col,k),z=s/SK;
     c.save();c.translate(t.x+5*s,t.y+7*s);c.rotate(t.a);c.drawImage(S.sh,-32*s,-26*s,64*s,52*s);c.restore();
     c.save();c.translate(t.x,t.y);c.rotate(t.a);tracks(c,t,s);c.drawImage(S.hull,-28*s,-15*s,56*s,30*s);
     if(t.hp<t.max*.35){c.fillStyle='rgba(20,14,10,.45)';c.beginPath();c.arc(-6*s,4*s,7*s,0,TAU);c.arc(9*s,-5*s,4*s,0,TAU);c.fill()}c.restore();
@@ -200,9 +207,20 @@ function tanks(api){
       const want=(TOUCH||auto)&&!mouse.down&&!keys.Space?auto&&Math.abs(((Math.atan2(aimY-P.y,aimX-P.x)-P.ta+Math.PI*3)%TAU)-Math.PI)<.2:mouse.down||keys.Space;
       if(want&&P.rl<=0){P.rl=P.rapid>0?.22:.45;fire(P,true)}
       if(P.hp<35&&Math.random()<dt*10)fx.push({k:'smoke',x:P.x,y:P.y,vx:(Math.random()-.5)*20,vy:-30,l:1,m:1,r:6,col:'50,45,40'});
+      // teammates: hunt the closest enemy, otherwise stay near you
+      for(const a of allies){let tg=null,td=1e9;for(const f of foes){const d=Math.hypot(f.x-a.x,f.y-a.y)*(los(a.x,a.y,f.x,f.y)?1:1.6);if(d<td){td=d;tg=f}}
+        let vx=0,vy=0,see=false,d=0;if(tg){const dx=tg.x-a.x,dy=tg.y-a.y;d=Math.hypot(dx,dy)||1;see=los(a.x,a.y,tg.x,tg.y);if(d>210||!see){vx=dx/d;vy=dy/d}else{vx=-dy/d*a.side;vy=dx/d*a.side;if(Math.random()<dt*.3)a.side*=-1}}
+        else{const dx=P.x-a.x+a.side*60,dy=P.y-a.y+40,dd=Math.hypot(dx,dy);if(dd>40){vx=dx/dd;vy=dy/dd}}
+        let an=Math.atan2(vy,vx);const probe=q=>!solidAt(a.x+Math.cos(q)*(a.r+16),a.y+Math.sin(q)*(a.r+16));if((vx||vy)&&!probe(an)){for(const o of[.7,-.7,1.4,-1.4,2.2,-2.2])if(probe(an+o)){an+=o;break}}
+        if(a.esc>0){a.esc-=dt;an=a.escA}
+        const v=(vx||vy)?drive(a,Math.cos(an),Math.sin(an),140,dt):0;if((vx||vy)&&v<5)a.stuck=(a.stuck||0)+dt;else a.stuck=0;if(a.stuck>.8){a.side*=-1;a.stuck=0;a.esc=1;a.escA=a.a+Math.PI*(.5+Math.random())}
+        if(tg)a.ta=turnTo(a.ta,Math.atan2(tg.y-a.y,tg.x-a.x),4,dt);a.rl-=dt;a.recoil=Math.max(0,a.recoil-dt*4);a.flash=Math.max(0,a.flash-dt);a.hurtT=(a.hurtT||0)+dt;if(a.hurtT>5)a.hp=Math.min(a.max,a.hp+3*dt);
+        if(tg&&see&&d<560&&a.rl<=0&&Math.abs(((Math.atan2(tg.y-a.y,tg.x-a.x)-a.ta+Math.PI*3)%TAU)-Math.PI)<.15){a.rl=.8;fire(a,true)}
+        for(const o of [P,...allies])if(o!==a){const ex=a.x-o.x,ey=a.y-o.y,ed=Math.hypot(ex,ey),mn=a.r+o.r;if(ed<mn&&ed>0){a.x+=ex/ed*(mn-ed)/2;a.y+=ey/ed*(mn-ed)/2}}push(a)}
+      allies=allies.filter(a=>!a.dead);
       // enemies
       flowT-=dt;if(flowT<=0){flowT=.4;buildFlow()}
-      for(const f of foes){const dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy),see=los(f.x,f.y,P.x,P.y);let vx,vy;
+      for(const f of foes){let tg=P;if(allies.length){let bd=Math.hypot(P.x-f.x,P.y-f.y)*.85;for(const a of allies){const q=Math.hypot(a.x-f.x,a.y-f.y);if(q<bd){bd=q;tg=a}}}const dx=tg.x-f.x,dy=tg.y-f.y,d=Math.hypot(dx,dy),see=los(f.x,f.y,tg.x,tg.y);let vx,vy;
         if(d>f.ty.keep||!see){vx=dx/d;vy=dy/d}else{vx=-dy/d*f.side;vy=dx/d*f.side;if(Math.random()<dt*.3)f.side*=-1}
         let fa=null;if(!see){fa=flowDir(f);if(fa!=null){vx=Math.cos(fa);vy=Math.sin(fa)}}
         const probe=(a)=>!solidAt(f.x+Math.cos(a)*(f.r+16),f.y+Math.sin(a)*(f.r+16));let a=Math.atan2(vy,vx);
@@ -212,13 +230,13 @@ function tanks(api){
         f.ta=turnTo(f.ta,Math.atan2(dy,dx),1.8+wave*.05,dt);f.rl-=dt;f.recoil=Math.max(0,f.recoil-dt*4);f.flash=Math.max(0,f.flash-dt);
         if(f.rl<=0&&see&&d<520&&Math.abs(((Math.atan2(dy,dx)-f.ta+Math.PI*3)%TAU)-Math.PI)<.12){f.rl=f.ty.rl*(.8+Math.random()*.4)/(1+wave*.03);fire(f,false)}
         for(const g of foes)if(g!==f){const ex=f.x-g.x,ey=f.y-g.y,ed=Math.hypot(ex,ey),mn=f.r+g.r;if(ed<mn&&ed>0){f.x+=ex/ed*(mn-ed)/2;f.y+=ey/ed*(mn-ed)/2}}
-        {const ex=f.x-P.x,ey=f.y-P.y,ed=Math.hypot(ex,ey),mn=f.r+P.r;if(ed<mn&&ed>0){f.x+=ex/ed*(mn-ed);f.y+=ey/ed*(mn-ed)}}push(f)}
+        for(const o of [P,...allies]){const ex=f.x-o.x,ey=f.y-o.y,ed=Math.hypot(ex,ey),mn=f.r+o.r;if(ed<mn&&ed>0){f.x+=ex/ed*(mn-ed);f.y+=ey/ed*(mn-ed)}}push(f)}
       foes=foes.filter(f=>!f.dead);
       // shells
       for(const s of shells){s.l-=dt;const ox=s.x,oy=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.random()<.6)fx.push({k:'smoke',x:ox,y:oy,vx:0,vy:0,l:.35,m:.35,r:3,col:'220,220,210'});
         let hit=solidAt(s.x,s.y);
         if(hit){const cr=crates.find(b=>s.x>b.x-2&&s.x<b.x+b.w+2&&s.y>b.y-2&&s.y<b.y+b.h+2);if(cr){cr.hp--;if(cr.hp<=0){cr.gone=true;burst(cr.x+20,cr.y+20,'boom',.8);for(let i=0;i<10;i++){const a=Math.random()*TAU;fx.push({k:'plank',x:cr.x+20,y:cr.y+20,vx:Math.cos(a)*150,vy:Math.sin(a)*150,l:.8,m:.8,rot:Math.random()*6,vr:(Math.random()-.5)*20})}if(Math.random()<.5)dropPick(cr.x+20,cr.y+20);crates=crates.filter(c=>!c.gone);blocks=STONES.concat(crates)}}}
-        if(!hit){if(s.p){for(const f of foes)if(!f.dead&&Math.hypot(f.x-s.x,f.y-s.y)<f.r+3){damage(f,s.dmg,false);hit=true;break}}else if(Math.hypot(P.x-s.x,P.y-s.y)<P.r+3){damage(P,s.dmg,true);hit=true}}
+        if(!hit){if(s.p){for(const f of foes)if(!f.dead&&Math.hypot(f.x-s.x,f.y-s.y)<f.r+3){damage(f,s.dmg,false);hit=true;break}}else if(Math.hypot(P.x-s.x,P.y-s.y)<P.r+3){damage(P,s.dmg,true);hit=true}else{for(const a of allies)if(!a.dead&&Math.hypot(a.x-s.x,a.y-s.y)<a.r+3){hurtAlly(a,s.dmg);hit=true;break}}}
         if(hit||s.l<=0){s.dead=true;burst(s.x,s.y,'boom',.45)}}
       shells=shells.filter(s=>!s.dead);
       for(const p of pick){p.t+=dt;p.life-=dt;if(Math.hypot(p.x-P.x,p.y-P.y)<28){p.got=true;SFX.tone(520,.1,.15,'triangle',1040);
@@ -242,7 +260,7 @@ function tanks(api){
         c.fillStyle=lg(c,0,p.y-14+bob,0,p.y+14+bob,[[0,'#fff'],[.35,col],[1,'#222']]);c.beginPath();c.roundRect(p.x-14,p.y-14+bob,28,28,8);c.fill();c.fillStyle='#111';c.font='15px "Russo One",sans-serif';c.textAlign='center';c.textBaseline='middle';
         c.fillText({repair:'+',triple:'3',rapid:'»',shield:'◆'}[p.k],p.x,p.y+bob+1)}
       // tanks + blocks sorted by y for depth
-      const ents=[...blocks.map(b=>({y:b.y+b.h,d:()=>drawBlock(c,b)})),...foes.map(f=>({y:f.y+10,d:()=>drawTank(c,f)}))];if(P.hp>0)ents.push({y:P.y+10,d:()=>{drawTank(c,P);if(P.shield>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(90,190,255,${.5+.3*Math.sin(T*10)})`;c.lineWidth=3;c.beginPath();c.arc(P.x,P.y,32,0,TAU);c.stroke();c.drawImage(GB,P.x-44,P.y-44,88,88);c.restore()}}});
+      const ents=[...blocks.map(b=>({y:b.y+b.h,d:()=>drawBlock(c,b)})),...foes.map(f=>({y:f.y+10,d:()=>drawTank(c,f)})),...allies.map(a=>({y:a.y+10,d:()=>{drawTank(c,a);c.fillStyle='#6cc8ff';c.font='10px "Russo One",sans-serif';c.textAlign='center';c.fillText('▼ ALLY',a.x,a.y-(a.hp<a.max?40:30));c.textAlign='left'}}))];if(P.hp>0)ents.push({y:P.y+10,d:()=>{drawTank(c,P);if(P.shield>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(90,190,255,${.5+.3*Math.sin(T*10)})`;c.lineWidth=3;c.beginPath();c.arc(P.x,P.y,32,0,TAU);c.stroke();c.drawImage(GB,P.x-44,P.y-44,88,88);c.restore()}}});
       ents.sort((a,b)=>a.y-b.y).forEach(e=>e.d());
       // shells
       for(const s of shells){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(s.x+5,s.y+7,3,0,TAU);c.fill();c.globalCompositeOperation='lighter';const sv=Math.hypot(s.vx,s.vy)||1,tx=s.vx/sv,ty=s.vy/sv;c.strokeStyle=s.p?'rgba(255,200,110,.75)':'rgba(255,110,60,.75)';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(s.x-tx*26,s.y-ty*26);c.lineTo(s.x,s.y);c.stroke();c.drawImage(s.p?GF:GS,s.x-10,s.y-10,20,20);c.globalCompositeOperation='source-over';c.fillStyle='#fff6d8';c.beginPath();c.arc(s.x,s.y,2.6,0,TAU);c.fill()}
@@ -271,7 +289,7 @@ function tanks(api){
 }
 CRIMZO.add({id:'tanks',isNew:true,ctl:{pc:[['Arrows / W A S D','Drive'],['Auto','Your tank aims and fires by itself'],['Mouse + click','Optional: aim and fire yourself'],['M','Sound on / off']],touch:[['Drag anywhere','Drive'],['Auto','Your tank aims and fires by itself']]},
   name:'Tank Siege',cat:'Action',make:tanks,blurb:'Command a red battle tank in a walled arena. Smash crates, grab power-ups and survive endless waves of enemy armour.',
-  how:'Drive with the arrow keys or W A S D (on a phone, drag anywhere). Your tank aims and fires at the closest enemy by itself, so just focus on driving! If you want, aim with the mouse and click to fire yourself. Stone walls block shells, wooden crates break and may drop power-ups: + repairs your armour, 3 gives a triple shot, » gives rapid fire and ◆ gives a shield. Every 5th wave the Iron Goliath attacks.',score:'Score',
+  how:'Drive with the arrow keys or W A S D (on a phone, drag anywhere). Your tank aims and fires at the closest enemy by itself, so just focus on driving! If you want, aim with the mouse and click to fire yourself. Stone walls block shells, wooden crates break and may drop power-ups: + repairs your armour, 3 gives a triple shot, » gives rapid fire and ◆ gives a shield. Every 5th wave the Iron Goliath attacks. Every 2 waves a friendly blue TEAMMATE tank joins you and fights by itself, but each wave sends more enemy tanks.',score:'Score',
   art:()=>frame('tanks',`<rect width="320" height="200" fill="#5d5a33"/><rect x="40" y="40" width="70" height="30" fill="#8a8a86"/><rect x="220" y="120" width="40" height="40" fill="#a8743a" stroke="#6a4318" stroke-width="4"/>
     <g transform="translate(160 120) rotate(-20)"><rect x="-26" y="-20" width="52" height="10" rx="3" fill="#1a1814"/><rect x="-26" y="10" width="52" height="10" rx="3" fill="#1a1814"/><rect x="-22" y="-12" width="44" height="24" rx="5" fill="#c4162a"/><rect x="4" y="-3" width="40" height="6" fill="#444"/><rect x="-12" y="-11" width="22" height="22" rx="8" fill="#e11d2e"/></g>
     <circle cx="250" cy="60" r="18" fill="#ffb03a" opacity=".8"/><circle cx="250" cy="60" r="8" fill="#fff6d8"/>`,'#6b6a3c','#2a2914')});
