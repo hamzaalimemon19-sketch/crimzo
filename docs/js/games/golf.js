@@ -42,6 +42,8 @@ function golf(api){
   const TREE=[0,1,2].map(v=>mk(160,220,(c)=>{c.fillStyle=lg(c,70,140,90,220,[[0,'#6a4424'],[1,'#3a2410']]);c.fillRect(72,128,16,92);
     const cols=v==2?['#1f5a30','#357a40','#4e9a52']:v==1?['#2a6a24','#418a30','#62aa40']:['#245e2a','#3a8236','#5aa64a'];
     for(let i=0;i<16;i++){const x=80+(Math.random()-.5)*(v==2?56:104),y=(v==2?34:56)+Math.random()*(v==2?112:84),r=v==2?20+Math.random()*14:24+Math.random()*22;c.fillStyle=rg(c,x-r*.35,y-r*.45,2,r,[[0,cols[2]],[.55,cols[1]],[1,cols[0]]]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}));
+  const GRASS=mk(128,128,(c)=>{for(let i=0;i<900;i++){const x=Math.random()*128,y=Math.random()*128,l=2+Math.random()*4,v=Math.random();c.strokeStyle=v<.5?`rgba(20,60,10,${.18+Math.random()*.2})`:`rgba(210,255,160,${.1+Math.random()*.14})`;c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*2,y-l);c.stroke()}});
+  let GPAT=null;
   const CLOUD=mk(200,80,(c)=>{for(let i=0;i<12;i++){const x=30+Math.random()*140,y=40+Math.random()*20-(Math.abs(x-100)<40?10:0),r=14+Math.random()*16;c.fillStyle=rg(c,x-r*.3,y-r*.4,1,r,[[0,'rgba(255,255,255,.95)'],[1,'rgba(255,255,255,0)']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}});
   const CL=[...Array(9)].map((_,i)=>({a:i/9*TAU+R(),e:.12+R()*.16,s:.8+R()*.8}));
   const SKY_T=[64,136,222],SKY_B=[196,226,250],HAZE=[200,222,236];
@@ -157,6 +159,11 @@ function golf(api){
     {const d=camDist(gc[0],gc[1]);gpoly(ell(gc[0],gc[1],GR+3,GR+3,40),[96,168,70],d);const q=ell(gc[0],gc[1],GR,GR,40).map(p=>cam(p[0],0,p[1]));
       if(q.some(r=>r[2]>.4)&&pathQ(q)){c.save();c.fillStyle=haze([120,196,88],d);c.fill();c.clip();for(let k=-GR;k<GR;k+=3)if(((k/3)|0)%2==0)gpoly([[gc[0]-GR,gc[1]+k],[gc[0]+GR,gc[1]+k],[gc[0]+GR,gc[1]+k+1.5],[gc[0]-GR,gc[1]+k+1.5]],[132,206,98],d);c.restore()}
       const cr=cam(gc[0],0,gc[1]);if(cr[2]>.5){const p=scr(cr),rx=Math.max(1.5,.17*F/cr[2]),ry=Math.max(.8,rx*Math.max(.12,Math.abs(sp)+ey/Math.max(1,cr[2])));c.fillStyle='#f2f2f2';c.beginPath();c.ellipse(p[0],p[1],rx*1.12,ry*1.12,0,0,TAU);c.fill();c.fillStyle='#0b120b';c.beginPath();c.ellipse(p[0],p[1],rx,ry,0,0,TAU);c.fill()}}
+    // grass texture over all ground (fine blades near the camera, fading into the distance)
+    {if(!GPAT)GPAT=c.createPattern(GRASS,'repeat');const top=Math.max(0,yh+6);c.save();c.globalAlpha=.75;c.fillStyle=GPAT;c.fillRect(0,top+(H-top)*.25,W,H);c.globalAlpha=.35;c.fillRect(0,top,W,(H-top)*.25);c.restore();
+      const hz=lg(c,0,yh-2,0,yh+40,[[0,'rgba(200,222,236,.7)'],[1,'rgba(200,222,236,0)']]);c.fillStyle=hz;c.fillRect(0,yh-2,W,42)}
+    // tee markers
+    for(const sx of [-3.2,3.2]){const r=cam(sx,.12,1.2);if(r[2]>.5){const p=scr(r),rr=Math.max(1.5,.13*F/r[2]);const tg=c.createRadialGradient(p[0]-rr*.3,p[1]-rr*.3,0,p[0],p[1],rr);tg.addColorStop(0,'#ff6a78');tg.addColorStop(1,'#8e0e1a');c.fillStyle=tg;c.beginPath();c.arc(p[0],p[1],rr,0,TAU);c.fill()}}
     // aim line
     if(state=='aim'||state=='swing'){const cl=CLUBS[club],len=cl.putt?Math.min(3,toPin()):Math.min(28,cl.max*.2);c.fillStyle='rgba(255,255,255,.55)';for(let s=.6;s<len;s+=len/14){const r=cam(ball.x+Math.sin(aim)*s,.01,ball.z+Math.cos(aim)*s);if(r[2]<.5)continue;const p=scr(r),rr=Math.max(1,.05*F/r[2]);c.beginPath();c.arc(p[0],p[1],rr,0,TAU);c.fill()}}
     // objects far to near

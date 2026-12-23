@@ -122,11 +122,12 @@ function play(g){
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
   // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
-  let RK=0,CAP=3,fr=0,ft=0,okT=0;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((G.big||2.4e6)/(G.w*G.h)));k=Math.max(1,Math.round(Math.min(k,CAP)*8)/8);
+  // Smooth on every device: the drawing size adapts to how fast the device really is (checked every ~0.7 s) and is remembered per game.
+  const PH=matchMedia('(pointer:coarse)').matches,QK='q-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?2:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((G.big||(PH?1.6e6:2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
     if(k==RK)return;RK=k;cv.width=Math.round(G.w*k);cv.height=Math.round(G.h*k);ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingQuality='high'};
   cv.style.setProperty('--ar',G.w/G.h);fit();const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
-  G.mount?.($('.screen'),cv);
+  CRIMZO.q=clamp(CAP/2,0,1);G.mount?.($('.screen'),cv);
   G.reset();
   // touch buttons
   // Touch buttons: each finger "owns" the button under it, so you can slide from ◀ to ▶ without lifting. A short buzz confirms each press.
@@ -169,11 +170,14 @@ function play(g){
       if(on)G.key?.(k,true);else G.key?.(k,false)}};
 
   // Smooth timing: split each frame into small equal physics steps (works the same at 60, 120 or 144 Hz).
-  const loop=t=>{const dt=Math.min(.05,last?(t-last)/1000:0);last=t;pollPad();if(G.padHot&&!pad.hidden){const hot=G.padHot();for(const b of pad.querySelectorAll('button'))b.classList.toggle('hot',hot.includes(b.dataset.code))}
-    if(st.state=='play'&&dt>0){fr++;ft+=dt;if(fr>=60){const avg=ft/fr;fr=0;ft=0;if(avg>1/48&&RK>1){CAP=Math.max(1,RK-.375);fit()}else if(avg<1/58){okT++;if(okT>4&&CAP<3){okT=0;CAP+=.25;fit()}}else okT=0}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
+  const loop=t=>{const rdt=last?Math.min(1,(t-last)/1000):0,dt=Math.min(.05,rdt);last=t;pollPad();if(G.padHot&&!pad.hidden){const hot=G.padHot();for(const b of pad.querySelectorAll('button'))b.classList.toggle('hot',hot.includes(b.dataset.code))}
+    if(st.state=='play'&&dt>0&&!document.hidden&&(warm+=rdt)>1.5){fr++;ft+=rdt;if(ft>=.7&&fr>=8){const avg=ft/fr;fr=0;ft=0;let skip=false;
+      if(prevQ){const [pc,pa]=prevQ;prevQ=null;if(avg>pa*.93){CAP=pc;lockQ=true;fit();store.set(QK,CAP);skip=true}}// smaller picture did not help (e.g. phone in battery saver): go back to sharp
+      if(skip){}else if(avg>1/50&&RK>.625&&!lockQ){slowN++;if(slowN>=2||avg>1/30){slowN=0;okT=0;prevQ=[CAP,avg];CAP=Math.max(.625,Math.round(RK*Math.sqrt(Math.max(.45,(1/57)/avg))*8)/8);if(CAP>=RK)CAP=RK-.125;fit();store.set(QK,CAP);CRIMZO.q=clamp(CAP/2,0,1)}}
+      else if(avg<1/58){slowN=0;okT++;if(okT>6&&CAP<3){okT=0;CAP=Math.min(3,CAP+.125);fit();store.set(QK,CAP)}}else{okT=0;slowN=0}}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
   const releaseAll=()=>{for(const id of [...held.keys()])fingerUp(id);for(const k of Object.keys(DOWN)){delete DOWN[k];if(st.state=='play')G.key?.(k,false)}};
-  run={g:G,st,start,releaseAll,src:g.make.toString(),stop(){CRIMZO.music.duck(false);cancelAnimationFrame(raf);ro?.disconnect();removeEventListener('resize',fit);releaseAll();G.destroy?.();exitFS()}};
+  run=CRIMZO._run={g:G,st,start,releaseAll,src:g.make.toString(),stop(){CRIMZO.music.duck(false);cancelAnimationFrame(raf);ro?.disconnect();removeEventListener('resize',fit);releaseAll();G.destroy?.();exitFS()}};
 }
 
 const DOWN={},WASD={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyS:'ArrowDown',KeyD:'ArrowRight'};
