@@ -56,7 +56,11 @@ function drawGrid(){
 const fillP=()=>{const im=[...document.querySelectorAll('img.pst[data-p]:not([src])')];let i=0;const f=()=>{const el=im[i++];if(!el)return;if(el.isConnected&&CRIMZO.poster){const u=CRIMZO.poster(el.dataset.p);if(u){el.onload=()=>el.classList.add('ok');el.src=u}}requestAnimationFrame(f)};requestAnimationFrame(f)};
 let run=null;
 const DEV=[['phone','Phone','<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],['tablet','iPad','<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M11 17.5h2"/>'],['pc','Computer','<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>']];
-const autoDev=()=>matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=700?'tablet':'phone'):'pc';
+const autoDev=()=>{const ua=navigator.userAgent,tp=navigator.maxTouchPoints||0,coarse=matchMedia('(pointer:coarse)').matches,big=Math.min(screen.width,screen.height)>=700;
+  if(/iPad|Tablet|PlayBook|Silk|Kindle/i.test(ua)||(/Macintosh/.test(ua)&&tp>1)||(/Android/i.test(ua)&&!/Mobile/i.test(ua)))return 'tablet';
+  if(/iPhone|iPod|Android.*Mobile|Windows Phone|IEMobile|Opera Mini|Mobile/i.test(ua))return big&&!/iPhone|iPod/.test(ua)?'tablet':'phone';
+  if(coarse&&!matchMedia('(any-pointer:fine)').matches)return big?'tablet':'phone';return 'pc'};
+CRIMZO.dev=autoDev();
 const isFS=()=>document.body.classList.contains('fsmode');
 function enterFS(land){document.body.classList.add('fsmode');const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
   if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const r=rq.call(el,{navigationUI:'hide'});r?.then?.(()=>screen.orientation?.lock?.(land?'landscape':'portrait').catch(()=>{})).catch(()=>{})}catch(e){}}}
@@ -65,7 +69,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.addEventListener('webkitfullscreenchange',()=>{if(!document.webkitFullscreenElement)document.body.classList.remove('fsmode')});
 function play(g){
   const r=store.get('recent',[]).filter(i=>i!=g.id);r.unshift(g.id);store.set('recent',r.slice(0,6));
-  let dev=store.get('device',null)||autoDev();
+  let dev=store.get('device2',null)||autoDev();CRIMZO.dev=dev;const AUTO=autoDev();
   const land=0;
   app.innerHTML=`
   <a class="back" href="#">← All games</a>
@@ -81,7 +85,7 @@ function play(g){
           <p class="cblurb">${g.blurb}</p>
           ${best(g.id)?`<div class="cbest">Your best: <b>${best(g.id)}</b></div>`:''}
           ${DY.coverBox(g.id)}
-          <div class="devh">Choose your device</div>
+          <div class="devh">${dev==AUTO&&!store.get('device2',null)?'Your device (found automatically) · tap to change':'Your device'}</div>
           <div class="devs" role="group" aria-label="Choose your device">${DEV.map(([id,n,ic])=>`<button data-d="${id}" aria-pressed="${id==dev}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
           <div class="devh">Difficulty</div>
           <div class="devs difs" role="group" aria-label="Choose difficulty">${['Easy','Normal','Hard'].map((n,i)=>`<button data-v="${i}" aria-pressed="${i==DIFF.v}"><span class="dd">${'●'.repeat(i+1)}${'○'.repeat(2-i)}</span>${n}</button>`).join('')}</div>
@@ -113,7 +117,7 @@ function play(g){
   const showCtl=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];$('#ctl').innerHTML=list.map(([k,v])=>`<div class="ck"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
     app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
-  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;store.set('device',dev);showCtl()});
+  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);showCtl()});
   const api={add(n){st.score+=n;hud()},ev(n,v){if(st.state=='play')DY.ev(g.id,n,v)},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(b>0&&st.score>b)DY.ev(g.id,'best');$('#dov').innerHTML=DY.overLine(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
   const G=g.make(api);
