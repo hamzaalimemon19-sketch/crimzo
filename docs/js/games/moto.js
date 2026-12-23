@@ -137,7 +137,7 @@ function moto(api){
   let state,T,tk,sel=clamp(store.get('moto-track',0)|0,0,4),cars,me,lights,lightT,camMode=(store.get('moto-cam',0)|0)%9,keys,gasUsed,raceT,smoke,flash,shake,msg,finishT,results,tvCam,aud,lapT,bestLap,lastLap;
   const CAMS=['CHASE','FAR CHASE','TAIL CAM','FIRST PERSON','FRONT WHEEL','TV CAMERA','HELICOPTER','SIDE','FRONT'];
   const LIV=[['#e11d2e','#ffffff','#ffd34a','CRIMZO'],['#1a5ad8','#ffd34a','#fff','AZURE'],['#ff8a1a','#1a1a1e','#2ac46a','FLAME'],['#1aa86a','#ffffff','#e11d2e','JADE'],['#f2f2f2','#e11d2e','#1a1a1e','IVORY'],['#7a2ad8','#1ad8d8','#ffd34a','VIOLET'],['#e8e8e8','#2a8aff','#ffd34a','FROST'],['#d81a8a','#ffffff','#1a1a1e','ROSE'],['#2a2a30','#ffd34a','#e11d2e','ONYX']];
-  const SKILL=()=>DIFF.p(.83,.93,1.01);
+  const SKILL=()=>DIFF.p(.9,1.0,1.08);
   const PLIV=[['#e11d2e','#ffffff','CRIMZO RED'],['#14141a','#e11d2e','BLACK STEALTH'],['#1a5ad8','#ffd34a','ROYAL BLUE'],['#ff8a1a','#1a8ad8','PAPAYA'],['#1aa86a','#f4f4f4','RACING GREEN'],
     ['#f2f2f2','#1a1a1e','ARCTIC WHITE'],['#7a2ad8','#ff4ad8','NEON VIOLET'],['#ffd34a','#14141a','GOLD RUSH'],['#00b8c8','#ff2a6a','MIAMI'],['#8a1020','#d8b060','BURGUNDY']];
   const HELM=['#ffd34a','#ffffff','#e11d2e','#1ad8ff','#2aff6a','#ff8a1a'];
@@ -148,7 +148,7 @@ function moto(api){
   const along=back=>{const s=tk.seg,N=tk.N,k=back/5,i0=Math.floor(k),f=k-i0,a=s[(N-i0)%N],b=s[(N-i0-1+N)%N];return{x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,tx:a.tx,tz:a.tz,nx:a.nx,nz:a.nz,idx:(N-i0-1+N)%N}};
   const newRace=()=>{tk=TRK[sel];wet=!!(tk.rain||rainSel);cars=[];const mySlot=DIFF.p(0,4,8),order0=[...Array(NC).keys()].filter(i=>i!=mySlot);order0.splice(0,0);tk.slots=[];
     for(let slot=0;slot<NC;slot++){const g=along(9+Math.floor(slot/3)*9),side=[-4.2,0,4.2][slot%3];tk.slots.push({g,side});const i=slot==mySlot?0:1+order0.indexOf(slot),[c1,c2,hl,nm]=LIV[i];
-      cars.push({x:g.x+g.nx*side,z:g.z+g.nz*side,h:Math.atan2(g.tx,g.tz),v:0,idx:g.idx,lap:-1,prog:0,steer:0,spin:0,vx:0,vz:0,yr:0,col:c1,col2:c2,helm:hl,name:i==0?'YOU':nm,ai:i!=0,skill:SKILL()*(1-i*.006)+(Math.random()-.5)*.015,off:0,slip:0,done:false,ft:0,best:1e9,lt:0,lean:0,suit:c1,comp:i%3,react:.15+Math.random()*.45+slot*.05,me:i==0})}
+      cars.push({x:g.x+g.nx*side,z:g.z+g.nz*side,h:Math.atan2(g.tx,g.tz),v:0,idx:g.idx,lap:-1,prog:0,steer:0,spin:0,vx:0,vz:0,yr:0,col:c1,col2:c2,helm:hl,name:i==0?'YOU':nm,ai:i!=0,skill:SKILL()*(1-i*.006)+(Math.random()-.5)*.015,off:0,slip:0,done:false,ft:0,best:1e9,lt:0,lean:0,suit:c1,comp:i%3,react:.08+Math.random()*.25+slot*.03,me:i==0})}
     cars.sort((a,b)=>b.me-a.me);{const pl=PLIV[setup.liv]||PLIV[0];cars[0].suit=pl[0];cars[0].col=pl[0];cars[0].col2=pl[1];cars[0].helm=HELM[setup.helm]||HELM[0];cars[0].comp=setup.tyre;for(const c of cars.slice(1))c.comp=wet?3:c.comp}
     wet=!!(tk.rain||rainSel);bolt=0;boltT=5+Math.random()*6;
     me=cars[0];me.name='YOU';if(store.get('moto-auto',false))me.ai=true;state='grid';lights=0;lightT=0;raceT=0;smoke=[];sparks=[];flash=0;shake=0;msg=null;finishT=0;results=null;tvCam=null;lapT=0;bestLap=0;lastLap=0;keys={};gasUsed=false};
