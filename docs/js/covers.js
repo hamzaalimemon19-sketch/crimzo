@@ -499,7 +499,7 @@ formula(c){
   finish(c,'rgba(255,120,80,.15)')},
 };
 const cache={};
-const IMG={supercar:'img/supercar-cover.webp',plane:'img/plane-cover.webp',formula:'img/formula-cover.webp',moto:'img/moto-cover.webp',stick:'img/stick-cover.webp',chess:'img/chess-cover.webp',match:'img/match-cover.webp',golf:'img/golf-cover.webp'};
+const IMG={supercar:'img/supercar-cover.webp',knight:'img/knight-cover.webp',plane:'img/plane-cover.webp',formula:'img/formula-cover.webp',moto:'img/moto-cover.webp',stick:'img/stick-cover.webp',chess:'img/chess-cover.webp',match:'img/match-cover.webp',golf:'img/golf-cover.webp'};
 CRIMZO.poster=id=>{if(IMG[id])return IMG[id];if(cache[id])return cache[id];if(!P[id])return null;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');seed=[...id].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)%2147483646+1;
   try{P[id](c);grade(c)}catch(e){console.error(e);return null}return cache[id]=cv.toDataURL('image/jpeg',.86)};
 })();
