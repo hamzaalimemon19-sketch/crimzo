@@ -246,7 +246,7 @@ function moto(api){
     c.fillStyle=lg(c,0,hy,0,H,[[0,t.night?'#0a160a':shade(t.grass[0],-.15)],[1,t.grass[0]]]);c.fillRect(-260,hy,W+520,H-hy+262);
     c.fillStyle=lg(c,0,hy-40,0,hy+6,[[0,'rgba(0,0,0,0)'],[1,t.night?'rgba(20,30,70,.5)':'rgba(255,255,255,.35)']]);c.fillRect(-260,hy-40,W+520,46);return hy};
   const RGB={},hx2=h=>RGB[h]||(RGB[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
-  const mix=(h,f)=>{if(wet)f=Math.min(.85,f*1.6+.08);if(f<=0)return h;const a=hx2(h),b=hx2(wet?'#8a929e':snowy?'#dfe5ec':tk.hz);return`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`};
+  const mix=(h,f)=>{if(wet)f=Math.min(.6,f*1.15+.03);if(f<=0)return h;const a=hx2(h),b=hx2(wet?'#8a929e':snowy?'#dfe5ec':tk.hz);return`rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`};
   const GRADE=[['rgba(255,200,140,.10)','rgba(40,60,120,.10)'],['rgba(255,140,80,.16)','rgba(90,30,90,.14)'],['rgba(60,90,200,.12)','rgba(0,0,30,.2)'],['rgba(255,190,110,.16)','rgba(120,60,20,.10)'],['rgba(150,170,200,.10)','rgba(20,30,50,.2)']];
   const post=c=>{const ti=TR.indexOf(tk),gr=GRADE[ti]||GRADE[0];
     if(sunP&&!wet&&!snowy&&camMode!=6){let[sx,sy]=sunP;const rl=cam.roll||0;if(rl){const dx=sx-W/2,dy=sy-H/2,cr=Math.cos(-rl),sr=Math.sin(-rl);sx=W/2+dx*cr-dy*sr;sy=H/2+dx*sr+dy*cr}
@@ -277,7 +277,7 @@ function moto(api){
   const drawTrack=c=>{const s=tk.seg,N=tk.N,cx=cam.x,cz=cam.z,R=cam.y>20?900:520,items=[];
     if(patC!==c){patC=c;PA=c.createPattern(TXA,'repeat');PG=c.createPattern(TXG,'repeat')}const TXD=cam.y>20||!texOn?0:120;
     const P=(g,o,y=0)=>toC(g.x+g.nx*o,y,g.z+g.nz*o);
-    for(let i=0;i<N;i++){const a=s[i],b=s[(i+1)%N],d=Math.hypot(a.x-cx,a.z-cz);if(d>R)continue;const q=toC(a.x,0,a.z);if(q[2]<-30)continue;items.push({i,a,b,d:q[2],f:clamp((d-110)/(R-110),0,1)*.55})}
+    for(let i=0;i<N;i++){const a=s[i],b=s[(i+1)%N],d=Math.hypot(a.x-cx,a.z-cz);if(d>R)continue;const q=toC(a.x,0,a.z);if(q[2]<-30)continue;items.push({i,a,b,d:q[2],f:clamp((d-110)/(R-110),0,1)*(snowy?.42:.32)})}
     items.sort((p,q)=>q.d-p.d);
     for(const it of items){const{a,b,i}=it;
       const gr=tk.night?(Math.floor(i/3)%2?'#1c2a1c':'#182418'):Math.floor(i/3)%2?tk.grassL:tk.grass[1];c.fillStyle=mix(gr,it.f);if(polyC(c,[P(a,-HW-13),P(b,-HW-13),P(b,HW+13),P(a,HW+13)]))c.fill();if(it.d<TXD&&PG.setTransform){if(it.d<TXD*.6)texQuad(c,PG,a,b,-HW-13,HW+13,9,9,tk.night?.5:.9*(1-it.d/TXD/.6))}}
@@ -447,7 +447,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
   const finish=()=>{const o=order(),pos=o.indexOf(me)+1;const pts=[500,380,290,220,170,130,100,70,50][pos-1]*DIFF.p(.7,1,1.5);api.add(Math.round(pts));
     if(bestLap){const k='moto-best-'+sel,b=store.get(k,0);if(!b||bestLap<b)store.set(k,bestLap)}
     api.ev?.('finish',pos);api.end((pos==1?'🏆 WINNER! ':'')+'P'+pos+' at '+tk.name+' · '+fmt(raceT)+(bestLap?' · best lap '+fmt(bestLap):''))};
-  return{w:W,h:H,
+  return{w:W,h:H,hover:true,
     reset(){reset();SFX.resume();if(!aud)aud=mkAud();aud?.A.resume?.()},
     ended(){if(aud)aud.g.gain.value=0},destroy(){try{aud?.o.stop();aud?.o2.stop();aud?.A.close()}catch(e){}aud=null},
     step(dt){T+=dt;shake=Math.max(0,shake-dt*20);flash=Math.max(0,flash-dt);if(msg)msg.t-=dt;
@@ -480,15 +480,12 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(state!='menu'&&me.v>55&&camMode<5){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;for(let i=0;i<14;i++){const a=(i*2.4+T*7)%TAU,r0=200+((T*900+i*80)%300);c.beginPath();c.moveTo(W/2+Math.cos(a)*r0,H/2+Math.sin(a)*r0*.6);c.lineTo(W/2+Math.cos(a)*(r0+60),H/2+Math.sin(a)*(r0+60)*.6);c.stroke()}}
       if(wet&&state!='garage'){const sl=state=='menu'?.15:clamp(-me.steer*.25+.12,-.4,.5),sp=state=='menu'?0:me.v/88,len=14+sp*22;c.strokeStyle='rgba(210,220,235,.38)';c.lineWidth=1.2;c.beginPath();
         for(let i=0;i<190;i++){const y=((i*131.7)%H+T*(820+(i%5)*110+sp*500))%(H+40)-20,x=(((i*211.3)%W+y*sl)%W+W)%W;c.moveTo(x,y);c.lineTo(x-sl*len,y+len)}c.stroke();
-        c.fillStyle='rgba(150,160,175,.12)';c.fillRect(0,0,W,H);
+        c.fillStyle='rgba(150,160,175,.05)';c.fillRect(0,0,W,H);
         if(state!='menu'&&(camMode==3||camMode==4))for(let i=0;i<26;i++){const k=Math.floor(T*.7+i*.37),x=(k*263+i*97)%W,y=(k*151+i*61)%(H*.75),r=3+(i%4)*2,a=1-((T*.7+i*.37)%1);c.globalAlpha=a*.6;c.fillStyle=rg(c,x-r*.3,y-r*.3,0,r,[[0,'rgba(255,255,255,.9)'],[.6,'rgba(200,215,235,.35)'],[1,'rgba(120,130,150,.1)']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.globalAlpha=1}
       if(snowy&&state!='garage'){const sp=state=='menu'?0:me.v/88,sl=state=='menu'?.1:clamp(-me.steer*.3+.1,-.5,.6);c.fillStyle='rgba(255,255,255,.9)';
         for(let i=0;i<170;i++){const z=1+(i%4),y=((i*131.7)%H+T*(60+z*28+sp*260))%(H+20)-10,x=((((i*211.3)%W)+y*sl+Math.sin(T*1.3+i)*14)%W+W)%W,r=.8+z*.55;c.globalAlpha=.45+z*.12;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
-        c.globalAlpha=1;c.fillStyle='rgba(230,236,244,.14)';c.fillRect(0,0,W,H)}
+        c.globalAlpha=1;c.fillStyle='rgba(230,236,244,.05)';c.fillRect(0,0,W,H)}
       if(bolt>0){c.fillStyle=`rgba(235,240,255,${bolt})`;c.fillRect(0,0,W,H)}
-      if(wh.on&&state!='menu'&&state!='garage'){c.save();c.translate(wh.x0,wh.y0);c.globalAlpha=.75;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-120,0);c.lineTo(120,0);c.stroke();c.rotate(wh.v*1.7);
-        c.strokeStyle='#111';c.lineWidth=13;c.beginPath();c.arc(0,0,40,0,TAU);c.stroke();c.strokeStyle='#e11d2e';c.lineWidth=7;c.beginPath();c.arc(0,0,40,0,TAU);c.stroke();c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(0,0,40,-1.7,-1.44);c.stroke();
-        c.strokeStyle='#111';c.lineWidth=8;c.beginPath();c.moveTo(-38,4);c.lineTo(38,4);c.moveTo(0,4);c.lineTo(0,38);c.stroke();c.fillStyle='#222';c.beginPath();c.arc(0,4,11,0,TAU);c.fill();c.restore()}
       if(tk.night){c.fillStyle=rg(c,W/2,H/2,H*.3,W*.75,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,10,.45)']]);c.fillRect(0,0,W,H)}
       if(flash>0){c.fillStyle=`rgba(255,40,60,${flash})`;c.fillRect(0,0,W,H)}
       if(state=='menu')drawMenu(c);else drawHUD(c);c.restore();
@@ -505,7 +502,10 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         if(code=='Enter'||code=='Space'){newRace()}return}
       if(code=='KeyN'||code=='ShiftLeft'||code=='ShiftRight'||code=='KeyX'){fireNitro();return}
       if(code=='KeyC'){camMode=(camMode+1)%CAMS.length;store.set('moto-cam',camMode);tvCam=null;cam.ch=null;F=FT=620;msg={s:CAMS[camMode],t:.9}}},
-    ptr(type,x,y){if(type=='move'){if(wh.on)wh.v=clamp((x-wh.x0)/120,-1,1);return}if(type=='up'){wh.on=false;wh.v=0;return}if(type!='down')return;
+    ptr(type,x,y){const tc=matchMedia('(pointer:coarse)').matches;
+      // mouse: the wheel follows the mouse, no button needed (like Redline Rush). Touch: slide your finger to steer.
+      if(!tc&&(type=='move'||type=='down')&&state!='menu'&&state!='garage'&&state!='career'){const v=(x/W-.5)*2.6;wh.on=true;wh.v=clamp(Math.sign(v)*Math.max(0,Math.abs(v)-.06)*1.07,-1,1)}
+      if(type=='move'){if(tc&&wh.on)wh.v=clamp((x-wh.x0)/120,-1,1);return}if(type=='up'){if(tc){wh.on=false;wh.v=0}return}if(type!='down')return;
       if(state=='garage'){for(let k=0;k<PLIV.length;k++)if(inB(GB.liv(k),x,y)){gRow=0;gSet(0,k);return}for(let k=0;k<HELM.length;k++)if(inB(GB.helm(k),x,y)){gRow=1;gSet(1,k);return}
         for(let k=0;k<4;k++)if(inB(GB.tyre(k),x,y)){gRow=2;gSet(2,k);return}for(let k=0;k<5;k++){if(inB(GB.wing(k),x,y)){gRow=3;gSet(3,k);return}if(inB(GB.gear(k),x,y)){gRow=4;gSet(4,k);return}}
         if(inB(GB.back,x,y)){state='menu';newRace();state='menu';return}if(inB(GB.race,x,y))newRace();return}
@@ -517,13 +517,13 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         if(inB(MB.go,x,y))newRace();return}
       if(inB(NB,x,y)){fireNitro();return}
       const b=BTN.cam;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){this.key('KeyC',true);keys.KeyC=false;return}
-      if(state=='race'||state=='grid'||state=='done')wh={on:true,x0:x,y0:y,v:0}},
+      if(tc&&(state=='race'||state=='grid'||state=='done'))wh={on:true,x0:x,y0:y,v:0}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
 CRIMZO.add({id:'moto',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo Superbike',cat:'Racing',make:moto,
   blurb:'A 3D superbike race. Lean into every corner against eight rivals, watch the red, yellow and green lights, and ride from the first-person helmet view.',
   how:'Your bike speeds up by itself: steer with ← → and the rider leans into the turn. Brake (↓) before tight corners. Press C or tap the camera button for 9 views: chase, far chase, tail cam, first person, front wheel, TV, helicopter, side and front. Wait for red, then yellow, then GREEN. Pick a circuit, rain and your colours in the Garage.',
   score:'Points',
-  ctl:{pc:[['← →','Steer and lean'],['Hold mouse + drag','Turn the steering wheel'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['◀ ▶','Steer and lean'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer and lean'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['◀ ▶','Steer and lean'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('moto',`<rect width="320" height="200" fill="#ff9a5a"/><rect y="110" width="320" height="90" fill="#3d8530"/><path d="M130 110h60l130 90H0z" fill="#4a4a52"/>
     <g transform="translate(165 150) rotate(-24)"><ellipse cx="-26" cy="20" rx="16" ry="16" fill="#151518"/><ellipse cx="26" cy="20" rx="16" ry="16" fill="#151518"/><path d="M-30 8 L20 -6 L40 6 L26 18 L-20 18Z" fill="#e11d2e"/><path d="M-6 -6 L14 -26 L26 -16 L8 2Z" fill="#1a1a1e"/><circle cx="20" cy="-30" r="9" fill="#ffd34a"/></g>`,'#ff9a5a','#0d0406')});
