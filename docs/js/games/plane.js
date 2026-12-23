@@ -6,7 +6,7 @@ function plane(api){
   const CALLS=[500,100,50,40,30,20,10];
   const CAMS=['COCKPIT','PASSENGER WINDOW','CHASE CAMERA','RUNWAY CAMERA','UNDER THE PLANE','SIDE VIEW','TOP VIEW'];
   const LV=[
-    {name:'Sunny day',sky:[[40,120,215],[190,226,255]],haze:[196,222,240],light:1,wind:0,turb:0,x:0,h:0,L:2800,fog:[2500,17000],sun:[.5,.42,.6]},
+    {name:'Sunny day',sky:[[40,120,215],[190,226,255]],haze:[196,222,240],light:1,wind:2.2,turb:.14,x:0,h:0,L:2800,fog:[2500,17000],sun:[.5,.42,.6]},
     {name:'Golden sunset',sky:[[52,54,128],[255,170,100]],haze:[250,190,150],light:.82,wind:2.5,turb:.15,x:110,h:-.03,L:2600,fog:[2000,15000],sun:[.55,.08,1],sunCol:'#ffb35c'},
     {name:'Night landing',night:1,sky:[[2,5,14],[22,32,60]],haze:[18,24,44],light:.3,wind:-3.5,turb:.25,x:-170,h:.04,L:2600,fog:[2400,12000],moon:[-.4,.35,1]},
     {name:'Rain and fog',rain:1,sky:[[104,112,124],[170,178,186]],haze:[168,176,184],light:.8,wind:5,turb:.45,x:220,h:-.05,L:2400,fog:[700,5200]},
@@ -226,7 +226,7 @@ function plane(api){
   const mTarget=()=>{const ck=P.ck||{},near=!!ck.near,lp=near?[0,0,AIM]:[0,457,-9000];let p=lp;if(FL.fr==0){const q=toA(lp[0],lp[2]);p=[q[0],lp[1],q[1]]}
     const d=Math.hypot(p[0]-P.x,p[2]-P.z),b=Math.atan2(p[0]-P.x,p[2]-P.z)-P.hdg;return{p,d,brg:Math.atan2(Math.sin(b),Math.cos(b)),label:near?FL.to.toUpperCase()+' AIRPORT':'APPROACH POINT · 1,500 ft',ground:near}};
   const swapF=f=>{const tr=f==1?toB:toA,q=tr(P.x,P.z);P.x=q[0];P.z=q[1];P.hdg+=f==1?-FL.th:FL.th;if(chase){const r=tr(chase[0],chase[2]);chase=[r[0],chase[1],r[1]]}FL.fr=f;callNext=0};
-  const level=n=>{const q=DIFF.p(.45,1,1.5),f=o=>({...o,wind:o.wind*q,turb:o.turb*q});if(n<LV.length)return f(LV[n]);const k=n-LV.length,b=LV[3+(k%2)];return f({...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)})};
+  const level=n=>{const q=DIFF.p(.75,1.4,1.95),f=o=>({...o,wind:o.wind*q,turb:o.turb*q});if(n<LV.length)return f(LV[n]);const k=n-LV.length,b=LV[3+(k%2)];return f({...b,wind:b.wind*(1+.25*(k+1)),turb:Math.min(1.2,b.turb+.1*(k+1)),x:b.x*(k%2?-1:1)})};
   const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
     for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
   const spawn=()=>{lv=level(lvl);const D=3300+(lvl>1?300:0),v=88,a=10*(VS[0]/v)**2*Math.PI/180;
@@ -310,9 +310,9 @@ function plane(api){
   // ---------- touchdown / scoring ----------
   const touchdown=()=>{const sink=-P.vy;P.y=0;if(FL&&!(Math.abs(P.x)<300&&P.z>-1500&&P.z<lv.L+300))return crash('You flew into the ground!');
     if(P.gearT<1)return crash('Belly landing! The landing gear was up');
-    if(!(Math.abs(P.x)<WD/2+8&&P.z>-60&&P.z<lv.L)){if(Math.abs(P.x)<WD/2+40&&P.z>-260&&P.z<lv.L&&sink<3.5){P.y=.6;P.vy=0;P.gam=Math.max(P.gam,.02);say('TOO EARLY - KEEP FLYING','#ffc857',1.6,'Aim for the white runway');return}return crash(P.z<0?'You landed short of the runway':'You missed the runway')}
-    if(sink>6.5)return crash('Too hard! You hit the runway too fast');
-    if(Math.abs(P.bank)>.4)return crash('A wing hit the ground');
+    if(!(Math.abs(P.x)<WD/2+6&&P.z>-60&&P.z<lv.L)){if(Math.abs(P.x)<WD/2+40&&P.z>-260&&P.z<lv.L&&sink<3.5){P.y=.6;P.vy=0;P.gam=Math.max(P.gam,.02);say('TOO EARLY - KEEP FLYING','#ffc857',1.6,'Aim for the white runway');return}return crash(P.z<0?'You landed short of the runway':'You missed the runway')}
+    if(sink>DIFF.p(5.4,4.4,3.5))return crash('Too hard! You hit the runway too fast');
+    if(Math.abs(P.bank)>DIFF.p(.36,.28,.22))return crash('A wing hit the ground');
     if(P.pitch<-.2)return crash('The nose wheel hit first');P.bank*=.3;
     td={sink,x:P.x,z:P.z};phase='roll';t=0;shake=.15+sink*.07;aud?.screech();buzz(sink>3.3?[90,40,90]:sink>2.2?60:30);
     say(sink<1.2?'BUTTER!':sink<2.2?'NICE TOUCHDOWN':sink<3.3?'FIRM TOUCHDOWN':sink<4.6?'HARD TOUCHDOWN':'HARD TOUCHDOWN',sink<2.2?'#6cff9a':sink<3.3?'#ffc857':'#ff6b5b',2.5,'Power goes to idle. The brakes come on by themselves')};
@@ -534,7 +534,7 @@ function plane(api){
       c.save();c.translate(sx,sy);c.scale(1,.4);const lg=c.createRadialGradient(0,0,0,0,0,rr);lg.addColorStop(0,'rgba(255,245,220,.3)');lg.addColorStop(1,'rgba(255,245,220,0)');c.fillStyle=lg;c.beginPath();c.arc(0,0,rr,0,7);c.fill();c.restore()}}
     c.globalCompositeOperation='source-over';
     if(camMode==1)drawJet(pose,f=>f.side==-1||(f.part=='g'&&f.p[0][0]<0));
-    if(camMode==0&&(phase=='fly'||phase=='cruise'||phase=='climb')){const wv=windV(),vx=Math.sin(P.hdg)*P.v*Math.cos(P.gam)+wv[0],vz=Math.cos(P.hdg)*P.v*Math.cos(P.gam)+wv[1],r=cam(ex+vx*30,ey+P.vy*30,ez+vz*30);if(r[2]>1){const fx=F*r[0]/r[2],fy=-F*r[1]/r[2];c.strokeStyle='#5dff8f';c.lineWidth=2;c.shadowColor='#000';c.shadowBlur=3;c.beginPath();c.arc(fx,fy,7,0,7);c.moveTo(fx-19,fy);c.lineTo(fx-7,fy);c.moveTo(fx+7,fy);c.lineTo(fx+19,fy);c.moveTo(fx,fy-7);c.lineTo(fx,fy-13);c.stroke();c.shadowBlur=0}}
+    
     if(FL&&(phase=='climb'||phase=='cruise'))drawMarker(c);
     setF(0);{let fk=0;for(const cl of LOW?CL2:clouds){const x=cl.x+Math.round((ex-cl.x)/CT)*CT,z=cl.z+Math.round((ez-cl.z)/CT)*CT,k=1-Math.hypot((x-ex)/(cl.s*.95),(z-ez)/(cl.s*.95),(cl.y-ey)/(cl.s*.3));if(k>fk)fk=k}
       if(fk>0){c.fillStyle=night?`rgba(40,44,58,${Math.min(.9,fk*2)})`:`rgba(232,236,244,${Math.min(.92,fk*2)})`;c.fillRect(-1200,-1200,2400,2400)}}
@@ -576,7 +576,7 @@ function plane(api){
       else if(T-P.manT<4&&kt<vs*1.12)h='Too slow: more power (↑)';else if(T-P.manT<4&&kt>vs*1.6&&P.z>-2200)h='Too fast: less power (↓)';
       else if(P.y<9&&P.z>-60){h='Gently raise the nose (S) to touch down softly';hc='#6cff9a'}
       else if(lvl==0&&camMode==0&&P.z<-2500){h='Just steer - power, flaps and gear are automatic';hc='#fff'}
-      else if(lvl==0&&camMode==0){h='Keep the green circle on the runway · lights: 2 white + 2 red';hc='#fff'}
+      else if(lvl==0&&camMode==0){h='Line up with the runway · lights: 2 white + 2 red';hc='#fff'}
       if(h){c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(HX-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,HX,73)}}
     if(stick.on){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,40,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(stick.ox+stick.x*40,stick.oy-stick.y*40,13,0,7);c.fill()}
     if(phase=='report'&&report){c.fillStyle='rgba(8,3,4,.85)';c.beginPath();c.roundRect(W/2-210,50,420,232,16);c.fill();c.strokeStyle='#e11d2e';c.lineWidth=2;c.stroke();
@@ -621,7 +621,7 @@ function plane(api){
   const MB=[{k:'land',ic:'🛬',t:'LANDING',d:['Fly down to the runway','and touch down gently']},{k:'takeoff',ic:'🛫',t:'TAKE OFF',d:['Start at the gate, taxi,','take off and climb']},{k:'full',ic:'🌍',t:'FULL FLIGHT',d:['Gate to gate: take off and','land at another airport']}].map((m,i)=>({...m,x:W/2-378+i*256,y:112,w:244,h:206}));
   const DB=DISTS.map((d,i)=>({...d,x:W/2-378+i*256,y:112,w:244,h:190})),BACKB={x:W/2-70,y:318,w:140,h:32};
   const hit=(m,x,y)=>x>=m.x&&x<=m.x+m.w&&y>=m.y&&y<=m.y+m.h;
-  const pickMode=i=>{msel=i;aud?.beep(660,.08,.1);if(MB[i].k=='full'){mstep=1;return}mode=MB[i].k;store.set('plane-mode',mode);spawn()};
+  const pickMode=i=>{msel=i;if(touch&&!tilt.on&&store.get('plane-tilt',true)!==false)tiltOn();aud?.beep(660,.08,.1);if(MB[i].k=='full'){mstep=1;return}mode=MB[i].k;store.set('plane-mode',mode);spawn()};
   const pickDist=i=>{dsel=i;store.set('plane-dist',i);mode='full';store.set('plane-mode',mode);mstep=0;spawn();aud?.beep(660,.08,.1)};
   const card=(c,m,on)=>{c.save();if(on){c.shadowColor='#e11d2e';c.shadowBlur=30}const g=c.createLinearGradient(0,m.y,0,m.y+m.h);g.addColorStop(0,on?'#3a0d16':'#1a1014');g.addColorStop(1,on?'#1a0509':'#0c0709');c.fillStyle=g;c.beginPath();c.roundRect(m.x,m.y,m.w,m.h,20);c.fill();c.restore();
     c.strokeStyle=on?'#ff4757':'rgba(255,255,255,.2)';c.lineWidth=on?3:1.5;c.beginPath();c.roundRect(m.x,m.y,m.w,m.h,20);c.stroke()};

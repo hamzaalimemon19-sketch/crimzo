@@ -397,3 +397,9 @@ main{max-width:1320px}
 .gtools button:hover{opacity:1}.gtools button#rsx{font-size:15px;padding:0}
 .gtools button.on{background:#e11d2e;border-color:#ff6b78;opacity:1}
 .gtools button[hidden]{display:none}
+
+.logo img.wlogo{width:auto;height:50px;filter:drop-shadow(0 4px 14px rgba(225,29,46,.35))}.logo:hover img.wlogo{transform:scale(1.05)}
+@media(max-width:480px){.logo img.wlogo{width:auto;height:40px}}
+.flogo img{width:auto;height:36px}
+/* phones: show the top-pick game picture on top, words and button below it */
+@media(max-width:760px){.showc{display:block;min-height:0}.showc .shbg{position:relative;inset:auto;transform:none;height:56vw;max-height:300px;z-index:0}.showc .shfade{top:auto;height:40px;bottom:auto;top:calc(min(56vw,300px) - 40px);background:linear-gradient(0deg,rgba(5,2,3,1),transparent)}.showc .shin{padding:6px 18px 22px;position:relative}.showc .shin h1{margin-top:6px}}

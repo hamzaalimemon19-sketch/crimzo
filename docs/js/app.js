@@ -26,10 +26,10 @@ function home(){
     <div class="shbg"><img class="pst kb" data-p="${S.id}" alt=""></div><div class="shfade"></div><div class="shscan"></div>
     ${[...Array(16)].map((_,i)=>`<i class="spark" style="left:${(i*37)%100}%;animation-delay:${-(i*.83)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}
     <div class="shin">
-      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Race five rivals over three laps</span>
+      <span class="tag"><b>★ TOP PICK</b> ${S.cat} · Race nine rivals over three laps</span>
       <h1>${S.name}</h1>
       <p>${S.blurb}</p>
-      <ul class="shfeat"><li><b>5</b>circuits</li><li><b>9</b>camera views</li><li><b>6</b>cars on the grid</li></ul>
+      <ul class="shfeat"><li><b>5</b>circuits</li><li><b>9</b>camera views</li><li><b>10</b>cars on the grid</li></ul>
       <div class="btns"><a class="cta big pulse" href="#play-${S.id}">${PLAYI}Race now</a><span class="free">Free · no download · phone or PC</span></div>
     </div>
   </section>
@@ -76,7 +76,7 @@ function play(g){
   <div class="gwrap">
     <div class="mainc">
     <section class="cover" id="cover">
-      <div class="cbg"><img class="pst kb" data-p="${g.id}" alt=""></div><div class="cshade"></div><div class="cbadge"><img src="icons/icon.svg" alt="" width="34" height="34"><span>CRIM<b>ZO</b></span></div>
+      <div class="cbg"><img class="pst kb" data-p="${g.id}" alt=""></div><div class="cshade"></div><div class="cbadge"><img src="img/logo.webp" alt="Crimzo" style="height:34px;width:auto"></div>
       ${[...Array(10)].map((_,i)=>`<i class="spark" style="left:${(i*41)%100}%;animation-delay:${-(i*.9)%9}s;animation-duration:${6+(i%4)}s"></i>`).join('')}
       <div class="cin">
         <div class="cleft">
@@ -100,7 +100,7 @@ function play(g){
       <div class="screen" data-land="${g.make?'':''}"><canvas id="cv"></canvas>
         <div class="pad" id="pad" hidden><div class="padl"></div><div class="padr"></div></div>
         <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button><button class="fsbig" id="fsb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
-        <div class="gtools" id="gtl"><button id="rsx" aria-label="Restart" title="Restart">↻</button>${g.tilt?'<button id="tlt" aria-label="Tilt steering" title="Tilt your phone to steer">📱</button>':''}</div><div class="ghint" id="gh"></div>
+        <div class="gtools" id="gtl"><button id="rsx" aria-label="Restart" title="Restart">↻</button>${g.tilt||['blade','knight','stick','tanks'].includes(g.id)?'<button id="tlt" aria-label="Tilt steering" title="Tilt your phone to steer">📱</button>':''}</div><div class="ghint" id="gh"></div>
         <div class="rot">↻ Turn your device sideways for a bigger game</div>
         <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div id="dov"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
@@ -123,7 +123,7 @@ function play(g){
   const G=g.make(api);
   // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
   // Smooth on every device: the drawing size adapts to how fast the device really is (checked every ~0.7 s) and is remembered per game.
-  const PH=matchMedia('(pointer:coarse)').matches,QK='q2-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?1.5:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((PH?Math.min(G.big||1.2e6,1.2e6):(G.big||2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
+  const PH=matchMedia('(pointer:coarse)').matches,QK='q3-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?2:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((PH?Math.min(G.big||1.8e6,1.8e6):(G.big||2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
     if(k==RK)return;RK=k;cv.width=Math.round(G.w*k);cv.height=Math.round(G.h*k);ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingQuality='high'};
   cv.style.setProperty('--ar',G.w/G.h);fit();const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
@@ -141,7 +141,7 @@ function play(g){
   pad.onpointermove=e=>{if(held.has(e.pointerId))fingerTo(e.pointerId,btnAt(e.clientX,e.clientY))};
   for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(held.has(e.pointerId))fingerUp(e.pointerId)});
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
-  const start=()=>{cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';CRIMZO.music.duck(true);DY.ev(g.id,'play');ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
+  const start=()=>{tiltOn?.();cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';CRIMZO.music.duck(true);DY.ev(g.id,'play');ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
     if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.();setTimeout(showFsb,300);showHint()};
   let ghT=0;const gh=$('#gh'),hideHint=()=>{gh.classList.remove('show');clearTimeout(ghT)};
   const showHint=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];if(!list.length)return;gh.innerHTML=`<b>${dev=='pc'?'Controls':'How to play'}</b>`+list.slice(0,4).map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('');
@@ -151,10 +151,14 @@ function play(g){
   // in-game restart + tilt (gyro) steering
   const gtl=$('#gtl');$('#rsx').onclick=e=>{e.stopPropagation();start()};
   const tbtn=$('#tlt');CRIMZO.tilt=null;
-  if(tbtn){if(!PH)tbtn.hidden=true;let on=store.get('tilt',false),sm=0;const paint=()=>{tbtn.classList.toggle('on',on);tbtn.textContent=on?'📱 TILT ON':'📱 TILT'};
-    const onOr=e=>{if(!on||e.beta==null)return;const ang=(screen.orientation?.angle??window.orientation??0);let v=ang==90?e.beta:ang==-90||ang==270?-e.beta:e.gamma;v=Math.abs(v)<3?0:(v-Math.sign(v)*3)/22;sm+=(clamp(v,-1,1)-sm)*.35;CRIMZO.tilt=sm};
-    const enable=async()=>{try{if(window.DeviceOrientationEvent?.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){on=false;store.set('tilt',false);paint();tbtn.textContent='📱 Tilt not allowed';return}}}catch(_){}addEventListener('deviceorientation',onOr)};
-    if(on)enable();tbtn.onclick=e=>{e.stopPropagation();on=!on;store.set('tilt',on);paint();if(on)enable();else CRIMZO.tilt=null};paint()}
+  // tilt steering: on by itself on phones. Just tip the phone; however you hold it when the game starts counts as straight.
+  const TK={blade:1,knight:1,stick:1,tanks:1};let tiltOn=null,tiltRef=null;
+  if(tbtn){if(!PH)tbtn.hidden=true;let on=PH&&store.get('tilt2',true),sm=0,kd=0,lis=false;const paint=()=>{tbtn.classList.toggle('on',on);tbtn.textContent=on?'📱 TILT ON':'📱 TILT OFF'};
+    const keyDir=d=>{if(d==kd||!TK[g.id]||st.state!='play')return;if(kd)G.key?.(kd<0?'ArrowLeft':'ArrowRight',false);kd=d;if(d)G.key?.(d<0?'ArrowLeft':'ArrowRight',true)};
+    const onOr=e=>{if(!on||e.beta==null)return;const ang=(screen.orientation?.angle??window.orientation??0);let raw=ang==90?e.beta:ang==-90||ang==270?-e.beta:e.gamma;if(tiltRef==null)tiltRef=raw;let v=raw-tiltRef;v=Math.abs(v)<2.5?0:(v-Math.sign(v)*2.5)/20;sm+=(clamp(v,-1,1)-sm)*.35;CRIMZO.tilt=sm;keyDir(sm>.32?1:sm<-.32?-1:0)};
+    const enable=async()=>{if(!PH)return;try{if(window.DeviceOrientationEvent?.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){on=false;paint();tbtn.textContent='📱 Tilt not allowed';return}}}catch(_){}if(!lis){addEventListener('deviceorientation',onOr);lis=true}};
+    tiltOn=()=>{tiltRef=null;if(on)enable()};
+    if(on&&!window.DeviceOrientationEvent?.requestPermission)enable();tbtn.onclick=e=>{e.stopPropagation();on=!on;store.set('tilt2',on);paint();if(on){tiltRef=null;enable()}else{CRIMZO.tilt=null;keyDir(0)}};paint()}
   setInterval(()=>gtl.classList.toggle('show',st.state=='play'),300);$('#menu').onclick=menu;
   const fsToggle=()=>{if(st.state=='cover')start();if(isFS())exitFS();else enterFS(G.w>G.h)};
   $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;
