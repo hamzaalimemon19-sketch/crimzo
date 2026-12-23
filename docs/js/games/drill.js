@@ -86,7 +86,29 @@ function drill(api){
   const decoFor=L=>{const li=L%LAY.length;return li==0?['root','root','bone','pipe']:li==1?['ammo','fish','bone']:li==2?['ammo','fish','pipe']:li==3?['crys','crys','ammo']:['vent','vent','bone']};
   // ---------- state ----------
   let x,vx,d,sp,hearts,fuel,objs,parts,trail,spawnD,keys,tx,inv,shield,magnet,turbo,t,gemsN,lastM,banner,curL,shake,endT,bitA;
-  const reset=()=>{x=W/2;vx=0;d=-40;sp=0;hearts=DIFF.p(5,3,2);fuel=100;objs=[];parts=[];trail=[];spawnD=420;keys={};tx=null;inv=0;shield=0;magnet=0;turbo=0;t=0;gemsN=0;lastM=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};curL=0;shake=0;endT=0;bitA=0};
+  // ---------- coins + upgrade shop ----------
+  const UP=[{k:'tank',n:'⛽ BIG FUEL TANK',s:'More fuel to start with',p:[80,200,400]},{k:'eco',n:'⚙ ECO ENGINE',s:'Uses fuel more slowly',p:[80,200,400]},{k:'armor',n:'❤ ARMOUR',s:'+1 heart each level',p:[100,250,500]},{k:'mag',n:'🧲 START MAGNET',s:'Magnet on at the start',p:[60,150,300]}];
+  const COINV={coal:1,iron:2,gold:4,ruby:8,diamond:15};
+  let dcoins=+store.get('drill-coins',0)||0,lv=store.get('drill-up',{});if(typeof lv!='object'||!lv)lv={};const L_=k=>lv[k]|0;
+  let mode='shop',runC=0,shopMsg=null,maxH=3,FMAX=100;const saveD=()=>store.set('drill-coins',dcoins);
+  const UB=i=>({x:24+(i%2)*222,y:212+(i>>1)*150,w:210,h:136}),GOB={x:W/2-140,y:536,w:280,h:70};
+  const inB=(b,px,py)=>px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h;
+  const startRun=()=>{mode='play';maxH=DIFF.p(5,3,2)+L_('armor');hearts=maxH;FMAX=100+[0,30,60,100][L_('tank')];fuel=FMAX;magnet=[0,10,20,30][L_('mag')];runC=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};SFX.tone(660,.1,.12,'sine',990)};
+  const buy=i=>{const u=UP[i],l=L_(u.k);if(l>=3){shopMsg={s:'Already maxed out!',t:2};return}const pr=u.p[l];if(dcoins<pr){shopMsg={s:'Need '+(pr-dcoins)+' more coins',t:2};SFX.tone(160,.15,.12,'square');return}
+    dcoins-=pr;saveD();lv[u.k]=l+1;store.set('drill-up',lv);shopMsg={s:u.n.slice(2)+' level '+(l+1)+'!',t:2};SFX.tone(880,.15,.15,'triangle',1320)};
+  const coinI=(c,x,y,r)=>{c.fillStyle='#b8860b';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle='#ffd23a';c.beginPath();c.arc(x,y,r*.82,0,TAU);c.fill();c.fillStyle='#fff2a0';c.beginPath();c.arc(x-r*.25,y-r*.25,r*.3,0,TAU);c.fill();c.fillStyle='#b8860b';c.font=`bold ${r}px sans-serif`;c.textAlign='center';c.fillText('C',x,y+r*.36)};
+  const drawShop=c=>{c.fillStyle='rgba(8,3,6,.82)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font='32px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=18;c.fillText('DRILL WORKSHOP',W/2,74);c.shadowBlur=0;
+    c.font='14px Outfit,sans-serif';c.fillStyle='#e0c4c9';c.fillText('Every gem you dig up gives coins. Upgrade your drill!',W/2,102);
+    c.fillStyle='#ffd34a';c.font='bold 13px Outfit,sans-serif';c.fillText('Coal 1 · Iron 2 · Gold 4 · Ruby 8 · Diamond 15  · +1 per 50 m',W/2,124);
+    coinI(c,W/2-50,166,16);c.fillStyle='#ffd34a';c.font='30px "Russo One",sans-serif';c.textAlign='left';c.fillText(dcoins,W/2-26,177);
+    UP.forEach((u,i)=>{const b=UB(i),l=L_(u.k),pr=l<3?u.p[l]:0;c.fillStyle='rgba(24,8,12,.94)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,14);c.fill();c.strokeStyle=l<3&&dcoins>=pr?'#ff4757':'rgba(225,29,46,.35)';c.lineWidth=l<3&&dcoins>=pr?2:1.2;c.stroke();
+      c.textAlign='center';c.fillStyle='#fff';c.font='16px "Russo One",sans-serif';c.fillText(u.n,b.x+b.w/2,b.y+30);c.font='12px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText(u.s,b.x+b.w/2,b.y+50);
+      for(let k=0;k<3;k++){c.fillStyle=k<l?'#ff3b4e':'rgba(255,255,255,.14)';c.beginPath();c.roundRect(b.x+30+k*52,b.y+66,46,12,6);c.fill()}
+      c.font='bold 14px Outfit,sans-serif';c.fillStyle=l>=3?'#6cff9a':dcoins>=pr?'#ffd34a':'#8a6a70';c.fillText(l>=3?'MAXED ✓':'UPGRADE · '+pr+' 🪙',b.x+b.w/2,b.y+112)});
+    const g=GOB;c.fillStyle=lg(c,0,g.y,0,g.y+g.h,[[0,'#ff4a5c'],[1,'#b3101f']]);c.beginPath();c.roundRect(g.x,g.y,g.w,g.h,35);c.fill();c.fillStyle='#fff';c.font='28px "Russo One",sans-serif';c.textAlign='center';c.fillText('DIG! ›',W/2,g.y+46);
+    c.font='13px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText('Tap an upgrade to buy it · Space to start',W/2,632);
+    if(shopMsg&&shopMsg.t>0){c.fillStyle='rgba(10,4,6,.95)';c.beginPath();c.roundRect(60,650,W-120,36,18);c.fill();c.fillStyle='#ffd34a';c.font='bold 15px Outfit,sans-serif';c.fillText(shopMsg.s,W/2,674)}c.textAlign='left'};
+  const reset=()=>{mode='shop';shopMsg=null;x=W/2;vx=0;d=-40;sp=0;hearts=DIFF.p(5,3,2);fuel=100;objs=[];parts=[];trail=[];spawnD=420;keys={};tx=null;inv=0;shield=0;magnet=0;turbo=0;t=0;gemsN=0;lastM=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};curL=0;shake=0;endT=0;bitA=0};
   reset();
   const LOf=(dd)=>Math.max(0,Math.floor(dd/LH))%LAY.length,depthK=()=>Math.min(1,d/16000);
   const pickGem=()=>{const r=Math.random()-depthK()*.5,L=Math.floor(Math.max(0,d)/LH);if(r<-.35&&L>=3)return'diamond';if(r<-.1&&L>=2)return'ruby';if(r<.2&&L>=1)return'gold';if(r<.55)return'iron';return'coal'};
@@ -104,15 +126,15 @@ function drill(api){
   const scr=(yy)=>yy-d+DY;
   return{w:W,h:H,hover:true,
     reset(){reset();SFX.resume()},
-    step(dt){t+=dt;shake=Math.max(0,shake-dt*30);if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
-      if(endT){endT-=dt;sp*=1-dt*3;d+=sp*dt;if(endT<=0){endT=-1;api.ev?.('depth',Math.floor(d/10));api.end((hearts<=0?'Drill wrecked':'Out of fuel')+' at '+Math.max(0,Math.floor(d/10))+' m · '+gemsN+' gems')}else for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);return}
+    step(dt){if(shopMsg)shopMsg.t-=dt;if(mode=='shop'){t+=dt;bitA+=dt*6;return}t+=dt;shake=Math.max(0,shake-dt*30);if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
+      if(endT){endT-=dt;sp*=1-dt*3;d+=sp*dt;if(endT<=0){endT=-1;const bonus=Math.floor(Math.max(0,d/10)/50);dcoins+=bonus;runC+=bonus;saveD();api.ev?.('depth',Math.floor(d/10));api.end((hearts<=0?'Drill wrecked':'Out of fuel')+' at '+Math.max(0,Math.floor(d/10))+' m · '+gemsN+' gems · +'+runC+' coins')}else for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.l>0);return}
       const target=Math.min(540,200+Math.max(0,d)/110)*DIFF.p(.8,1,1.2)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
       // steer
       const kd=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
       if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(tx!=null){vx+=(clamp((tx-x)*7,-380,380)-vx)*Math.min(1,dt*10)}else vx*=1-Math.min(1,dt*6);
       x+=vx*dt;if(x<26){x=26;vx=0}if(x>W-26){x=W-26;vx=0}
       // timers
-      inv=Math.max(0,inv-dt);magnet=Math.max(0,magnet-dt);turbo=Math.max(0,turbo-dt);if(d>0)fuel-=dt*(2.8+depthK()*1.4);
+      inv=Math.max(0,inv-dt);magnet=Math.max(0,magnet-dt);turbo=Math.max(0,turbo-dt);if(d>0)fuel-=dt*(2.8+depthK()*1.4)*[1,.88,.77,.66][L_('eco')];
       if(fuel<=0){fuel=0;endT=1.2;banner={t:'OUT OF FUEL',s:'',l:2};SFX.tone(300,.8,.2,'sawtooth',60)}
       const m=Math.floor(Math.max(0,d)/10);if(m>lastM){api.add(m-lastM);lastM=m}
       const L=LOf(d);if(d>0&&Math.floor(d/LH)!=curL){curL=Math.floor(d/LH);banner={t:LAY[L].n,s:(curL+1)*LH/10+' m to the next layer',l:2.4};SFX.tone(440,.3,.15,'triangle',880)}
@@ -130,13 +152,13 @@ function drill(api){
         else if(o.k=='lava'){if(Math.abs(o.x-hx)<o.w/2+10&&Math.abs(o.y-hy)<o.h/2+10){if(turbo<=0)hit('lava')}}
         else if(o.k=='bed'){if(hx>o.x0-14&&hx<o.x1+14&&hy>o.y-10&&hy<o.y+o.h+6){if(turbo>0){o.dead=true;burst((o.x0+o.x1)/2,scr(o.y),'#3a3440',30);shake=8}else{o.dead=true;burst(hx,scr(o.y),'#3a3440',24);hit('bed')}}}
         else{const dx=hx-o.x,dy=hy-14-o.y,dd=Math.hypot(dx,dy);if(magnet>0&&o.k=='gem'&&dd<190){o.x+=dx/dd*600*dt;o.y+=dy/dd*600*dt+sp*dt}
-          if(dd<34){o.dead=true;if(o.k=='gem'){const v=GEM[o.g].v;api.add(v);gemsN++;api.ev?.('gem');parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+'+v,col:GEM[o.g].c});SFX.tone(1200+v*3,.06,.08,'sine',1800)}
-            else if(o.k=='fuel'){fuel=Math.min(100,fuel+30);parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+FUEL',col:'#6cff6a'});SFX.tone(500,.15,.12,'triangle',900)}
+          if(dd<34){o.dead=true;if(o.k=='gem'){const v=GEM[o.g].v;api.add(v);gemsN++;dcoins+=COINV[o.g];runC+=COINV[o.g];saveD();api.ev?.('gem');parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+'+v,col:GEM[o.g].c});SFX.tone(1200+v*3,.06,.08,'sine',1800)}
+            else if(o.k=='fuel'){fuel=Math.min(FMAX,fuel+30);parts.push({k:'txt',x:o.x,y:scr(o.y),vx:0,vy:-60,l:.8,m:.8,t:'+FUEL',col:'#6cff6a'});SFX.tone(500,.15,.12,'triangle',900)}
             else{if(o.p=='magnet')magnet=10;if(o.p=='shield')shield=1;if(o.p=='turbo')turbo=5;banner={t:o.p.toUpperCase()+'!',s:'',l:1.2};SFX.tone(700,.25,.15,'square',1400)}}}}
       objs=objs.filter(o=>!o.dead&&o.y>d-DY-120);
       for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k=='chip')p.vy+=600*dt;if(p.k!='txt')p.y-=sp*dt*(p.k=='smoke'?1:.6)}parts=parts.filter(p=>p.l>0)},
-    key(k,down){keys[k]=down;if(down){SFX.resume();if(k=='KeyM')SFX.toggle()}},
-    ptr(type,px,py){if(type=='down')SFX.resume();if(type=='up'){if(matchMedia('(pointer:coarse)').matches)tx=null;return}tx=px},
+    key(k,down){if(mode=='shop'){if(down&&(k=='Space'||k=='Enter'))startRun();if(down&&/^Digit[1-4]$/.test(k))buy(+k.slice(5)-1);return}keys[k]=down;if(down){SFX.resume();if(k=='KeyM')SFX.toggle()}},
+    ptr(type,px,py){if(mode=='shop'){if(type!='down')return;SFX.resume();for(let i=0;i<4;i++)if(inB(UB(i),px,py))return buy(i);if(inB(GOB,px,py))startRun();return}if(type=='down')SFX.resume();if(type=='up'){if(matchMedia('(pointer:coarse)').matches)tx=null;return}tx=px},
     draw(c){c.save();if(shake)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
       const T0=d-DY;
       // soil bands
@@ -198,14 +220,16 @@ function drill(api){
       // HUD
       c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.roundRect(10,10,W-20,52,12);c.fill();
       c.fillStyle='#fff';c.font='24px "Russo One",sans-serif';c.textAlign='left';c.fillText(Math.max(0,Math.floor(d/10))+' m',22,44);
-      for(let i=0;i<3;i++){const hx=W-30-i*28,hy=30,on=i<hearts;c.fillStyle=on?'#ff3b50':'rgba(255,255,255,.18)';c.beginPath();c.moveTo(hx,hy+9);c.bezierCurveTo(hx-14,hy-1,hx-6,hy-13,hx,hy-4);c.bezierCurveTo(hx+6,hy-13,hx+14,hy-1,hx,hy+9);c.fill()}
-      c.fillStyle='rgba(255,255,255,.15)';c.fillRect(130,30,170,12);c.fillStyle=fuel>25?lg(c,130,0,300,0,[[0,'#3aaa3a'],[1,'#8aff6a']]):(Math.floor(t*5)%2?'#ff3b30':'#8a1a10');c.fillRect(130,30,170*fuel/100,12);c.fillStyle='#fff';c.font='10px "Russo One",sans-serif';c.fillText('FUEL',130,25);
+      for(let i=0;i<maxH;i++){const hx=W-30-(i%4)*22,hy=30+(i>>2)*24,on=i<hearts;c.fillStyle=on?'#ff3b50':'rgba(255,255,255,.18)';c.beginPath();c.moveTo(hx,hy+9);c.bezierCurveTo(hx-14,hy-1,hx-6,hy-13,hx,hy-4);c.bezierCurveTo(hx+6,hy-13,hx+14,hy-1,hx,hy+9);c.fill()}
+      c.fillStyle='rgba(255,255,255,.15)';c.fillRect(130,30,170,12);c.fillStyle=fuel>25?lg(c,130,0,300,0,[[0,'#3aaa3a'],[1,'#8aff6a']]):(Math.floor(t*5)%2?'#ff3b30':'#8a1a10');c.fillRect(130,30,170*Math.min(1,fuel/FMAX),12);c.fillStyle='#fff';c.font='10px "Russo One",sans-serif';c.fillText('FUEL',130,25);
+      if(mode=='play'){coinI(c,W-30,maxH>4?84:80,10);c.fillStyle='#ffd34a';c.font='16px "Russo One",sans-serif';c.textAlign='right';c.fillText(dcoins,W-44,maxH>4?90:86);c.textAlign='left'}
       let px_=316;for(const [on,ic,col,v] of [[magnet>0,'U','#ff4a5c',magnet/10],[shield,'◆','#5ad4ff',1],[turbo>0,'»','#ffd23a',turbo/5]]){if(!on)continue;c.fillStyle=col;c.font='bold 16px sans-serif';c.textAlign='center';c.fillText(ic,px_,44);c.fillRect(px_-9,50,18*v,3);px_+=24}
       if(banner){c.globalAlpha=Math.min(1,banner.l*2);c.textAlign='center';c.fillStyle='#fff';c.font='32px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=14;c.fillText(banner.t,W/2,H*.62);c.shadowBlur=0;if(banner.s){c.font='15px Outfit,sans-serif';c.fillStyle='#ffe0e0';c.fillText(banner.s,W/2,H*.62+28)}c.globalAlpha=1}
+      if(mode=='shop'){banner=null;drawShop(c)}
     }};
 }
 CRIMZO.add({id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['Drag / touch','Your drill follows your finger']]},
   name:'Drill Rush',cat:'Action',make:drill,blurb:'Dig as deep as you can through topsoil, clay, granite, crystal caves and magma. Dodge boulders and lava, grab gems and keep your fuel up.',
-  how:'Your drill digs down by itself and gets faster the deeper you go. Steer with ← / → (or A / D, or move the mouse; on a phone, touch and drag). Boulders, lava and bedrock walls cost a heart, so find the gap! Grab gems for points and green fuel cans so you don\'t run dry. Power-ups: Magnet pulls gems in, Shield blocks one hit, Turbo smashes through everything.',score:'Score',
+  how:'Your drill digs down by itself and gets faster the deeper you go. Steer with ← / → (or A / D, or move the mouse; on a phone, touch and drag). Boulders, lava and bedrock walls cost a heart, so find the gap! Grab gems for points and green fuel cans so you don\'t run dry. Power-ups: Magnet pulls gems in, Shield blocks one hit, Turbo smashes through everything. Every gem also gives coins: spend them in the Drill Workshop before each dig on a bigger fuel tank, an eco engine, armour and a start magnet.',score:'Score',
   art:()=>frame('drill',`<rect width="320" height="200" fill="#4a2c16"/><rect width="320" height="60" fill="#a8583a" y="80"/><rect width="320" height="60" fill="#3a3a46" y="140"/><path d="M160 0v120" stroke="#1a0c06" stroke-width="40"/>
     <rect x="142" y="70" width="36" height="50" rx="8" fill="#e11d2e"/><circle cx="160" cy="86" r="8" fill="#4a8aba" stroke="#ccc" stroke-width="2"/><path d="M144 120h32l-16 34z" fill="#d8dce8"/><circle cx="90" cy="160" r="22" fill="#6a645c"/><path d="M240 100l8-10 8 10-8 14z" fill="#ff2a4a"/><path d="M60 110l6-8 6 8-6 10z" fill="#ffd23a"/>`,'#7a5030','#2a0a08')});

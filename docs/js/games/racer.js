@@ -13,7 +13,7 @@ function racer(api){
   segs.forEach((s,i)=>{s.y1=i?segs[i-1].y:0;
     if(i%5==0)s.deco.push({k:'lamp',off:-1.32},{k:'lamp',off:1.32});
     if(i%60==30)s.deco.push({k:'sign',off:i%120==30?-1.9:1.9})});
-  const BR={x:10,y:H-96,w:108,h:86};
+  const BR={x:10,y:H-96,w:108,h:86},NBR={x:W-118,y:H-96,w:108,h:86};let nitro=1,nT=0;
   const mkc=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'));return cv};
   const SKY=[0,1].map(k=>mkc(960,200,(c)=>{let x=0;while(x<960){const bw=30+Math.random()*50,bh=(k?50:80)+Math.random()*(k?60:110);x+=bw+4;
     const g=c.createLinearGradient(0,200-bh,0,200);g.addColorStop(0,k?'#2c0a12':'#1f060c');g.addColorStop(1,k?'#14040a':'#0c0306');c.fillStyle=g;c.fillRect(x-bw,200-bh,bw,bh);
@@ -36,7 +36,7 @@ function racer(api){
     if(ok.length){const l=ok[rnd(ok.length)];cars.push({z,l,off:LANE[l],col:COLS[rnd(COLS.length)]})}};
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
-    reset(){pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=11000;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
+    reset(){nitro=1;nT=0;pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=11000;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
       for(let z=6500;z<DRAW*SEG;z+=(1600+Math.random()*1400)*DIFF.p(1.6,1,.75)){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
@@ -46,7 +46,8 @@ function racer(api){
       const off=false;
       if(keys.B||keys.PB)speed-=max*1.1*dt;else speed+=max*(off?-.1:.32)*dt;
       if(off)speed=Math.max(speed-max*.6*dt,Math.min(speed,max*.35));
-      speed=clamp(speed,0,max);const pct=speed/max;
+      if(nT>0){nT-=dt;nitro=Math.max(0,nitro-dt/2.6);speed+=max*.9*dt}else nitro=Math.min(1,nitro+dt/12);if(speed>max&&nT<=0)speed=Math.max(max,speed-max*.5*dt);
+      speed=clamp(speed,0,max*(nT>0||speed>max?1.35:1));const pct=Math.min(1.35,speed/max);
       pos=(pos+speed*dt)%LEN;
       const s=segAt(pos);
       if(keys.L)tx=Math.max(-LIM,tx-dt*2.6);if(keys.R)tx=Math.min(LIM,tx+dt*2.6);tx=clamp(tx,-LIM,LIM);hit=Math.max(0,hit-dt);spark=Math.max(0,spark-dt);
@@ -61,8 +62,9 @@ function racer(api){
       for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;ncoin++;pops.push({t:1.1,x:(o.off-px)*120});o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
       for(const q of pops)q.t-=dt;pops=pops.filter(q=>q.t>0);
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
-    key(k,down){if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down},
-    ptr(type,x,y){const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;return}if(!inB)tx=clamp((x/W-.5)*2.6,-LIM,LIM)},
+    fire(){if(nT>0||nitro<.3||crashT!==null)return;nT=nitro*2.6;SFX.noise(.9,.35,700,.6,2400);SFX.tone(160,.5,.18,'sawtooth',420)},
+    key(k,down){if(down&&(k=='KeyN'||k=='ShiftLeft'||k=='ShiftRight'||k=='ArrowUp'||k=='KeyW'))this.fire();if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down},
+    ptr(type,x,y){if(type=='down'&&x>NBR.x&&x<NBR.x+NBR.w&&y>NBR.y&&y<NBR.y+NBR.h){this.fire();return}const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;return}if(!inB)tx=clamp((x/W-.5)*2.6,-LIM,LIM)},
     draw(c){
       const pct=speed/max;
       c.save();if(shake)c.translate((Math.random()-.5)*6*shake,(Math.random()-.5)*6*shake);if(spinA){c.translate(W/2,H*.6);c.rotate(spinA*.35);c.scale(1.2,1.2);c.translate(-W/2,-H*.6)}
@@ -175,6 +177,9 @@ function racer(api){
       for(const sgn of[-1,1]){c.save();c.rotate(sgn*-.95);c.translate(0,-118);c.fillStyle='#3a0d16';c.beginPath();c.ellipse(0,0,19,15,0,0,7);c.fill();c.fillStyle='#5a1520';c.beginPath();c.ellipse(0,-6,15,7,0,0,7);c.fill();
         c.fillStyle='#2a0a10';c.beginPath();c.roundRect(-14,8,28,26,6);c.fill();c.restore()}
       c.restore();
+      // nitro: blue rush at the edges
+      if(nT>0){c.globalCompositeOperation='lighter';const gq=c.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.45,W*.7);gq.addColorStop(0,'rgba(40,120,255,0)');gq.addColorStop(1,'rgba(60,150,255,.35)');c.fillStyle=gq;c.fillRect(0,0,W,H);
+        c.strokeStyle='rgba(150,210,255,.35)';c.lineWidth=2;c.beginPath();const t=performance.now()/1000;for(let i=0;i<24;i++){const a=i*.9+t*.3,r0=120+((t*1600+i*71)%260);c.moveTo(W/2+Math.cos(a)*r0,H*.45+Math.sin(a)*r0*.6);c.lineTo(W/2+Math.cos(a)*(r0+70),H*.45+Math.sin(a)*(r0+70)*.6)}c.stroke();c.globalCompositeOperation='source-over'}
       // crash: cracked windscreen, flying glass, sparks and parts
       if(crack){c.strokeStyle='rgba(235,245,255,.75)';c.lineWidth=1.3;c.beginPath();for(const l of crack.l){l.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))}c.stroke();c.strokeStyle='rgba(235,245,255,.35)';c.beginPath();for(let r=1;r<4;r++){for(let i=0;i<crack.l.length;i++){const a=crack.l[i][r],b=crack.l[(i+1)%crack.l.length][r];c.moveTo(...a);c.lineTo(...b)}}c.stroke();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(crack.x,crack.y,14,0,7);c.fill()}
       for(const d of deb){c.save();c.translate(d.x,d.y);c.rotate(d.r);c.globalAlpha=Math.min(1,d.l);if(d.k=='spark'){c.globalCompositeOperation='lighter';c.fillStyle='#ffc860';c.fillRect(-d.sz*1.5,-1,d.sz*3,2)}else if(d.k=='glass'){c.fillStyle='rgba(210,235,255,.7)';c.beginPath();c.moveTo(0,-d.sz);c.lineTo(d.sz,d.sz*.6);c.lineTo(-d.sz*.7,d.sz*.4);c.fill()}else{c.fillStyle=d.col;c.fillRect(-d.sz,-d.sz*.6,d.sz*2,d.sz*1.2)}c.restore()}c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -183,13 +188,16 @@ function racer(api){
       const on=keys.B||keys.PB;c.fillStyle=on?'#e11d2e':'rgba(20,6,10,.85)';c.strokeStyle=on?'#fff':'#e11d2e';c.lineWidth=2;c.beginPath();c.roundRect(BR.x,BR.y,BR.w,BR.h,14);c.fill();c.stroke();
       c.fillStyle=on?'#fff':'#3a0d16';c.beginPath();c.roundRect(BR.x+30,BR.y+12,48,38,8);c.fill();c.strokeStyle=on?'#e11d2e':'#5a1520';c.lineWidth=3;for(let k=0;k<3;k++){c.beginPath();c.moveTo(BR.x+38,BR.y+21+k*10);c.lineTo(BR.x+70,BR.y+21+k*10);c.stroke()}
       c.fillStyle='#fff';c.font='15px "Russo One",sans-serif';c.textAlign='center';c.fillText('BRAKE',BR.x+BR.w/2,BR.y+72);c.textAlign='left';
+      {const b=NBR,on=nT>0,rd=nitro>=.3;c.fillStyle=on?'#1a5ad8':'rgba(8,10,24,.85)';c.strokeStyle=rd||on?'#8fd0ff':'rgba(90,150,255,.35)';c.lineWidth=2;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,14);c.fill();c.stroke();
+        c.fillStyle='rgba(90,160,255,.25)';c.beginPath();c.roundRect(b.x+10,b.y+58,b.w-20,10,5);c.fill();c.fillStyle='#8fe0ff';c.beginPath();c.roundRect(b.x+10,b.y+58,(b.w-20)*nitro,10,5);c.fill();
+        c.font='24px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('🔥',b.x+b.w/2,b.y+38);c.font='13px "Russo One",sans-serif';c.fillText(on?'BOOST!':'NITRO',b.x+b.w/2,b.y+82);c.textAlign='left'}
       c.save();c.textAlign='center';for(const q of pops){const k=1.1-q.t;c.globalAlpha=Math.min(1,q.t*2);c.font=`${30+k*14}px "Russo One",sans-serif`;c.lineWidth=6;c.strokeStyle='rgba(60,30,0,.8)';c.strokeText('+50',W/2+q.x,H*.42-k*70);c.fillStyle='#ffd23f';c.fillText('+50',W/2+q.x,H*.42-k*70)}
       c.globalAlpha=1;if(ncoin){c.textAlign='left';c.font='18px "Russo One",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('🪙 '+ncoin+'  (+'+ncoin*50+')',W*.61,H*.115);c.fillStyle='#ffd23f';c.fillText('🪙 '+ncoin+'  (+'+ncoin*50+')',W*.61,H*.115)}c.restore();
     }
   };
 }
 
-CRIMZO.add({id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['↓ / Space','Brake']],touch:[['◀ ▶ or slide your finger','Steer'],['BRAKE','Slow down']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
+CRIMZO.add({id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['N / Shift / ↑','Nitro boost'],['↓ / Space','Brake']],touch:[['◀ ▶ or slide your finger','Steer'],['🔥 NITRO (bottom right)','Speed boost'],['BRAKE','Slow down']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
   blurb:'Car racing from the driver\'s seat. Speed down a midnight highway full of curves, hills and traffic.',
   how:'Steer with the mouse, your finger or the arrow keys. Hold the BRAKE button (or Down / Space) to slow down. Stay on the road to keep your speed, dodge cars and grab gold coins for 50 points.',score:'Score',
   art:()=>frame('racer',

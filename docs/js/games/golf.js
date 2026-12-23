@@ -12,7 +12,7 @@ function golf(api){
   for(const c of CLUBS){if(c.putt){c.v0=Math.sqrt(2*FR.green*c.max);continue}let a=5,b=150;for(let i=0;i<40;i++){const m=(a+b)/2;if(carry(m,c.ang)<c.max)a=m;else b=m}c.v0=(a+b)/2}
 
   // ---------- the course ----------
-  const HOLES=[
+  let HOLES=[
     {par:3,len:140,dx:-6,bend:0,bunk:[[12,136,8,4],[-17,146,7,4]],water:[]},
     {par:4,len:300,dx:32,bend:30,bunk:[[34,205,10,5],[22,312,7,4],[44,298,6,4]],water:[]},
     {par:4,len:280,dx:-22,bend:-40,bunk:[[-34,286,7,4]],water:[[-6,175,28,12]]},
@@ -42,11 +42,29 @@ function golf(api){
   const TREE=[0,1,2].map(v=>mk(160,220,(c)=>{c.fillStyle=lg(c,70,140,90,220,[[0,'#6a4424'],[1,'#3a2410']]);c.fillRect(72,128,16,92);
     const cols=v==2?['#1f5a30','#357a40','#4e9a52']:v==1?['#2a6a24','#418a30','#62aa40']:['#245e2a','#3a8236','#5aa64a'];
     for(let i=0;i<16;i++){const x=80+(Math.random()-.5)*(v==2?56:104),y=(v==2?34:56)+Math.random()*(v==2?112:84),r=v==2?20+Math.random()*14:24+Math.random()*22;c.fillStyle=rg(c,x-r*.35,y-r*.45,2,r,[[0,cols[2]],[.55,cols[1]],[1,cols[0]]]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}));
+  const CACT=[0,1,2].map(v=>mk(160,220,c=>{const gC=lg(c,60,0,100,0,[[0,'#4a8a3a'],[.5,'#6aaa4a'],[1,'#3a7030']]);c.fillStyle=gC;c.beginPath();c.roundRect(66,30+v*10,28,190-v*10,14);c.fill();c.beginPath();c.roundRect(28,90,22,64,11);c.fill();c.fillRect(30,140,40,14);if(v!=1){c.beginPath();c.roundRect(110,70,22,72,11);c.fill();c.fillRect(90,128,30,14)}}));
+  const TINT=(arr,f)=>arr.map(t=>mk(t.width,t.height,c=>{c.drawImage(t,0,0);c.globalCompositeOperation='source-atop';f(c,t.width,t.height)}));
+  const TREES_SNOW=TINT(TREE,(c,w,h)=>{c.fillStyle='rgba(225,235,248,.28)';c.fillRect(0,0,w,h);for(let k=0;k<26;k++){const x=20+Math.random()*(w-40),y=20+Math.random()*h*.5,r=6+Math.random()*9;c.fillStyle=rg(c,x,y-r*.3,1,r,[[0,'rgba(255,255,255,.95)'],[1,'rgba(240,246,252,0)']]);c.beginPath();c.ellipse(x,y,r*1.3,r*.7,0,0,TAU);c.fill()}});
+  const TREES_DUSK=TINT(TREE,(c,w,h)=>{c.fillStyle='rgba(40,20,50,.45)';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,140,90,.18)';c.fillRect(0,0,w*.5,h)});
+  const TSET=()=>[TREE,CACT,TREES_SNOW,TREES_DUSK][PAL.tree];
   const GRASS=mk(128,128,(c)=>{for(let i=0;i<900;i++){const x=Math.random()*128,y=Math.random()*128,l=2+Math.random()*4,v=Math.random();c.strokeStyle=v<.5?`rgba(20,60,10,${.18+Math.random()*.2})`:`rgba(210,255,160,${.1+Math.random()*.14})`;c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*2,y-l);c.stroke()}});
   let GPAT=null;
   const CLOUD=mk(200,80,(c)=>{for(let i=0;i<12;i++){const x=30+Math.random()*140,y=40+Math.random()*20-(Math.abs(x-100)<40?10:0),r=14+Math.random()*16;c.fillStyle=rg(c,x-r*.3,y-r*.4,1,r,[[0,'rgba(255,255,255,.95)'],[1,'rgba(255,255,255,0)']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}});
   const CL=[...Array(9)].map((_,i)=>({a:i/9*TAU+R(),e:.12+R()*.16,s:.8+R()*.8}));
-  const SKY_T=[64,136,222],SKY_B=[196,226,250],HAZE=[200,222,236];
+  let SKY_T=[64,136,222],SKY_B=[196,226,250],HAZE=[200,222,236];
+  // ---------- courses: each has its own 9 holes and colours ----------
+  const LINKS=HOLES;
+  const gen=(sd,water,sand)=>{let q=sd;const r=()=>(q=(q*16807)%2147483647)/2147483647,pars=[4,3,5,4,3,4,5,3,4];return pars.map((par,i)=>{const len=par==3?130+r()*60|0:par==4?270+r()*95|0:440+r()*70|0,dx=(r()-.5)*90|0,bend=par==3?0:(r()-.5)*110|0;
+      const bunk=[],wat=[];const nb=1+(r()*sand|0);for(let k=0;k<nb;k++){const near=k%2==0,z=near?len+(r()-.5)*16:len*(.55+r()*.2),x=(near?dx:bend*.6+dx*.3)+(r()<.5?-1:1)*(near?14+r()*6:18+r()*10);bunk.push([x|0,z|0,6+r()*7|0,4+r()*2|0])}
+      if(r()<water){const z=par==3?len*.55:len*(.45+r()*.3),x=(par==3?dx*.5:bend*.5+dx*.25)+(r()-.5)*30,rx=par==3?30+r()*12:14+r()*16,rz=par==3?20+r()*8:10+r()*20;if(Math.hypot(x-dx,z-len)>rz+26)wat.push([x|0,z|0,rx|0,rz|0])}
+      return{par,len,dx,bend,bunk,water:wat}})};
+  const COURSES=[
+    {name:'Crimzo Links',sub:'Green parkland · lakes',holes:LINKS,pal:{sky:[[64,136,222],[196,226,250]],haze:[200,222,236],hills:[[150,176,196],[92,128,96],[60,100,58]],g0:[70,120,52],g1:'#4a8a38',g2:'#3c7a2c',rough:[78,138,58],fw:[[104,172,72],[92,160,64]],tee:[110,178,80],bk:[70,120,50],sand:[[226,206,152],[238,222,176]],wb:[64,104,52],wat:[[46,110,170],[70,140,200]],fr:[96,168,70],grn:[[120,196,88],[132,206,98]],ga:.75,tree:0}},
+    {name:'Desert Canyon',sub:'Dry and windy · huge bunkers',holes:gen(4242,.35,4),pal:{sky:[[58,122,208],[246,214,168]],haze:[238,214,180],hills:[[214,160,110],[190,128,86],[160,104,68]],g0:[196,158,104],g1:'#c49a62',g2:'#b08852',rough:[192,156,104],fw:[[156,172,86],[146,162,78]],tee:[150,170,88],bk:[176,140,92],sand:[[236,208,156],[246,222,178]],wb:[150,150,90],wat:[[40,150,190],[70,180,215]],fr:[134,170,82],grn:[[118,184,88],[130,196,98]],ga:.4,tree:1}},
+    {name:'Frost Valley',sub:'Snowy mountains · icy lakes',holes:gen(9191,.7,3),pal:{sky:[[120,140,170],[224,232,242]],haze:[226,232,240],hills:[[236,242,250],[200,212,226],[160,176,194]],g0:[226,232,240],g1:'#dfe6ee',g2:'#d2dbe6',rough:[228,234,242],fw:[[138,180,140],[128,170,130]],tee:[140,184,142],bk:[208,218,230],sand:[[244,248,252],[255,255,255]],wb:[190,206,222],wat:[[150,196,228],[186,220,242]],fr:[126,176,130],grn:[[126,190,128],[140,202,140]],ga:.25,tree:2,snow:1}},
+    {name:'Twilight Bay',sub:'Sunset by the sea · tricky water',holes:gen(5577,.9,3),pal:{sky:[[52,34,110],[255,158,108]],haze:[232,160,130],hills:[[150,96,130],[90,62,100],[56,46,72]],g0:[60,96,60],g1:'#3e6e3c',g2:'#325c32',rough:[64,112,60],fw:[[92,150,70],[82,138,62]],tee:[96,152,72],bk:[60,100,52],sand:[[222,190,150],[234,206,168]],wb:[56,90,60],wat:[[60,90,170],[110,120,200]],fr:[84,144,66],grn:[[104,172,82],[116,184,92]],ga:.6,tree:3,dusk:1}}];
+  let CI=+store.get('golf-course',0)||0,PAL=COURSES[0].pal,pickSel=CI;
+  const setCourse=i=>{CI=i;const C0=COURSES[i];HOLES=C0.holes;PAL=C0.pal;SKY_T=PAL.sky[0];SKY_B=PAL.sky[1];HAZE=PAL.haze;GPAT=null};
 
   // ---------- 3D helpers ----------
   let F=560,ex=0,ey=2,ez=-6,yaw=0,pit=0,ch=1,sh=0,cp=1,sp=0,HY=210,C;
@@ -145,23 +163,23 @@ function golf(api){
     const ang=x=>yaw+Math.atan((x-W/2)/F);
     {const sa=.6-yaw,sx=W/2+F*Math.tan(Math.atan2(Math.sin(sa),Math.cos(sa))),sy=yh-F*.45;if(Math.cos(.6-yaw)>.2){const sg=rg(c,sx,sy,0,140,[[0,'rgba(255,253,235,1)'],[.08,'rgba(255,248,210,.9)'],[.3,'rgba(255,240,200,.25)'],[1,'rgba(255,240,200,0)']]);c.fillStyle=sg;c.fillRect(sx-140,sy-140,280,280)}}
     for(const cl of CL){const da=Math.atan2(Math.sin(cl.a+T*.004-yaw),Math.cos(cl.a+T*.004-yaw));if(Math.abs(da)>1)continue;const x=W/2+F*Math.tan(da),y=yh-F*Math.tan(cl.e),w=180*cl.s;c.globalAlpha=.85;c.drawImage(CLOUD,x-w/2,y-w*.2,w,w*.4)}c.globalAlpha=1;
-    for(const [k,col,amp,off] of [[0,[150,176,196],.05,0],[1,[92,128,96],.032,3],[2,[60,100,58],.02,7]]){c.fillStyle=rgb(col);c.beginPath();c.moveTo(0,yh+2);for(let x=0;x<=W;x+=8){const a=ang(x)+off,e=amp*(.55+.3*Math.sin(a*3+k)+.2*Math.sin(a*7.3+k*2)+.1*Math.sin(a*17+k))+(k==2?.006*Math.abs(Math.sin(a*60)):0);c.lineTo(x,yh-F*Math.tan(e))}c.lineTo(W,yh+2);c.fill()}
+    for(const [k,col,amp,off] of [[0,PAL.hills[0],.05,0],[1,PAL.hills[1],.032,3],[2,PAL.hills[2],.02,7]]){c.fillStyle=rgb(col);c.beginPath();c.moveTo(0,yh+2);for(let x=0;x<=W;x+=8){const a=ang(x)+off,e=amp*(.55+.3*Math.sin(a*3+k)+.2*Math.sin(a*7.3+k*2)+.1*Math.sin(a*17+k))+(k==2?.006*Math.abs(Math.sin(a*60)):0);c.lineTo(x,yh-F*Math.tan(e))}c.lineTo(W,yh+2);c.fill()}
     // ground
-    g=lg(c,0,yh,0,H,[[0,rgb(mix([70,120,52],HAZE,.6))],[.2,'#4a8a38'],[1,'#3c7a2c']]);c.fillStyle=g;c.fillRect(0,yh,W,H-yh+1);
+    g=lg(c,0,yh,0,H,[[0,rgb(mix(PAL.g0,HAZE,.6))],[.2,PAL.g1],[1,PAL.g2]]);c.fillStyle=g;c.fillRect(0,yh,W,H-yh+1);
     const N=path.length;const edge=w=>{const L=[],Rr=[];for(let k=0;k<N;k++){const a=path[Math.max(0,k-1)],b=path[Math.min(N-1,k+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=dz/l,nz=-dx/l;L.push([path[k][0]-nx*w/2,path[k][1]-nz*w/2]);Rr.push([path[k][0]+nx*w/2,path[k][1]+nz*w/2])}return[L,Rr]};
     const [L1,R1]=edge(FW+8),[L2,R2]=edge(FW);
-    for(let k=1;k<N;k++){if(path[k][1]<fz0-6)continue;const d=camDist(path[k][0],path[k][1]);gpoly([L1[k-1],R1[k-1],R1[k],L1[k]],[78,138,58],d)}
-    for(let k=1;k<N;k++){if(path[k][1]<fz0)continue;const d=camDist(path[k][0],path[k][1]);gpoly([L2[k-1],R2[k-1],R2[k],L2[k]],k%2?[104,172,72]:[92,160,64],d)}
-    gpoly([[-5,-4],[5,-4],[5,4],[-5,4]],[110,178,80],camDist(0,0));
-    for(const [bx,bz,rx,rz] of hole.bunk){const d=camDist(bx,bz);gpoly(ell(bx,bz,rx+.8,rz+.8),[70,120,50],d);gpoly(ell(bx,bz,rx,rz),[226,206,152],d);gpoly(ell(bx-rx*.15,bz-rz*.1,rx*.7,rz*.6),[238,222,176],d)}
-    for(const [wx,wz,rx,rz] of hole.water){const d=camDist(wx,wz);gpoly(ell(wx,wz,rx+1.2,rz+1.2,36),[64,104,52],d);gpoly(ell(wx,wz,rx,rz,36),[46,110,170],d);gpoly(ell(wx,wz-rz*.15,rx*.8,rz*.65,36),[70,140,200],d);
+    for(let k=1;k<N;k++){if(path[k][1]<fz0-6)continue;const d=camDist(path[k][0],path[k][1]);gpoly([L1[k-1],R1[k-1],R1[k],L1[k]],PAL.rough,d)}
+    for(let k=1;k<N;k++){if(path[k][1]<fz0)continue;const d=camDist(path[k][0],path[k][1]);gpoly([L2[k-1],R2[k-1],R2[k],L2[k]],k%2?PAL.fw[0]:PAL.fw[1],d)}
+    gpoly([[-5,-4],[5,-4],[5,4],[-5,4]],PAL.tee,camDist(0,0));
+    for(const [bx,bz,rx,rz] of hole.bunk){const d=camDist(bx,bz);gpoly(ell(bx,bz,rx+.8,rz+.8),PAL.bk,d);gpoly(ell(bx,bz,rx,rz),PAL.sand[0],d);gpoly(ell(bx-rx*.15,bz-rz*.1,rx*.7,rz*.6),PAL.sand[1],d)}
+    for(const [wx,wz,rx,rz] of hole.water){const d=camDist(wx,wz);gpoly(ell(wx,wz,rx+1.2,rz+1.2,36),PAL.wb,d);gpoly(ell(wx,wz,rx,rz,36),PAL.wat[0],d);gpoly(ell(wx,wz-rz*.15,rx*.8,rz*.65,36),PAL.wat[1],d);
       c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;for(let i=0;i<5;i++){const a=(i*1.7+T*.3)%TAU,px=wx+Math.cos(a)*rx*.5,pz=wz+Math.sin(a*1.3)*rz*.5,r0=cam(px-2,0,pz),r1=cam(px+2,0,pz);if(r0[2]>1&&r1[2]>1){const p0=scr(r0),p1=scr(r1);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()}}}
-    {const d=camDist(gc[0],gc[1]);gpoly(ell(gc[0],gc[1],GR+3,GR+3,40),[96,168,70],d);const q=ell(gc[0],gc[1],GR,GR,40).map(p=>cam(p[0],0,p[1]));
-      if(q.some(r=>r[2]>.4)&&pathQ(q)){c.save();c.fillStyle=haze([120,196,88],d);c.fill();c.clip();for(let k=-GR;k<GR;k+=3)if(((k/3)|0)%2==0)gpoly([[gc[0]-GR,gc[1]+k],[gc[0]+GR,gc[1]+k],[gc[0]+GR,gc[1]+k+1.5],[gc[0]-GR,gc[1]+k+1.5]],[132,206,98],d);c.restore()}
+    {const d=camDist(gc[0],gc[1]);gpoly(ell(gc[0],gc[1],GR+3,GR+3,40),PAL.fr,d);const q=ell(gc[0],gc[1],GR,GR,40).map(p=>cam(p[0],0,p[1]));
+      if(q.some(r=>r[2]>.4)&&pathQ(q)){c.save();c.fillStyle=haze(PAL.grn[0],d);c.fill();c.clip();for(let k=-GR;k<GR;k+=3)if(((k/3)|0)%2==0)gpoly([[gc[0]-GR,gc[1]+k],[gc[0]+GR,gc[1]+k],[gc[0]+GR,gc[1]+k+1.5],[gc[0]-GR,gc[1]+k+1.5]],PAL.grn[1],d);c.restore()}
       const cr=cam(gc[0],0,gc[1]);if(cr[2]>.5){const p=scr(cr),rx=Math.max(1.5,.17*F/cr[2]),ry=Math.max(.8,rx*Math.max(.12,Math.abs(sp)+ey/Math.max(1,cr[2])));c.fillStyle='#f2f2f2';c.beginPath();c.ellipse(p[0],p[1],rx*1.12,ry*1.12,0,0,TAU);c.fill();c.fillStyle='#0b120b';c.beginPath();c.ellipse(p[0],p[1],rx,ry,0,0,TAU);c.fill()}}
     // grass texture over all ground (fine blades near the camera, fading into the distance)
-    {if(!GPAT)GPAT=c.createPattern(GRASS,'repeat');const top=Math.max(0,yh+6);c.save();c.globalAlpha=.75;c.fillStyle=GPAT;c.fillRect(0,top+(H-top)*.25,W,H);c.globalAlpha=.35;c.fillRect(0,top,W,(H-top)*.25);c.restore();
-      const hz=lg(c,0,yh-2,0,yh+40,[[0,'rgba(200,222,236,.7)'],[1,'rgba(200,222,236,0)']]);c.fillStyle=hz;c.fillRect(0,yh-2,W,42)}
+    {if(!GPAT)GPAT=c.createPattern(GRASS,'repeat');const top=Math.max(0,yh+6);c.save();c.globalAlpha=PAL.ga;c.fillStyle=GPAT;c.fillRect(0,top+(H-top)*.25,W,H);c.globalAlpha=PAL.ga*.45;c.fillRect(0,top,W,(H-top)*.25);c.restore();
+      const hz=lg(c,0,yh-2,0,yh+40,[[0,`rgba(${HAZE},.7)`],[1,`rgba(${HAZE},0)`]]);c.fillStyle=hz;c.fillRect(0,yh-2,W,42)}
     // tee markers
     for(const sx of [-3.2,3.2]){const r=cam(sx,.12,1.2);if(r[2]>.5){const p=scr(r),rr=Math.max(1.5,.13*F/r[2]);const tg=c.createRadialGradient(p[0]-rr*.3,p[1]-rr*.3,0,p[0],p[1],rr);tg.addColorStop(0,'#ff6a78');tg.addColorStop(1,'#8e0e1a');c.fillStyle=tg;c.beginPath();c.arc(p[0],p[1],rr,0,TAU);c.fill()}}
     // aim line
@@ -171,7 +189,7 @@ function golf(api){
     const gp=golferPos();if(gp)list.push({k:'g',d:camDist(gp[0],gp[1])+.3});list.push({k:'b',d:camDist(ball.x,ball.z)});
     list.sort((a,b)=>b.d-a.d);
     for(const o of list){if(o.k=='t'){const tr=o.o,r=cam(tr.x,0,tr.z);if(r[2]<1||o.d>1400)continue;const p=scr(r),h=tr.h*F/r[2],w=h*.75;if(p[0]<-w||p[0]>W+w)continue;
-        c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(p[0]+w*.25,p[1],w*.5,Math.max(1,w*.12),0,0,TAU);c.fill();c.globalAlpha=1-clamp((o.d-300)/1100,0,.6);c.drawImage(TREE[tr.v],p[0]-w/2,p[1]-h,w,h);c.globalAlpha=1}
+        c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(p[0]+w*.25,p[1],w*.5,Math.max(1,w*.12),0,0,TAU);c.fill();c.globalAlpha=1-clamp((o.d-300)/1100,0,.6);c.drawImage(TSET()[tr.v],p[0]-w/2,p[1]-h,w,h);c.globalAlpha=1}
       else if(o.k=='f'){const r0=cam(gc[0],0,gc[1]),r1=cam(gc[0],2.4,gc[1]);if(r0[2]<.5)continue;const p0=scr(r0),p1=scr(r1),wv=Math.sin(T*6)*.12,wd=Math.atan2(wind[0],wind[1])||0,fx=gc[0]+Math.sin(wd)*.6,fz=gc[1]+Math.cos(wd)*.6,r2=cam(fx,2.25+wv*.3,fz),r3=cam(gc[0],2.05,gc[1]);
         c.strokeStyle='#f4f4f4';c.lineWidth=Math.max(1,.04*F/r0[2]);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();if(r2[2]>.5&&r3[2]>.5){const p2=scr(r2),p3=scr(r3);c.fillStyle='#e11d2e';c.beginPath();c.moveTo(p1[0],p1[1]);c.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2+wv*8,p2[0],p2[1]);c.lineTo(p3[0],p3[1]);c.closePath();c.fill()}
         if(o.d>60){c.fillStyle='rgba(255,40,60,.85)';c.font='bold 11px Outfit,sans-serif';c.textAlign='center';c.fillText('▼ '+Math.round(toPin())+' m',p1[0],p1[1]-8)}}
@@ -206,11 +224,26 @@ function golf(api){
     if(msg&&msg.t>0){c.globalAlpha=Math.min(1,msg.t*2);c.textAlign='center';c.font='34px "Russo One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(msg.text,W/2,130);c.fillStyle=msg.col;c.fillText(msg.text,W/2,130);
       if(msg.sub){c.font='15px Outfit,sans-serif';c.lineWidth=4;c.strokeText(msg.sub,W/2,156);c.fillStyle='#fff';c.fillText(msg.sub,W/2,156)}c.globalAlpha=1}
     c.textAlign='left'};
+  const weather=c=>{if(PAL.snow){c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<110;i++){const z=1+(i%3),y=((i*97.3)%H+T*(30+z*18))%(H+10)-5,x=((i*211.7)%W+Math.sin(T+i)*12*z+W)%W;c.globalAlpha=.4+z*.15;c.beginPath();c.arc(x,y,.7+z*.6,0,TAU);c.fill()}c.globalAlpha=1}
+    if(PAL.dusk){c.save();c.globalCompositeOperation='soft-light';c.fillStyle=lg(c,0,0,0,H,[[0,'rgba(255,140,90,.35)'],[1,'rgba(40,20,80,.35)']]);c.fillRect(0,0,W,H);c.restore()}};
+  const PK=i=>({x:22+i*192,y:112,w:180,h:210}),PLAYB={x:W/2-120,y:350,w:240,h:56};
+  const drawPick=c=>{c.fillStyle='rgba(6,3,5,.62)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font='30px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=18;c.fillText('CHOOSE A COURSE',W/2,62);c.shadowBlur=0;
+    c.font='13px Outfit,sans-serif';c.fillStyle='#e0c4c9';c.fillText('Each course has 9 new holes · tap a course, then PLAY',W/2,88);
+    COURSES.forEach((co,i)=>{const b=PK(i),on=i==pickSel,P2=co.pal;c.fillStyle=on?'rgba(60,10,18,.94)':'rgba(16,6,9,.88)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,16);c.fill();c.strokeStyle=on?'#ff4757':'rgba(225,29,46,.4)';c.lineWidth=on?3:1.5;c.stroke();
+      c.save();c.beginPath();c.roundRect(b.x+10,b.y+10,b.w-20,110,12);c.clip();c.fillStyle=lg(c,0,b.y+10,0,b.y+70,[[0,rgb(P2.sky[0])],[1,rgb(P2.sky[1])]]);c.fillRect(b.x,b.y,b.w,70);c.fillStyle=rgb(P2.hills[1]);c.beginPath();c.moveTo(b.x,b.y+72);for(let k=0;k<=10;k++)c.lineTo(b.x+k*b.w/10,b.y+60-Math.sin(k*1.3+i)*10);c.lineTo(b.x+b.w,b.y+80);c.lineTo(b.x,b.y+80);c.fill();
+      c.fillStyle=P2.g1;c.fillRect(b.x,b.y+70,b.w,60);c.fillStyle=rgb(P2.fw[0]);c.beginPath();c.moveTo(b.x+b.w/2-8,b.y+72);c.lineTo(b.x+b.w/2+8,b.y+72);c.lineTo(b.x+b.w/2+50,b.y+122);c.lineTo(b.x+b.w/2-50,b.y+122);c.fill();
+      c.fillStyle=rgb(P2.grn[1]);c.beginPath();c.ellipse(b.x+b.w/2,b.y+76,18,4,0,0,TAU);c.fill();c.fillStyle='#e11d2e';c.fillRect(b.x+b.w/2,b.y+60,2,16);c.fillRect(b.x+b.w/2+2,b.y+60,8,5);
+      if(co.holes.some(h=>h.water.length)){c.fillStyle=rgb(P2.wat[0]);c.beginPath();c.ellipse(b.x+40,b.y+100,22,6,0,0,TAU);c.fill()}c.fillStyle=rgb(P2.sand[0]);c.beginPath();c.ellipse(b.x+b.w-46,b.y+92,14,4,0,0,TAU);c.fill();
+      if(P2.snow){c.fillStyle='#fff';for(let k=0;k<26;k++){c.beginPath();c.arc(b.x+14+(k*37)%(b.w-28),b.y+14+(k*53)%100,1.4,0,TAU);c.fill()}}c.restore();
+      c.fillStyle='#fff';c.font='16px "Russo One",sans-serif';c.fillText(co.name,b.x+b.w/2,b.y+146);c.font='11px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText(co.sub,b.x+b.w/2,b.y+164);
+      const par=co.holes.reduce((a,h)=>a+h.par,0),best=store.get('golf-best-'+i,0);c.fillStyle='#ffd34a';c.font='bold 12px Outfit,sans-serif';c.fillText('9 holes · par '+par,b.x+b.w/2,b.y+184);if(best){c.fillStyle='#6cff9a';c.fillText('Best: '+best+' strokes',b.x+b.w/2,b.y+200)}});
+    const b=PLAYB;c.fillStyle=lg(c,0,b.y,0,b.y+b.h,[[0,'#ff4a5c'],[1,'#b3101f']]);c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,28);c.fill();c.fillStyle='#fff';c.font='22px "Russo One",sans-serif';c.fillText('PLAY ›',b.x+b.w/2,b.y+37);
+    c.font='12px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText('← → choose · Enter to play',W/2,430);c.textAlign='left'};
   const mapD=(c,x,y,w,h)=>{box(c,x,y,w,h,.55);c.save();c.beginPath();c.roundRect(x,y,w,h,10);c.clip();const L=hole.len+50,xs=[...path.map(p=>p[0]),gc[0]],mnx=Math.min(...xs)-40,mxx=Math.max(...xs)+40,k=Math.min((w-12)/(mxx-mnx),(h-12)/(L+30)),cx=x+w/2-((mnx+mxx)/2)*k,P=(px,pz)=>[cx+px*k,y+h-8-(pz+20)*k];
-    c.fillStyle='#3c7a2c';c.fillRect(x,y,w,h);c.strokeStyle='#6cb04a';c.lineWidth=FW*k;c.lineCap='round';c.beginPath();path.forEach((p,i)=>{if(p[1]<fz0)return;const q=P(p[0],p[1]);c.lineTo(q[0],q[1])});c.stroke();
-    for(const [bx,bz,rx,rz] of hole.bunk){const q=P(bx,bz);c.fillStyle='#e2ce98';c.beginPath();c.ellipse(q[0],q[1],rx*k,rz*k,0,0,TAU);c.fill()}
-    for(const [wx,wz,rx,rz] of hole.water){const q=P(wx,wz);c.fillStyle='#3a8ad0';c.beginPath();c.ellipse(q[0],q[1],rx*k,rz*k,0,0,TAU);c.fill()}
-    let q=P(gc[0],gc[1]);c.fillStyle='#8ee06a';c.beginPath();c.arc(q[0],q[1],GR*k,0,TAU);c.fill();c.fillStyle='#e11d2e';c.fillRect(q[0]-1,q[1]-7,2,7);c.fillRect(q[0],q[1]-7,5,3);
+    c.fillStyle=PAL.g2;c.fillRect(x,y,w,h);c.strokeStyle=rgb(PAL.fw[0]);c.lineWidth=FW*k;c.lineCap='round';c.beginPath();path.forEach((p,i)=>{if(p[1]<fz0)return;const q=P(p[0],p[1]);c.lineTo(q[0],q[1])});c.stroke();
+    for(const [bx,bz,rx,rz] of hole.bunk){const q=P(bx,bz);c.fillStyle=rgb(PAL.sand[0]);c.beginPath();c.ellipse(q[0],q[1],rx*k,rz*k,0,0,TAU);c.fill()}
+    for(const [wx,wz,rx,rz] of hole.water){const q=P(wx,wz);c.fillStyle=rgb(PAL.wat[0]);c.beginPath();c.ellipse(q[0],q[1],rx*k,rz*k,0,0,TAU);c.fill()}
+    let q=P(gc[0],gc[1]);c.fillStyle=rgb(PAL.grn[1]);c.beginPath();c.arc(q[0],q[1],GR*k,0,TAU);c.fill();c.fillStyle='#e11d2e';c.fillRect(q[0]-1,q[1]-7,2,7);c.fillRect(q[0],q[1]-7,5,3);
     const b=P(ball.x,ball.z);if(state=='aim'){const cl=CLUBS[club],e=P(ball.x+Math.sin(aim)*cl.max,ball.z+Math.cos(aim)*cl.max);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(e[0],e[1]);c.stroke();c.setLineDash([])}
     c.fillStyle='#fff';c.beginPath();c.arc(b[0],b[1],3,0,TAU);c.fill();c.restore();c.fillStyle='#ccc';c.font='9px Outfit,sans-serif';c.textAlign='center';c.fillText('line = full power',x+w/2,y+h-2)};
 
@@ -223,10 +256,12 @@ function golf(api){
     [ex,ey,ez]=camP;const dx=camL[0]-ex,dy=camL[1]-ey,dz=camL[2]-ez;yaw=Math.atan2(dx,dz);pit=Math.atan2(dy,Math.hypot(dx,dz))};
 
   let T=0;
-  const nextHole=()=>{if(HI>=8){state='over';api.end('Round over: '+total+' strokes ('+(rel==0?'even par':(rel>0?'+':'')+rel)+')');return}startHole(HI+1)};
+  const play=()=>{store.set('golf-course',pickSel);setCourse(pickSel);total=0;rel=0;startHole(0);say(COURSES[CI].name.toUpperCase(),'Hole 1 · par '+hole.par,'#ffd34a',2.2);SFX.tone(660,.12,.15,'sine',990)};
+  const nextHole=()=>{if(HI>=8){state='over';{const k='golf-best-'+CI,b=store.get(k,0);if(!b||total<b)store.set(k,total)}api.end(COURSES[CI].name+' · Round over: '+total+' strokes ('+(rel==0?'even par':(rel>0?'+':'')+rel)+')');return}startHole(HI+1)};
   return{w:W,h:H,
-    reset(){total=0;rel=0;parts=[];keys={};btn=null;drag=null;lastP=null;shotStart=null;T=0;startHole(0);SFX.resume()},
+    reset(){total=0;rel=0;parts=[];keys={};btn=null;drag=null;lastP=null;shotStart=null;T=0;pickSel=CI;setCourse(CI);startHole(0);state='pick';SFX.resume()},
     step(dt){T+=dt;t+=dt;if(msg)msg.t-=dt;for(const q of parts){q.vy-=G*dt;q.x+=q.vx*dt;q.y=Math.max(0,q.y+q.vy*dt);q.z+=q.vz*dt;q.t-=dt}parts=parts.filter(q=>q.t>0);
+      if(state=='pick'){yaw+=0;return}
       if(state=='aim'){const ar=(keys.ArrowLeft||keys.KeyA||btn=='left'?-1:0)+(keys.ArrowRight||keys.KeyD||btn=='right'?1:0);aim+=ar*dt*(CLUBS[club].putt?.35:.5);
         const hold=keys.Space||btn=='swing'||btn=='mouse';if(hold){pw+=pdir*dt/1.5;if(pw>=1){pw=1;pdir=-1}if(pw<=0&&pdir<0){pw=0;pdir=1}swing.ph='back';swing.b=CLUBS[club].putt?pw*.35:Math.min(1,pw*1.05)}else if(pw>0){swing={ph:'down',t:0,b:swing.b,p:pw,aim};state='swing'}}
       else if(state=='swing'){swing.t+=dt;if(swing.ph=='down'&&swing.t>=.24){pw=swing.p;hit();swing.ph='thru';swing.t=0}}
@@ -235,15 +270,16 @@ function golf(api){
       else if(state=='holed'){if(t>3.2)nextHole()}
       if(state=='aim'||state=='rest'||state=='fly'||state=='holed'||state=='swing')updCam(dt);
       if(state=='aim'&&stroke>=10){say('PICKED UP','10 strokes is the most per hole','#ffc857',2);stroke=10;finishHole()}},
-    key(k,down){keys[k]=down;if(down&&state=='aim'&&pw==0){if(k=='ArrowUp'){club=(club+CLUBS.length-1)%CLUBS.length;SFX.tone(600,.04,.1)}if(k=='ArrowDown'){club=(club+1)%CLUBS.length;SFX.tone(500,.04,.1)}}},
+    key(k,down){keys[k]=down;if(state=='pick'){if(!down)return;if(k=='ArrowLeft'||k=='ArrowRight'){pickSel=(pickSel+(k=='ArrowLeft'?3:1))%4;setCourse(pickSel);startHole(0);state='pick';SFX.tone(600,.05,.1)}if(/^Digit[1-4]$/.test(k)){pickSel=+k.slice(5)-1;setCourse(pickSel);startHole(0);state='pick'}if(k=='Enter'||k=='Space'){keys.Space=false;play()}return}if(down&&state=='aim'&&pw==0){if(k=='ArrowUp'){club=(club+CLUBS.length-1)%CLUBS.length;SFX.tone(600,.04,.1)}if(k=='ArrowDown'){club=(club+1)%CLUBS.length;SFX.tone(500,.04,.1)}}},
     ptr(type,x,y){const inb=b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+      if(state=='pick'){if(type!='down')return;SFX.resume();for(let i=0;i<4;i++)if(inb(PK(i))){if(pickSel==i)play();else{pickSel=i;setCourse(i);startHole(0);state='pick';SFX.tone(600,.05,.1)}return}if(inb(PLAYB))play();return}
       if(type=='down'){SFX.resume();if(touch){for(const k of ['left','right','swing'])if(inb(BT[k])){btn=k;return}if(inb(BT.club)){if(state=='aim'&&pw==0){club=(club+1)%CLUBS.length;SFX.tone(600,.04,.1)}return}drag={x,a:aim};return}btn='mouse';return}
       if(type=='move'&&drag&&state=='aim'&&pw==0){aim=drag.a+(x-drag.x)*.0025;return}
       if(type=='up'){btn=null;drag=null}},
     _S:()=>({state,club,pw,aim,stroke,HI,ball,toPin:toPin(),surf:surf(ball.x,ball.z)}),_hole:i=>startHole(i),
-    draw(c,dt){if(!hole)return;if(!camP)updCam(0,true);c.save();drawWorld(c,dt);drawHUD(c);c.restore()}};
+    draw(c,dt){if(!hole)return;if(!camP)updCam(0,true);c.save();drawWorld(c,dt);weather(c);if(state=='pick')drawPick(c);else drawHUD(c);c.restore()}};
 }
 CRIMZO.add({id:'golf',ctl:{pc:[['← →','Aim'],['↑ ↓','Change club'],['Hold SPACE','Fill the power bar'],['Let go','Swing!']],touch:[['◀ ▶ or drag','Aim'],['Club button','Change club'],['Hold SWING','Fill the power bar'],['Let go','Swing!']]},name:'Crimzo Golf',cat:'Sports',make:golf,
-  blurb:'Real 3D golf! Nine holes with fairways, bunkers, water and wind. Hold to fill the power bar and let go - can you judge the power for every shot?',
+  blurb:'Real 3D golf on 4 courses (parkland, desert, snow and sunset)! Nine holes each, with fairways, bunkers, water and wind. Hold to fill the power bar and let go - can you judge the power for every shot?',
   how:'Aim with ← → (or drag / the ◀ ▶ buttons). The best club is picked for you, but you can change it with ↑ ↓ (or the club button): each club shows how far it goes at FULL power. Hold SPACE, the mouse or the SWING button to fill the power bar, then let go to swing. The longer you hold, the harder you hit - but if you hold too long the bar goes back down, and over 93% the shot can go crooked. Look at the distance to the pin and guess the power you need! The little white arrow shows the power of your last shot. Rough and sand make shots shorter, water and out of bounds cost a penalty stroke, wind pushes the ball and greens are sloped. Fewer strokes than par gives big points.',score:'Score',
   art:()=>frame('golf',`<rect width="320" height="200" fill="#9cd2ff"/><rect y="90" width="320" height="110" fill="#4f8a3a"/><path d="M150 90h20l80 110H70z" fill="#5fae48"/><ellipse cx="162" cy="96" rx="26" ry="5" fill="#86d266"/><path d="M162 96V62" stroke="#fff" stroke-width="2"/><path d="M162 62l18 6-18 6z" fill="#e11d2e"/><circle cx="196" cy="186" r="5" fill="#fff"/><path d="M120 196l8-60 14-22 18 10-6 70z" fill="#c8192a"/><circle cx="146" cy="104" r="9" fill="#e9b48f"/><path d="M150 120l40 64" stroke="#ccc" stroke-width="3"/>`,'#3e9a3e','#1a4a1a')});
