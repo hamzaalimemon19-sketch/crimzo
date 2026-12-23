@@ -322,7 +322,7 @@ function plane(api){
     else if(camMode==1){[ex,ey,ez]=toW(pose,[-1.4,1.75,-9.5]);const o=1.0;yaw=P.hdg-o;pit=P.pitch*Math.cos(o)+P.bank*Math.sin(o)-.07;roll=P.bank*Math.cos(o)-P.pitch*Math.sin(o);F=400;vcx=WINS[0][0];vcy=WINS[0][1]}
     else if(camMode==2){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg),tgt=[P.x-s*62,Math.max(2.5,P.y+OY+13),P.z-cc*62];if(!chase)chase=tgt;const k=Math.min(1,dt*3.5);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;
       const lx=P.x+s*10-ex,ly=P.y+OY+2-ey,lz=P.z+cc*10-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=P.bank*.15}
-    else if(camMode==4){[ex,ey,ez]=toW(pose,[0,-4.3,-10.5]);ey=Math.max(ey,.35);yaw=P.hdg;pit=P.pitch+.1;roll=P.bank;F=400}
+    else if(camMode==4){[ex,ey,ez]=toW(pose,[0,-2.25,-5.5]);ey=Math.max(ey,.3);yaw=P.hdg;pit=P.pitch-.02;roll=P.bank;F=380}
     else if(camMode>=5){const s=Math.sin(P.hdg),cc=Math.cos(P.hdg);let tgt;
       if(camMode==5)tgt=[P.x+cc*48-s*8,Math.max(2,P.y+OY+3),P.z-s*48-cc*8];else tgt=[P.x-s*26,P.y+OY+46,P.z-cc*26];
       if(!chase)chase=tgt;const k=Math.min(1,dt*4);chase=chase.map((v,i)=>v+(tgt[i]-v)*k);[ex,ey,ez]=chase;const lx=P.x+s*(camMode==6?14:4)-ex,ly=P.y+OY+(camMode==4?1.5:0)-ey,lz=P.z+cc*(camMode==6?14:4)-ez;yaw=Math.atan2(lx,lz);pit=Math.atan2(ly,Math.hypot(lx,lz));roll=camMode==4?-P.bank*.2:0;F=camMode==6?480:560}
@@ -470,8 +470,8 @@ function plane(api){
     else if(phase=='trun'||phase=='climb'){let h=null,hc='#ffc857';const kt=P.v*KT;
       if(phase=='trun'){const vr=VS[P.flap]*1.1,head=Math.abs(((P.hdg+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);
         if(!P.eng){h=touch?'Tap START ENGINE (top right)':'Press E (or START ENGINE) to start the engine';hc='#fff'}else if(P.n1<.97){h='Engine starting… '+Math.round(P.n1*100)+'%';hc='#fff'}
-        else if(!isPaved(P.x,P.z)){h='You are on the grass! Steer back onto the grey road';hc='#ff4a3d'}
-        else if(!P.onRW){if(kt>32){h=touch?'Too fast! Hold BRAKE - taxi under 30 kt':'Too fast! Slow down (B to brake) - taxi under 30 kt';hc='#ff4a3d'}else{h=touch?'Follow the yellow line · drag left / right to steer':'Follow the yellow line to the runway · steer with A / D';hc='#ffc857'}}
+        else if(!isPaved(P.x,P.z)){h='On the grass! Steer back onto the grey road quickly';hc='#ff4a3d'}
+        else if(!P.onRW){{h=touch?'Follow the yellow line · drag left / right to steer':'Follow the yellow line to the runway · steer with A / D';hc='#ffc857'}}
         else if(head>.12&&P.v<20){h='Turn onto the runway and line up on the white centre line';hc='#ffc857'}
         else if(P.flap==0&&P.v<20){h=touch?'Set take-off flaps: tap FLAPS (1 or 2)':'Set take-off flaps: press F (flaps 1 or 2)';hc='#ffc857'}
         else if(P.thr<.9&&P.v<vr){h='Ready! Power goes to FULL by itself';hc='#6cff9a'}
@@ -561,10 +561,9 @@ function plane(api){
         P.hdg+=px*(P.v<25?.5:.14)*dt*Math.min(1,P.v/3);
         const brake=(keys.Space||keys.KeyB||btn=='brake')?3.4:0,grass=paved?0:(2.5+P.v*.08),th0=thrust();
         const drag=P.v*P.v*.0000578*(1+2.75*P.fa+.9)+.2+.25*Math.max(0,1-P.v/15)+grass+brake;P.v=Math.max(0,P.v+(th0-drag)*dt);if(P.v<.05&&th0<drag)P.v=0;P.x+=Math.sin(P.hdg)*P.v*dt;P.z+=Math.cos(P.hdg)*P.v*dt;
-        if(!paved){P.grassT+=dt;if(P.v>16)return crash('You drove onto the grass too fast')}else P.grassT=0;
+        if(!paved){P.grassT+=dt;if(P.grassT>2.5&&P.v>4)return crash('You drove too far onto the grass')}else P.grassT=0;
         for(const pk of PARK)if(Math.hypot(pk.x-P.x,pk.z-P.z)<26)return crash('You hit a parked plane');
         if(P.x>238&&P.z>835&&P.z<1265)return crash('You hit the terminal');
-        if(!onRW&&kt>45)return crash('Too fast for the taxiway! The plane skidded off');
         const vr=VS[P.flap]*1.1,can=onRW&&P.v>vr*.92;P.pitch=clamp(P.pitch+(can&&py>0?py*.16:-.12)*dt,0,.3);
         if(onRW&&P.v>=vr&&P.v-dt*4<vr)say('ROTATE!','#6cff9a',2,touch?'Drag up to lift the nose':'Hold S to lift the nose');
         if(P.pitch>.21)return crash('Tail strike! You pulled up too hard');
