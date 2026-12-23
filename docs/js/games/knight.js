@@ -88,7 +88,7 @@ function knight(api){
     if(k=='bat')Object.assign(b,{w:22,h:16,hp:1,awake:false,cool:0,hy:y});
     if(k=='golem')Object.assign(b,{w:64,h:84,hp:16,boss:1,name:'STONE GOLEM',air:false});
     if(k=='wraith')Object.assign(b,{w:46,h:58,hp:15,boss:1,name:'FIRE WRAITH',swoop:0,sw2:6});
-    if(k=='dk')Object.assign(b,{w:28,h:60,hp:26,boss:1,name:'THE BLACK KNIGHT',mode:'walk',mt:0});
+    if(k=='dk')Object.assign(b,{w:26,h:72,hp:26,boss:1,name:'THE BLACK KNIGHT',mode:'walk',mt:0});
     if(b.boss){b.hp=Math.round(b.hp*(1+Math.floor((lvl-1)/9)*.6)*DIFF.p(.75,1,1.25));b.max=b.hp}
     return b}
 
@@ -103,7 +103,7 @@ function knight(api){
   const burst=(x,y,col,n,sp=160,g=1)=>{for(let i=0;i<n;i++){const a=Math.random()*TAU,s=sp*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:.5+Math.random()*.5,m:1,col,s:1.5+Math.random()*2.5,g})}};
 
   // ---------- player ----------
-  const newP=()=>({x:0,y:0,w:18,h:44,vx:0,vy:0,face:1,ground:false,st:'norm',t:0,inv:0,atk:-1,cd:0,bcd:0,drop:0,jumps:0,coy:0,ph:0,hp:DIFF.p(5,4,3),max:DIFF.p(5,4,3)});
+  const newP=()=>({x:0,y:0,w:16,h:54,vx:0,vy:0,face:1,ground:false,st:'norm',t:0,inv:0,atk:-1,cd:0,bcd:0,drop:0,jumps:0,coy:0,ph:0,hp:DIFF.p(5,4,3),max:DIFF.p(5,4,3)});
   const POW={boots:['DOUBLE JUMP BOOTS','Press jump again in the air'],fire:['FIRE SWORD','Your sword hits twice as hard and reaches further'],bolt:['MAGIC BOLT','Press K (or ✨) to shoot magic'],dash:['SWIFT BOOTS','Run much faster'],shield:['SHIELD','Blocks the next 3 hits'],heart:['EXTRA HEART','+1 max heart and full health']};
   const givePower=(x,y)=>{const pool=['boots','fire','bolt','dash'].filter(p=>!pw[p]);let p=pool.length&&Math.random()<.75?pool[Math.floor(Math.random()*pool.length)]:(Math.random()<.5?'shield':'heart');
     if(p=='shield')pw.shield=3;else if(p=='heart'){P.max=Math.min(8,P.max+1);P.hp=P.max}else pw[p]=1;
@@ -227,25 +227,49 @@ function knight(api){
   // ---------- drawing ----------
   const steel=(c,y0,y1,K)=>lg(c,0,y0,0,y1,K.dark?[[0,'#5a5e6e'],[.5,'#2a2c36'],[1,'#121218']]:[[0,'#f4f6fa'],[.45,'#a8aebe'],[1,'#4a4f5e']]);
   const KN={tab:'#c4162a',plume:'#e11d2e',cape:['#e11d2e','#6a0812'],belt:'#ffd34a'},DKN={dark:1,tab:'#3a1a4a',plume:'#1a0a20',cape:['#4a1a5a','#14061a'],belt:'#a8a8b0'};
+  // a tall, slim armoured knight: two-part legs and arms with knees and elbows, tapered torso, small helmet
+  const segP=(p,a,l)=>[p[0]-Math.sin(a)*l,p[1]+Math.cos(a)*l];
+  const limbS=(c,p0,p1,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke()};
   const drawKnight=(c,x,y,face,pose,ph,atk,K,sc=1,fire)=>{c.save();c.translate(x,y);c.scale(face*sc,sc);
-    const run=pose=='run';c.fillStyle=lg(c,0,-40,0,-4,[[0,K.cape[0]],[1,K.cape[1]]]);const cw=run?Math.sin(ph*2)*3:0,cl=pose=='jump'?-8:pose=='fall'?6:0;
-    c.beginPath();c.moveTo(-5,-38);c.quadraticCurveTo(-16-(run?6:0),-22+cl,-14-(run?10:2)+cw,-5+cl);c.lineTo(-1,-10);c.closePath();c.fill();
-    let la=0,lb=0;if(run){la=Math.sin(ph)*.8;lb=-la}else if(pose=='jump'){la=-.7;lb=.35}else if(pose=='fall'){la=.35;lb=-.25}else if(pose=='climb'){la=Math.sin(ph)*.5;lb=-la}else if(pose=='hang'||pose=='pull'){la=.12;lb=-.12}
-    const leg=(a,dk)=>{c.save();c.translate(0,-20);c.rotate(a);c.fillStyle=dk?(K.dark?'#1a1a22':'#3e4250'):(K.dark?'#2a2a34':'#5a5f70');c.beginPath();c.roundRect(-3.5,0,7,14,3);c.fill();c.fillStyle=K.dark?'#0e0e12':'#30333e';c.beginPath();c.roundRect(-3.5,12,9.5,8,3);c.fill();c.restore()};
-    leg(lb,true);leg(la,false);
-    c.fillStyle=steel(c,-40,-18,K);c.beginPath();c.roundRect(-8,-40,16,22,5);c.fill();
-    c.fillStyle=K.tab;c.beginPath();c.moveTo(-6,-36);c.lineTo(6,-36);c.lineTo(5,-15);c.lineTo(0,-12);c.lineTo(-5,-15);c.closePath();c.fill();c.fillStyle=K.belt;c.fillRect(-7.5,-22,15,2.5);
-    c.fillStyle=steel(c,-53,-38,K);c.beginPath();c.roundRect(-7,-53,14,15,5);c.fill();c.fillStyle=K.dark?'#ff2a3a':'#111';c.fillRect(0,-48,7,2.5);
-    c.fillStyle=K.plume;c.beginPath();c.moveTo(-1,-53);c.quadraticCurveTo(-9,-61,-16,-52);c.quadraticCurveTo(-9,-55,-2,-49);c.fill();
-    let aa=-.6;if(atk>=0)aa=2.6+atk*2.9;else if(pose=='climb')aa=Math.PI+Math.sin(ph)*.35;else if(pose=='hang'||pose=='pull')aa=Math.PI-.15;else if(run)aa=-.5-Math.sin(ph)*.4;else if(pose=='jump')aa=-1.2;
-    if(atk>=0&&atk<.85){c.strokeStyle=fire?'rgba(255,150,60,.75)':'rgba(255,255,255,.6)';c.lineWidth=fire?9:6;c.beginPath();c.arc(2,-36,fire?40:34,2.6+Math.PI/2,aa+Math.PI/2);c.stroke()}
-    c.save();c.translate(2,-36);c.rotate(aa);c.fillStyle=K.dark?'#2a2a34':'#8a90a0';c.beginPath();c.roundRect(-3,0,6,13,3);c.fill();
-    if(pose!='climb'&&pose!='hang'&&pose!='pull'){const BL=fire?30:24;c.fillStyle='#5a3a18';c.fillRect(-1.5,12,3,5);c.fillStyle=K.belt;c.fillRect(-6,16,12,3);
-      c.fillStyle=fire?lg(c,0,19,0,19+BL,[[0,'#ffd080'],[1,'#ff4a1a']]):K.dark?'#6a6e7a':lg(c,-2,0,2,0,[[0,'#ffffff'],[1,'#9aa0ae']]);c.beginPath();c.moveTo(-2.2,19);c.lineTo(2.2,19);c.lineTo(2.2,19+BL-4);c.lineTo(0,19+BL);c.lineTo(-2.2,19+BL-4);c.closePath();c.fill();
-      if(fire){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,120,30,.35)';c.beginPath();c.ellipse(0,19+BL/2,6,BL/2+4,0,0,TAU);c.fill();c.globalCompositeOperation='source-over'}}
-    else{c.fillStyle=K.dark?'#1a1a22':'#4a4e5a';c.beginPath();c.arc(0,14,3.5,0,TAU);c.fill()}c.restore();
-    if(pose=='climb'||pose=='hang'||pose=='pull'){c.save();c.translate(-4,-36);c.rotate(pose=='climb'?Math.PI-Math.sin(ph)*.35:Math.PI+.15);c.fillStyle=K.dark?'#22222c':'#767c8c';c.beginPath();c.roundRect(-3,0,6,13,3);c.fill();c.restore()}
-    c.restore()};
+    const run=pose=='run',hip=[0,-30],dk=K.dark;
+    const steelC=dk?['#4a4e5c','#2a2c36','#16161c']:['#e8ecf4','#a8aebe','#5a5f70'];
+    let A=[-.06,.1],B=[.08,.08];
+    if(run){const sn=Math.sin(ph);A=[sn*.72,-sn*.72];B=[.15+.95*Math.max(0,Math.sin(ph+1.3)),.15+.95*Math.max(0,Math.sin(ph+1.3+Math.PI))]}
+    else if(pose=='jump'){A=[-.95,.3];B=[1.3,.55]}else if(pose=='fall'){A=[-.35,.25];B=[.5,.35]}
+    else if(pose=='climb'){const sn=Math.sin(ph);A=[-.35+sn*.45,-.35-sn*.45];B=[.9+sn*.3,.9-sn*.3]}else if(pose=='hang'||pose=='pull'){A=[.08,-.06];B=[.18,.12]}
+    // cape behind everything
+    {const cw=run?Math.sin(ph*2)*3:0,cl=pose=='jump'?-10:pose=='fall'?7:0;c.fillStyle=lg(c,0,-48,0,-10,[[0,K.cape[0]],[1,K.cape[1]]]);c.beginPath();c.moveTo(-5,-47);c.quadraticCurveTo(-13-(run?6:0),-30+cl,-12-(run?11:3)+cw,-12+cl);c.lineTo(-7,-15+cl*.5);c.lineTo(-1,-30);c.closePath();c.fill()}
+    const leg=(a,b,back)=>{const kn=segP(hip,a,15.5),an=segP(kn,a+b,14.5),col=back?steelC[2]:steelC[1];
+      limbS(c,hip,kn,6.6,col);limbS(c,kn,an,5.4,col);if(!back){limbS(c,[hip[0]+1,hip[1]+2],[kn[0]+1,kn[1]-2],2,steelC[0])}
+      c.fillStyle=back?steelC[2]:steelC[0];c.beginPath();c.arc(kn[0],kn[1],2.8,0,TAU);c.fill();
+      c.save();c.translate(an[0],an[1]);c.rotate((a+b)*.4);c.fillStyle=dk?'#0c0c10':'#2c2e38';c.beginPath();c.roundRect(-3,-2,10,5,2.5);c.fill();c.restore()};
+    // arm angles (same convention: 0 = hanging down, grows going backward-up-forward)
+    let aa=-.35,fa=-.9;if(atk>=0){aa=2.6+atk*2.9;fa=aa}else if(pose=='climb'){aa=Math.PI+Math.sin(ph)*.3;fa=aa}else if(pose=='hang'||pose=='pull'){aa=Math.PI-.12;fa=aa}
+    else if(run){aa=-.25-Math.sin(ph)*.45;fa=aa-.7}else if(pose=='jump'){aa=-1.1;fa=-1.6}else if(pose=='fall'){aa=-.8;fa=-1.2}
+    const sh=[1.5,-46];
+    // back arm
+    {let ba=run?.2+Math.sin(ph)*.5:.15,bf=ba-.5;if(pose=='climb'){ba=Math.PI-Math.sin(ph)*.3;bf=ba}if(pose=='hang'||pose=='pull'){ba=Math.PI+.12;bf=ba}
+      const el=segP([-2,-46],ba,11),hd=segP(el,bf,10);limbS(c,[-2,-46],el,5,steelC[2]);limbS(c,el,hd,4.4,steelC[2]);c.fillStyle=dk?'#0c0c10':'#2c2e38';c.beginPath();c.arc(hd[0],hd[1],2.6,0,TAU);c.fill()}
+    leg(A[1],B[1],true);leg(A[0],B[0],false);
+    // torso: broad shoulders, slim waist
+    c.fillStyle=lg(c,-7,0,7,0,[[0,steelC[2]],[.45,steelC[0]],[1,steelC[1]]]);c.beginPath();c.moveTo(-7,-48);c.lineTo(7,-48);c.quadraticCurveTo(7.5,-40,5,-33);c.lineTo(5.5,-28);c.lineTo(-5.5,-28);c.lineTo(-5,-33);c.quadraticCurveTo(-7.5,-40,-7,-48);c.closePath();c.fill();
+    c.fillStyle=K.tab;c.beginPath();c.moveTo(-4.5,-46);c.lineTo(4.5,-46);c.lineTo(4,-31);c.lineTo(4.6,-21);c.lineTo(0,-18.5);c.lineTo(-4.6,-21);c.lineTo(-4,-31);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.beginPath();c.moveTo(0,-44);c.lineTo(0,-33);c.moveTo(-2.5,-39);c.lineTo(2.5,-39);c.stroke();
+    c.fillStyle=K.belt;c.fillRect(-5.5,-32,11,2.4);
+    // neck + helmet + plume
+    c.fillStyle=steelC[2];c.fillRect(-2,-51,4,4);
+    c.fillStyle=lg(c,0,-62,0,-50,[[0,steelC[0]],[1,steelC[2]]]);c.beginPath();c.roundRect(-4.5,-62,9.5,12,[5,5,3,3]);c.fill();
+    c.fillStyle=dk?'#ff2a3a':'#0a0a10';c.fillRect(.5,-57.5,4.5,1.8);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(-3,-61,2,5);
+    c.fillStyle=K.plume;c.beginPath();c.moveTo(0,-62);c.quadraticCurveTo(-6,-70,-14,-62);c.quadraticCurveTo(-7,-65,-1,-59);c.fill();
+    // front arm with pauldron and sword
+    const el=segP(sh,aa,11),hd=segP(el,fa,10);
+    if(atk>=0&&atk<.85){c.strokeStyle=fire?'rgba(255,150,60,.75)':'rgba(255,255,255,.55)';c.lineWidth=fire?9:6;c.lineCap='round';c.beginPath();c.arc(sh[0],sh[1],fire?42:36,2.6+Math.PI/2,aa+Math.PI/2);c.stroke()}
+    limbS(c,sh,el,5.4,steelC[1]);limbS(c,el,hd,4.6,steelC[1]);c.fillStyle=steelC[0];c.beginPath();c.ellipse(sh[0],sh[1]+1,5,4,0,0,TAU);c.fill();
+    c.save();c.translate(hd[0],hd[1]);c.rotate(fa);c.fillStyle=dk?'#0c0c10':'#2c2e38';c.beginPath();c.arc(0,0,2.8,0,TAU);c.fill();
+    if(pose!='climb'&&pose!='hang'&&pose!='pull'){const BL=fire?32:27;c.fillStyle='#5a3a18';c.fillRect(-1.3,-3,2.6,6);c.fillStyle=K.belt;c.fillRect(-5,2.5,10,2.5);
+      c.fillStyle=fire?lg(c,0,5,0,5+BL,[[0,'#ffd080'],[1,'#ff4a1a']]):dk?'#6a6e7a':lg(c,-2,0,2,0,[[0,'#ffffff'],[1,'#9aa0ae']]);c.beginPath();c.moveTo(-1.8,5);c.lineTo(1.8,5);c.lineTo(1.8,5+BL-4);c.lineTo(0,5+BL);c.lineTo(-1.8,5+BL-4);c.closePath();c.fill();
+      if(fire){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,120,30,.35)';c.beginPath();c.ellipse(0,5+BL/2,5,BL/2+4,0,0,TAU);c.fill();c.globalCompositeOperation='source-over'}}
+    c.restore();c.restore()};
   const bone='#ece4cc';
   const drawSkel=(c,f)=>{c.save();c.translate(f.x,f.y);c.scale(f.dir,1);const ph=f.t*(Math.abs(f.vx)>10?9:0),a=Math.sin(ph)*.6;if(f.fl>0)c.globalAlpha=.55;
     c.strokeStyle=bone;c.lineWidth=3;c.lineCap='round';for(const s of[a,-a]){c.beginPath();c.moveTo(0,-20);c.lineTo(Math.sin(s)*9,-10);c.lineTo(Math.sin(s)*9+2,0);c.stroke()}
@@ -305,7 +329,7 @@ function knight(api){
     if(!(P.inv>0&&Math.floor(T*16)%2)||state!='play'){let pose='idle';if(P.st=='climb')pose='climb';else if(P.st=='hang')pose='hang';else if(P.st=='pull')pose='pull';else if(!P.ground)pose=P.vy<0?'jump':'fall';else if(Math.abs(P.vx)>25)pose='run';
       if(state=='dead'){c.save();c.translate(P.x,P.y);c.rotate(-Math.min(1.5,stT*3)*P.face);drawKnight(c,0,0,P.face,'idle',0,-1,KN,1,pw.fire);c.restore()}
       else drawKnight(c,P.x,P.y,P.face,pose,P.ph,P.atk,KN,1,pw.fire);
-      if(pw.shield>0){c.strokeStyle=`rgba(120,220,255,${.4+.2*Math.sin(T*6)})`;c.lineWidth=2;c.beginPath();c.ellipse(P.x,P.y-24,22,30,0,0,TAU);c.stroke()}}
+      if(pw.shield>0){c.strokeStyle=`rgba(120,220,255,${.4+.2*Math.sin(T*6)})`;c.lineWidth=2;c.beginPath();c.ellipse(P.x,P.y-31,20,37,0,0,TAU);c.stroke()}}
     for(const s of shots){if(s.k=='arrow'){c.strokeStyle='#d8c8a8';c.lineWidth=2;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-Math.sign(s.vx)*16,s.y-s.vy*.05);c.stroke();c.fillStyle='#ccc';c.fillRect(s.x-2,s.y-2,4,4)}
       else if(s.k=='rock'){c.fillStyle=lg(c,0,s.y-13,0,s.y+13,[[0,'#a09a8e'],[1,'#4a4640']]);c.beginPath();c.arc(s.x,s.y,s.r,0,TAU);c.fill()}
       else if(s.k=='wave'){c.fillStyle='rgba(200,180,130,.8)';c.beginPath();c.moveTo(s.x-12,s.y);c.lineTo(s.x-4,s.y-26);c.lineTo(s.x+2,s.y-12);c.lineTo(s.x+8,s.y-22);c.lineTo(s.x+14,s.y);c.fill()}
