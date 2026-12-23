@@ -74,30 +74,47 @@ function supercar(api){
       [v(x1,y0,z0),v(x1,y0,z1),v(x1,y1,z1),v(x1,y1,z0)],[v(x0,y0,z0),v(x0,y0,z1),v(x0,y1,z1),v(x0,y1,z0)]].map(pts=>({pts,k,small})),[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2])};
   // supercar body: low wide wedge, glass cabin, flared arches, side intakes, splitter, diffuser, rear wing, lights, quad exhausts
   loft([sec(2.36,.72,.2,.4,.7,.9),sec(2.05,.88,.16,.54,.72,.92),sec(1.45,.9,.15,.66,.72,.93),sec(.9,.9,.15,.73,.7,.93),sec(0,.88,.15,.76,.7,.93),sec(-.8,.93,.15,.8,.7,.93),sec(-1.55,.95,.16,.84,.72,.93),sec(-2.1,.92,.2,.84,.75,.93),sec(-2.36,.84,.28,.78,.75,.93)],
-    (a,j)=>a<0?'c':a==99?'c':j==7?'c':j==0||j==6?'k':'b');
+    (a,j)=>a<0?'c':a==99?'b':j==7?'c':j==0||j==6?'k':'b');
   loft([sec(1.05,.66,.72,.77,.8,.95),sec(.38,.62,.75,1.12,.62,.97),sec(-.45,.58,.79,1.14,.6,.97),sec(-1.35,.52,.82,.95,.62,.97),sec(-1.95,.46,.84,.87,.7,.97)],
-    (a,j)=>a<0?'g':a==99?'k':j==7?'c':a==0?(j==0||j==6?'b':'g'):a==1?(j==3?'w':j==0||j==6?'b':'g'):a==2?(j==3?'b':j==0||j==6?'b':'g'):'k');
+    (a,j)=>a<0?'g':a==99?'g':j==7?'c':a==0?(j==0||j==6?'b':'g'):a==1?(j==3?'w':j==0||j==6?'b':'g'):a==2?(j==3?'b':j==0||j==6?'b':'g'):'k');
   for(const sd of[-1,1]){const x0=sd*.84,x1=sd*1.1,lo=Math.min(x0,x1),hi=Math.max(x0,x1);
     for(const z of[1.45,-1.42]){box(lo,hi,.62,.74,z-.5,z+.5,'b');box(lo,hi,.5,.62,z+.42,z+.5,'b',1);box(lo,hi,.5,.62,z-.5,z-.42,'b',1)}
     box(Math.min(sd*.9,sd*.96),Math.max(sd*.9,sd*.96),.34,.6,-1.05,-.45,'d',1);
     box(Math.min(sd*.45,sd*.84),Math.max(sd*.45,sd*.84),.4,.47,2.14,2.34,'l',1);
-    box(Math.min(sd*.3,sd*.86),Math.max(sd*.3,sd*.86),.62,.7,-2.4,-2.32,'t',1);
+    
     box(Math.min(sd*.94,sd*1.06),Math.max(sd*.94,sd*1.06),.84,.92,.62,.78,'b',1);
-    box(Math.min(sd*.12,sd*.2),Math.max(sd*.12,sd*.2),.84,1.0,-1.95,-1.85,'k',1);box(Math.min(sd*.24,sd*.34),Math.max(sd*.24,sd*.34),.18,.26,-2.46,-2.36,'e',1)}
+    box(Math.min(sd*.12,sd*.2),Math.max(sd*.12,sd*.2),.84,1.0,-1.95,-1.85,'k',1);}
   box(-.92,.92,.08,.16,2.2,2.5,'k');box(-.82,.82,.1,.3,-2.5,-2.25,'k',1);box(-.9,.9,1.0,1.05,-2.25,-1.8,'k');box(-.92,-.88,.92,1.08,-2.25,-1.8,'k',1);box(.88,.92,.92,1.08,-2.25,-1.8,'k',1);
   box(-.5,.5,.2,.38,2.3,2.38,'d',1);
+  // ---- rear end detail ----
+  const M=(a,b)=>[Math.min(a,b),Math.max(a,b)],BX=(xa,xb,y0,y1,z0,z1,k,sm=1)=>{const[a,b]=M(xa,xb);box(a,b,y0,y1,z0,z1,k,sm)};
+  for(const sd of[-1,1]){
+    BX(sd*.42,sd*.82,.6,.73,-2.41,-2.34,'t');BX(sd*.5,sd*.76,.63,.7,-2.42,-2.4,'u');          // tail-light clusters + bright inner
+    BX(sd*.78,sd*.84,.4,.73,-2.41,-2.34,'t');                                                  // wrap-around light edge
+    BX(sd*.46,sd*.8,.33,.52,-2.4,-2.35,'k');for(let q=0;q<3;q++)BX(sd*.48,sd*.78,.35+q*.06,.38+q*.06,-2.41,-2.39,'d'); // rear vents with slats
+    BX(sd*.24,sd*.36,.3,.41,-2.47,-2.35,'e');BX(sd*.08,sd*.2,.3,.41,-2.47,-2.35,'e');             // quad chrome exhausts
+    BX(sd*.26,sd*.34,.32,.39,-2.48,-2.47,'d');BX(sd*.1,sd*.18,.32,.39,-2.48,-2.47,'d');
+    BX(sd*.88,sd*.97,.12,.2,-1.0,.95,'k');                                                     // side skirts
+    BX(sd*.9,sd*.96,.42,.56,-2.0,-1.9,'d');                                                    // rear arch vent
+    BX(sd*.86,sd*.92,.9,1.16,-2.28,-1.74,'k');BX(sd*.87,sd*.91,1.0,1.14,-2.26,-2.2,'t')}           // tall wing endplates with red tips
+  BX(-.86,.86,.58,.76,-2.385,-2.35,'k');BX(-.42,.42,.645,.685,-2.42,-2.35,'t');                                                       // full-width light bar
+  BX(-.22,.22,.44,.56,-2.39,-2.35,'p');                                                         // number plate (blank)
+  for(let q=0;q<6;q++){const x=-.6+q*.24;BX(x-.015,x+.015,.08,.3,-2.56,-2.3,'c')}                // diffuser fins
+  for(let q=0;q<4;q++){const z=-1.98-q*.07;BX(-.42,.42,.84,.87,z-.02,z,'k')}                     // engine-cover louvres
+  BX(-.9,.9,1.05,1.075,-1.84,-1.8,'w');BX(-.08,.08,1.06,1.09,-2.2,-2.12,'t');                     // wing gurney stripe + third brake light
   const LINES=[];
   const WHEELS=[[-1,.34,1.45,.26,.34],[1,.34,1.45,.26,.34],[-1,.36,-1.42,.3,.36],[1,.36,-1.42,.3,.36]]; // side, centre y, z, width, radius
   const COMP=['#3a3a42','#3a3a42','#3a3a42','#2a6ac8'];
   const SHP=[[-1.0,2.45],[1.0,2.45],[1.12,2.0],[1.12,-2.0],[.96,-2.48],[-.96,-2.48],[-1.12,-2.0],[-1.12,2.0]];
   const carFaces=(car,out)=>{const ch=Math.cos(car.h),sh=Math.sin(car.h),W2=(lx,ly,lz)=>[car.x+lx*ch+lz*sh,ly,car.z-lx*sh+lz*ch];
     const dist=Math.hypot(car.x-cam.x,car.z-cam.z),lod=dist>90;
-    const col={b:car.col,w:car.col2,c:'#1c1c22',d:'#08080a',y:car.helm,g:'#1c2a3a',k:'#17171c',l:'#f2f6ff',t:'#d0101e',e:'#c8ccd6'};
+    const col={b:car.col,w:car.col2,c:'#1c1c22',d:'#08080a',y:car.helm,g:'#1c2a3a',k:'#17171c',l:'#f2f6ff',t:car.bk>.1?'#ff2034':'#b80e1c',u:car.bk>.1?'#ffd0d4':'#ff4a58',e:'#c8ccd6',p:'#e6e8ee'};
     const camDot=(wc,wn)=>(cam.x-wc[0])*wn[0]+(cam.y-wc[1])*wn[1]+(cam.z-wc[2])*wn[2];
     const push=(wp,wn,fill,amb=.42)=>{const cc=wp.map(p=>toC(p[0],p[1],p[2]));let d=0,nf=0;for(const p of cc){d+=p[2];if(p[2]>.3)nf++}if(!nf)return;d/=cc.length;
-      const l=wn[0]*LIGHT[0]+wn[1]*LIGHT[1]+wn[2]*LIGHT[2];const sp=Math.max(0,l)**8*.45+Math.max(0,wn[1])**3*.1;out.push({d,cc,fill:shade(fill,clamp(l*amb-.12+sp+(fill=='#1c2a3a'?Math.max(0,wn[1])*.35+.08:0),-.8,.6))})};
+      const l=wn[0]*LIGHT[0]+wn[1]*LIGHT[1]+wn[2]*LIGHT[2];const sp=Math.max(0,l)**8*.45+Math.max(0,wn[1])**3*.1;const em=fill==col.t||fill==col.u||fill=='#f2f6ff';out.push({d,cc,fill:em?fill:shade(fill,clamp(l*amb-.12+sp+(fill=='#1c2a3a'?Math.max(0,wn[1])*.35+.08:0),-.8,.6))})};
     for(const f of MESH){if(lod&&f.small)continue;const wn=[f.n[0]*ch+f.n[2]*sh,f.n[1],-f.n[0]*sh+f.n[2]*ch],wc=W2(...f.c);if(camDot(wc,wn)<=0)continue;push(f.pts.map(p=>W2(...p)),wn,col[f.k])}
     if(!lod)for(const[pts,w,cl]of LINES){const cc=pts.map(p=>toC(...W2(...p)));if(cc.some(q=>q[2]<.3))continue;out.push({d:cc.reduce((s,q)=>s+q[2],0)/cc.length-.05,ln:cc,w,cl})}
+    if(car.bk>.1||tk.night||wet||state=='grid')for(const sx of[-.62,.62]){const q=toC(...W2(sx,.66,-2.46));if(q[2]>.5){out.push({d:q[2]-.08,fn:c=>{const[x,y]=pr(q),r=F*(car.bk>.1?.55:.32)/q[2];c.globalCompositeOperation='lighter';c.drawImage(RGLOW,x-r,y-r,r*2,r*2);c.globalCompositeOperation='source-over'}})}}
     // wheels: 16-sided tyres with sidewall stripe, spinning rim and hub
     const NS=lod?8:16;
     for(const[sx,y,z,w,r]of WHEELS){const st=z>0?car.steer*.42:0,cs=Math.cos(st),ss=Math.sin(st),xi=sx*.82,xo=sx*(.82+w);
@@ -144,10 +161,10 @@ function supercar(api){
   const sound=()=>{if(!aud)return;const t=aud.A.currentTime,rpm=me.v/88,gear=Math.min(7,1+Math.floor(rpm*7)),inG=rpm*7-(gear-1),f=(90+Math.min(1,inG)*230+gear*14)*.72;aud.o.frequency.setTargetAtTime(f,t,.03);aud.o2.frequency.setTargetAtTime(f*.5,t,.03);aud.g.gain.setTargetAtTime(state=='menu'||state=='garage'?0:(state=='done'?.02:.045),t,.1)};
   // ---------- physics ----------
   const drive=(car,dt,thr,brk,st)=>{const g=tk.seg[car.idx],L=lat(car),off=Math.abs(L)>HW+.4,P=car.ai?null:perf(),top=(car.ai?88*car.skill:P.top)*(off?.55:1);
-    car.steer+=(st-car.steer)*Math.min(1,dt*(car.ai?6:(st?5.5:9)));
+    car.bk=brk;car.steer+=(st-car.steer)*Math.min(1,dt*(car.ai?6:(st?5.5:9)));
     const acc=thr*((P?P.acc:16)*(1-car.v/top))-brk*30-(off?9:0)*Math.sign(car.v)-car.v*.004*car.v/10;car.v=Math.max(0,car.v+acc*dt);
-    const grip=(off?13:34)*(car.ai?car.skill*(wet?.8:1):P.grip),wantW=car.steer*Math.min(1,car.v/10)*(1.35/(1+car.v/45));let w=wantW;car.slip=0;
-    if(Math.abs(w*car.v)>grip){w=Math.sign(w)*grip/Math.max(1,car.v);car.slip=Math.min(1,(Math.abs(wantW*car.v)-grip)/20);car.v*=1-dt*.6*car.slip}
+    const grip=car.ai?(off?13:34)*car.skill*(wet?.8:1):(off?17:47)*P.grip,wantW=car.steer*Math.min(1,car.v/10)*(1.35/(1+car.v/45));let w=wantW;car.slip=0;
+    if(Math.abs(w*car.v)>grip){w=Math.sign(w)*grip/Math.max(1,car.v);car.slip=Math.min(1,(Math.abs(wantW*car.v)-grip)/20);car.v*=1-dt*(car.ai?.6:.3)*car.slip}
     if(!car.ai&&state=='race'){const as=DIFF.p(1,.55,0)*(Math.abs(st)<.05?1:.25);if(as){const g2=tk.seg[car.idx],th=Math.atan2(g2.tx,g2.tz);let e=th-car.h;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;const L3=lat(car),pull=Math.abs(L3)>HW-1.6?-Math.sign(L3)*.12:0;car.h+=clamp(e+pull,-.6,.6)*as*dt*1.6}}
     car.h+=w*dt;car.x+=Math.sin(car.h)*car.v*dt;car.z+=Math.cos(car.h)*car.v*dt;car.spin+=car.v*dt/.36;
     // barriers
@@ -263,7 +280,7 @@ function supercar(api){
       if(it.ln){c.strokeStyle=it.cl;c.lineWidth=Math.max(1,F*it.w/it.ln[0][2]);c.lineCap='round';c.lineJoin='round';c.beginPath();it.ln.forEach((q,i)=>{const[x,y]=pr(q);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();continue}
       if(it.shadow){const car=it.shadow,ch=Math.cos(car.h),sh=Math.sin(car.h),v=(x,z,k=1)=>toC(car.x+x*k*ch+z*k*sh+.25,.02,car.z-x*k*sh+z*k*ch-.18);for(const[k,a]of[[1.12,.16],[1,.32]]){if(polyC(c,SHP.map(([x,z])=>v(x,z,k)))){c.fillStyle=`rgba(0,0,0,${a})`;c.fill()}}
         if(wet){const q0=toC(car.x,0,car.z),q1=toC(car.x,1,car.z);if(q0[2]>1){const[x0,y0]=pr(q0),[,y1]=pr(q1),hh=(y0-y1)*1.1,ww=F*2.2/q0[2];c.fillStyle=lg(c,0,y0,0,y0+hh,[[0,car.col+'55'],[1,car.col+'00']]);c.fillRect(x0-ww/2,y0,ww,hh)}}
-        if(tk.night||wet||state=='grid'){const q=toC(car.x-sh*2.5,.55,car.z-ch*2.5);if(q[2]>.5){const[x,y]=pr(q),r=F*(wet?.42:.7)/q[2]*(1+.4*Math.sin(T*12));c.drawImage(RGLOW,x-r,y-r,r*2,r*2)}}continue}
+        continue}
       if(it.sm){const p=it.sm,[x,y]=pr(it.q),r=F*p.s*(2.2-p.l)/it.q[2];c.globalAlpha=p.l*(p.spray?.32:.5);if(p.dirt){c.globalAlpha=p.l*.3;c.fillStyle='rgb(150,120,80)';c.beginPath();c.arc(x,y,r*.28,0,TAU);c.fill()}else c.drawImage(SMK,x-r,y-r,r*2,r*2);c.globalAlpha=1;continue}
       if(it.wall){const[p0,p1]=it.wall,hh=it.sd>0?1:1.1;if(polyC(c,[toC(p0[0],0,p0[1]),toC(p1[0],0,p1[1]),toC(p1[0],hh,p1[1]),toC(p0[0],hh,p0[1])])){c.fillStyle=tk.seg[it.i].kerb?(it.i%2?'#1a1a1e':'#26262b'):tk.night?'#3a3a4a':(it.i%4<2?'#d8dce4':'#e11d2e');c.fill();if(tk.seg[it.i].kerb){const qa=toC(p0[0],hh*.85,p0[1]),qb=toC(p1[0],hh*.85,p1[1]);if(qa[2]<.8||qb[2]<.8)continue;const a=pr(qa),b=pr(qb);c.strokeStyle=it.i%4<2?'#e11d2e':'#f4f4f4';c.lineWidth=Math.max(1,F*.12/Math.max(1,toC(p0[0],0,p0[1])[2]));c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}}continue}
       const o=it.o;
