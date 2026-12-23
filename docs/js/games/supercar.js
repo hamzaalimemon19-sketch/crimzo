@@ -124,7 +124,7 @@ function supercar(api){
   const BASE=MESH.slice();
   const MODELS=[
     {name:'Crimzo GT',price:0,S:[1,1,1],top:1,acc:1,grip:1,mesh:BASE,blurb:'Balanced coupe'},
-    {name:'Vento Roadster',price:4000,S:[.98,.95,.95],top:.99,acc:1.05,grip:1.05,mesh:BASE.filter(f=>f.g!='cabin').concat(ROAD),blurb:'Open-top, nimble',open:1},
+    {name:'Vento Roadster',price:4000,S:[.98,.95,.95],top:.99,acc:1.05,grip:1.05,mesh:BASE.filter(f=>f.g!='cabin').concat(ROAD),blurb:'Open-top · orange cabin',open:1},
     {name:'Brute V8',price:9000,S:[1.05,1.08,1.04],top:1.05,acc:1.1,grip:.98,mesh:BASE.filter(f=>!isWing(f)).concat(SCOOP),blurb:'Huge power, heavy'},
     {name:'Falco Hyper',price:16000,S:[1.03,.92,1.08],top:1.09,acc:1.08,grip:1.07,mesh:BASE.filter(f=>!isWing(f)).concat(BIGW),blurb:'Low, big wing'},
     {name:'Crimzo Apex',price:28000,S:[1.06,.88,1.12],top:1.14,acc:1.13,grip:1.11,mesh:BASE.filter(f=>!isWing(f)).concat(BIGW,SCOOP.slice(-4)),blurb:'The ultimate hypercar'}];
@@ -386,7 +386,86 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
   const vent=(c,x,y,r)=>{c.fillStyle='#0c0c10';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle=lg(c,x-r,y,x+r,y,[[0,'#6a707c'],[.4,'#f4f6fa'],[1,'#5a606c']]);c.beginPath();c.arc(x,y,r*.84,0,TAU);c.fill();
     c.fillStyle='#16161a';c.beginPath();c.arc(x,y,r*.62,0,TAU);c.fill();c.strokeStyle='#b8bcc6';c.lineWidth=1.6;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(x-r*.58,y+k*r*.2);c.lineTo(x+r*.58,y+k*r*.2);c.stroke()}
     c.fillStyle=lg(c,0,y-r*.3,0,y+r*.3,[[0,'#ffffff'],[1,'#8a909c']]);c.beginPath();c.arc(x,y,r*.18,0,TAU);c.fill();chromeRing(c,x,y,r,r*.14)};
-  const cockpit=c=>{if(!CARB){const t=mk(16,16,k=>{k.fillStyle='#141418';k.fillRect(0,0,16,16);for(let y=0;y<16;y+=4)for(let x=0;x<16;x+=4){const o=((x+y)/4)%2;k.fillStyle=o?'#24242a':'#1c1c22';k.fillRect(x,y,4,4);k.fillStyle='rgba(255,255,255,.06)';k.fillRect(x,y,o?4:1,o?1:4)}});CARB=c.createPattern(t,'repeat')}
+  // ---------- second car (Vento Roadster): orange suede + fine carbon cockpit with a floating digital screen ----------
+  let SUE=null,CF2=null;
+  const cockpit2=c=>{if(!SUE){const t=mk(96,96,k=>{k.fillStyle='#d4620e';k.fillRect(0,0,96,96);for(let i=0;i<2600;i++){const v=Math.random();k.fillStyle=v<.5?`rgba(120,40,0,${Math.random()*.16})`:`rgba(255,190,110,${Math.random()*.13})`;k.fillRect(Math.random()*96,Math.random()*96,1+Math.random()*2,1)}});SUE=c.createPattern(t,'repeat');
+      const u=mk(10,10,k=>{k.fillStyle='#161618';k.fillRect(0,0,10,10);for(let y=0;y<10;y+=5)for(let x=0;x<10;x+=5){const o=((x+y)/5)%2;k.fillStyle=o?'#2a2a2e':'#1e1e22';k.fillRect(x,y,5,5);k.fillStyle='rgba(255,255,255,.07)';k.fillRect(x,y,o?5:1,o?1:5)}});CF2=c.createPattern(u,'repeat')}
+    const st=me.steer,kmh=me.v*3.6,rpm=me.v/98*7,gear=me.v<1?0:Math.min(7,1+Math.floor(rpm)),inG=me.v<1?.1:rpm-(gear-1),pos=order().indexOf(me)+1;
+    // fill a path with suede, then shade it with a gradient
+    const sue=(path,x0,y0,x1,y1,lt=.18,dk=.45)=>{c.beginPath();path();c.fillStyle=SUE;c.fill();c.fillStyle=lg(c,x0,y0,x1,y1,[[0,`rgba(255,210,150,${lt})`],[.45,'rgba(0,0,0,0)'],[1,`rgba(40,10,0,${dk})`]]);c.fill()};
+    const seam=(pts,col='rgba(60,20,0,.55)',w=1.6)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+    const cf=path=>{c.beginPath();path();c.fillStyle=CF2;c.fill()};
+    // open roadster: thin carbon windscreen frame on top, mirror hanging in the middle
+    cf(()=>{c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,22);c.quadraticCurveTo(W/2,-6,0,22);c.closePath()});c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,22);c.quadraticCurveTo(W/2,-6,W,22);c.stroke();
+    c.fillStyle='#1a1a1e';c.fillRect(W*.5-3,6,6,22);c.fillStyle='#0e0e10';c.beginPath();c.roundRect(W*.5-96,24,192,42,14);c.fill();c.fillStyle=lg(c,0,28,0,62,[[0,(wet&&!tk.night?WSKY:tk.sky)[1]],[.55,tk.hz||'#aab'],[.56,'#55555e'],[1,'#3a3a42']]);c.beginPath();c.roundRect(W*.5-90,28,180,34,11);c.fill();
+    {const beh=order()[pos];if(beh){const d=Math.hypot(beh.x-me.x,beh.z-me.z);if(d<70){const s2=clamp(30/d,.15,1.4);c.fillStyle=beh.col;c.beginPath();c.roundRect(W*.5-22*s2,52-10*s2,44*s2,12*s2,4*s2);c.fill()}}}
+    c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.ellipse(W*.5-40,33,40,4,-.05,0,TAU);c.fill();
+    // slim carbon A-pillars with an orange inner strip
+    for(const sd of[-1,1]){const X=x=>sd<0?x:W-x;cf(()=>{c.moveTo(X(0),30);c.lineTo(X(70),14);c.lineTo(X(206),292);c.lineTo(X(160),306);c.lineTo(X(0),190);c.closePath()});
+      sue(()=>{c.moveTo(X(0),190);c.lineTo(X(160),306);c.lineTo(X(150),318);c.lineTo(X(0),236);c.closePath()},0,190,0,318);
+      c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=2;c.beginPath();c.moveTo(X(66),18);c.lineTo(X(200),290);c.stroke()}
+    // carbon upper dash + wide orange suede dash roll
+    const dy=300;cf(()=>{c.moveTo(0,dy-50);c.quadraticCurveTo(W/2,dy-86,W,dy-50);c.lineTo(W,dy-20);c.quadraticCurveTo(W/2,dy-52,0,dy-20);c.closePath()});
+    sue(()=>{c.moveTo(0,dy-22);c.quadraticCurveTo(W/2,dy-54,W,dy-22);c.lineTo(W,dy+36);c.quadraticCurveTo(W/2,dy+8,0,dy+36);c.closePath()},0,dy-50,0,dy+36,.3,.35);
+    seam([[0,dy-14],[W*.25,dy-30],[W*.5,dy-36],[W*.75,dy-30],[W,dy-14]],'rgba(255,200,140,.35)',1.2);
+    // dot speaker grilles on the dash top
+    for(const gx of[W*.24,W*.79]){for(let k=0;k<90;k++){const a=k*2.4,r=Math.sqrt(k)*2.1;c.fillStyle='rgba(60,20,0,.55)';c.beginPath();c.arc(gx+Math.cos(a)*r*1.9,dy-24+Math.sin(a)*r*.55,1.1,0,TAU);c.fill()}}
+    // lower carbon fascia
+    cf(()=>{c.moveTo(0,dy+34);c.quadraticCurveTo(W/2,dy+6,W,dy+34);c.lineTo(W,H);c.lineTo(0,H);c.closePath()});
+    // slim horizontal slatted vents
+    const slat=(x,y,w,h)=>{c.fillStyle='#0a0a0c';c.beginPath();c.roundRect(x,y,w,h,h/2);c.fill();c.strokeStyle='#3a3a40';c.lineWidth=1.5;for(let k=1;k<4;k++){c.beginPath();c.moveTo(x+6,y+k*h/4);c.lineTo(x+w-6,y+k*h/4);c.stroke()}c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;c.beginPath();c.roundRect(x,y,w,h,h/2);c.stroke()};
+    slat(W*.205,dy+38,120,22);slat(W*.66,dy+30,130,20);slat(W*.82,dy+38,120,20);
+    // left door: big sculpted orange panel with a black pocket
+    sue(()=>{c.moveTo(0,250);c.lineTo(150,322);c.quadraticCurveTo(205,350,190,400);c.lineTo(140,H);c.lineTo(0,H);c.closePath()},0,250,190,H,.22,.5);
+    c.fillStyle='#0a0a0c';c.beginPath();c.moveTo(12,340);c.quadraticCurveTo(110,350,120,420);c.quadraticCurveTo(110,500,60,H);c.lineTo(10,H);c.closePath();c.fill();
+    seam([[150,324],[184,360],[176,410],[132,H]]);
+    // right side: passenger dash wing + door panel
+    sue(()=>{c.moveTo(W,240);c.lineTo(W-190,312);c.quadraticCurveTo(W-240,350,W-210,400);c.lineTo(W-150,H);c.lineTo(W,H);c.closePath()},W,240,W-210,H,.22,.5);
+    c.fillStyle='#0a0a0c';c.beginPath();c.moveTo(W-14,330);c.quadraticCurveTo(W-130,348,W-150,412);c.quadraticCurveTo(W-130,490,W-80,H);c.lineTo(W-12,H);c.closePath();c.fill();
+    seam([[W-190,314],[W-226,360],[W-206,412],[W-160,H]]);
+    // centre tunnel in orange suede with a carbon slot
+    sue(()=>{c.moveTo(W*.6,H);c.lineTo(W*.64,430);c.quadraticCurveTo(W*.7,404,W*.76,430);c.lineTo(W*.8,H);c.closePath()},W*.6,0,W*.8,0,.25,.45);
+    c.fillStyle='#0a0a0c';c.beginPath();c.roundRect(W*.672,452,W*.056,70,14);c.fill();c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=1;c.stroke();
+    // portrait centre touchscreen on a slim stalk
+    {const sx=W*.7-46,sy=dy+44,sw=92,sh=124;c.fillStyle='#2a2a2e';c.fillRect(W*.7-6,sy+sh,12,34);c.fillStyle=lg(c,sx,0,sx+sw,0,[[0,'#5a5e66'],[.5,'#b8bcc4'],[1,'#4a4e56']]);c.beginPath();c.roundRect(sx-4,sy-4,sw+8,sh+8,12);c.fill();
+      c.fillStyle='#07080a';c.beginPath();c.roundRect(sx,sy,sw,sh,9);c.fill();
+      c.fillStyle='#ff8a1e';c.font='700 9px Outfit,sans-serif';c.textAlign='left';c.fillText('P'+pos+'  ·  LAP '+clamp(me.lap+1,1,LAPS)+'/'+LAPS,sx+8,sy+16);
+      let mx0=1e9,mx1=-1e9,mz0=1e9,mz1=-1e9;for(const q of tk.seg){mx0=Math.min(mx0,q.x);mx1=Math.max(mx1,q.x);mz0=Math.min(mz0,q.z);mz1=Math.max(mz1,q.z)}const ms=Math.min(76/(mx1-mx0),56/(mz1-mz0)),M=(x,z)=>[sx+sw/2+(x-(mx0+mx1)/2)*ms,sy+54-(z-(mz0+mz1)/2)*ms];
+      c.strokeStyle='rgba(255,150,60,.85)';c.lineWidth=1.5;c.beginPath();tk.seg.forEach((q,k)=>{if(k%3)return;const[x,y]=M(q.x,q.z);k?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.stroke();for(const car of cars){const[x,y]=M(car.x,car.z);c.fillStyle=car==me?'#fff':car.col;c.beginPath();c.arc(x,y,car==me?3:2,0,TAU);c.fill()}
+      // music card
+      c.fillStyle='#16181c';c.beginPath();c.roundRect(sx+6,sy+88,sw-12,30,6);c.fill();c.fillStyle=lg(c,sx+10,0,sx+32,0,[[0,'#ff8a1e'],[1,'#e11d2e']]);c.fillRect(sx+10,sy+92,22,22);c.fillStyle='#ddd';c.font='600 7px Outfit,sans-serif';c.fillText('Night Drive',sx+36,sy+101);c.fillStyle='#888';c.fillText('Crimzo FM',sx+36,sy+111);
+      c.fillStyle='#ff8a1e';c.fillRect(sx+36,sy+114,(sw-50)*((T*.02)%1),2);
+      c.fillStyle='#1a1a1e';c.beginPath();c.arc(W*.7,sy+sh+22,9,0,TAU);c.fill();c.strokeStyle='#8a8e96';c.lineWidth=2;c.stroke()}
+    // floating digital driver display
+    {const cx=W*.5,cy=dy+6;c.fillStyle='#0c0c0e';c.beginPath();c.roundRect(cx-160,cy-40,320,92,14);c.fill();c.strokeStyle='#3a3a40';c.lineWidth=2;c.stroke();
+      c.fillStyle=lg(c,0,cy-36,0,cy+48,[[0,'#16120e'],[1,'#060608']]);c.beginPath();c.roundRect(cx-154,cy-34,308,80,10);c.fill();
+      const a0=Math.PI*.8,a1=Math.PI*2.2,R0=34;c.lineWidth=5;c.strokeStyle='#2a2420';c.beginPath();c.arc(cx,cy+14,R0,a0,a1);c.stroke();c.strokeStyle=inG>.85?'#ff3b30':'#ff8a1e';c.beginPath();c.arc(cx,cy+14,R0,a0,a0+(a1-a0)*clamp(inG,0,1));c.stroke();
+      c.fillStyle='#ff8a1e';c.font='400 30px "Russo One",sans-serif';c.textAlign='center';c.fillText(gear||'N',cx,cy+24);
+      c.fillStyle='#fff';c.font='400 22px "Russo One",sans-serif';c.textAlign='right';c.fillText(Math.round(kmh),cx-56,cy+20);c.fillStyle='#999';c.font='600 9px Outfit,sans-serif';c.fillText('KM/H',cx-56,cy+34);
+      c.textAlign='left';c.fillStyle='#ddd';c.font='600 10px Outfit,sans-serif';c.fillText('P'+pos+' / '+NC,cx+56,cy+4);c.fillText('LAP '+clamp(me.lap+1,1,LAPS)+'/'+LAPS,cx+56,cy+18);c.fillStyle=nitroT>0?'#8fd0ff':'#ff8a1e';c.fillText(nitroT>0?'BOOST':'SPORT',cx+56,cy+32);
+      c.fillStyle='#ff8a1e';c.fillRect(cx-146,cy-26,6,6);c.fillStyle='#777';c.font='600 8px Outfit,sans-serif';c.textAlign='left';c.fillText('TRACK MODE',cx-136,cy-20);
+      for(let k=0;k<10;k++){const on=inG>k/10;c.fillStyle=on?(k<6?'#ff8a1e':'#ff3b30'):'#221c18';c.fillRect(cx-60+k*12,cy-30,9,4)}}
+    // seat bolsters + belt at the bottom corners
+    sue(()=>{c.moveTo(150,H);c.quadraticCurveTo(190,470,240,456);c.lineTo(262,H);c.closePath()},150,456,262,H,.25,.5);
+    sue(()=>{c.moveTo(W-150,H);c.quadraticCurveTo(W-190,470,W-240,456);c.lineTo(W-262,H);c.closePath()},W-150,456,W-262,H,.25,.5);
+    c.fillStyle='#141416';c.beginPath();c.moveTo(W-250,H);c.lineTo(W-200,452);c.lineTo(W-184,458);c.lineTo(W-228,H);c.fill();c.fillStyle='#9aa0a8';c.beginPath();c.roundRect(W-214,470,22,12,3);c.fill();
+    // steering wheel: orange suede rim, carbon spokes and paddles, orange centre
+    c.save();c.translate(W*.5,H-6);c.rotate(st*1.1);const RX=150,RY=116,RR=72;
+    c.fillStyle=CF2;for(const sd of[-1,1]){c.beginPath();c.roundRect(sd*74-(sd<0?40:0),-100,40,48,10);c.fill()}
+    const rim=()=>{c.beginPath();c.roundRect(-RX,-RY,RX*2,RY*2,RR)};
+    c.lineWidth=31;c.strokeStyle='#5a2604';rim();c.stroke();c.lineWidth=27;c.strokeStyle=SUE;rim();c.stroke();
+    c.lineWidth=27;c.strokeStyle=lg(c,0,-RY-16,0,RY,[[0,'rgba(255,210,150,.32)'],[.25,'rgba(0,0,0,0)'],[1,'rgba(40,10,0,.4)']]);rim();c.stroke();
+    c.save();c.setLineDash([4,4]);c.lineWidth=1.2;c.strokeStyle='rgba(70,24,0,.7)';c.beginPath();c.roundRect(-RX+12,-RY+12,RX*2-24,RY*2-24,RR-12);c.stroke();c.restore();
+    c.fillStyle='#16161a';c.fillRect(-18,-RY-16,36,10);c.fillStyle='#ffffff';c.fillRect(-3,-RY-16,6,10);
+    for(const a of[Math.PI,0,Math.PI*.5]){c.save();c.rotate(a);c.fillStyle=CF2;c.beginPath();c.moveTo(38,-17);c.lineTo((a==Math.PI*.5?RY:RX)-12,-14);c.lineTo((a==Math.PI*.5?RY:RX)-12,14);c.lineTo(38,17);c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=1.5;c.stroke();
+      if(a!=Math.PI*.5){c.fillStyle='#0a0a0c';for(let k=0;k<2;k++){c.beginPath();c.arc(64+k*28,0,6,0,TAU);c.fill();c.strokeStyle='#ff8a1e';c.lineWidth=1.5;c.stroke()}}c.restore()}
+    c.fillStyle='#16161a';c.beginPath();c.arc(0,0,48,0,TAU);c.fill();c.beginPath();c.arc(0,0,40,0,TAU);c.fillStyle=SUE;c.fill();c.fillStyle=rg(c,-10,-14,3,44,[[0,'rgba(255,210,150,.35)'],[1,'rgba(40,10,0,.4)']]);c.fill();
+    c.strokeStyle='#16161a';c.lineWidth=3;c.beginPath();c.arc(0,0,18,0,TAU);c.stroke();
+    for(let k=0;k<9;k++){const on=inG>k/9*.95;c.fillStyle=on?(k<4?'#ff8a1e':k<7?'#ff3b30':'#5ad4ff'):'#2a2a30';c.beginPath();c.arc((k-4)*12,-RY+26,3.5,0,TAU);c.fill()}
+    for(const sd of[-1,1]){const hx=sd*RX,hy=-20;c.fillStyle=lg(c,hx-30,hy-30,hx+30,hy+30,[[0,'#3a3a42'],[1,'#121216']]);c.beginPath();c.ellipse(hx,hy,26,36,0,0,TAU);c.fill();c.strokeStyle='rgba(255,138,30,.9)';c.lineWidth=3;c.beginPath();c.ellipse(hx,hy,19,27,0,sd<0?-.6:Math.PI-.6,sd<0?.8:Math.PI+.8);c.stroke()}
+    c.restore();
+    c.fillStyle=lg(c,0,dy-40,0,dy+40,[[0,'rgba(255,255,255,.1)'],[1,'rgba(255,255,255,0)']]);c.fillRect(0,dy-40,W,80)};
+  const cockpit=c=>{if((me.m|0)==1)return cockpit2(c);if(!CARB){const t=mk(16,16,k=>{k.fillStyle='#141418';k.fillRect(0,0,16,16);for(let y=0;y<16;y+=4)for(let x=0;x<16;x+=4){const o=((x+y)/4)%2;k.fillStyle=o?'#24242a':'#1c1c22';k.fillRect(x,y,4,4);k.fillStyle='rgba(255,255,255,.06)';k.fillRect(x,y,o?4:1,o?1:4)}});CARB=c.createPattern(t,'repeat')}
     const st=me.steer,kmh=me.v*3.6,rpm=me.v/98*7,gear=me.v<1?0:Math.min(7,1+Math.floor(rpm)),inG=me.v<1?.1:rpm-(gear-1);
     // windscreen header (carbon) with red leather lining
     c.fillStyle=CARB;c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,70);c.quadraticCurveTo(W/2,24,0,70);c.closePath();c.fill();
