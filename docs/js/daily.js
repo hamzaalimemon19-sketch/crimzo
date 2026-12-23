@@ -5,7 +5,7 @@ const GAMES=CRIMZO.games,gName=id=>(GAMES.find(g=>g.id==id)||{}).name||id,gCat=i
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // [game, event, mode, target, text]   mode: n = count it up today, max = reach this value once, min = get this value or lower once
 const POOL=[[ // EASY · 50 coins
-  ['stick','ko','n',1,'Knock out a rival in Stick Brawl'],['formula','finish','n',1,'Finish a race in Formula Crimzo'],['moto','finish','n',1,'Finish a race in Crimzo Superbike'],
+  ['stick','ko','n',1,'Knock out a rival in Stick Brawl'],['formula','finish','n',1,'Finish a race in Formula Crimzo'],['supercar','finish','n',1,'Finish a race in Crimzo GT'],['moto','finish','n',1,'Finish a race in Crimzo Superbike'],
   ['chess','capture','n',5,'Capture 5 pieces from the computer in Crimzo Chess'],['plane','land','n',1,'Land the plane safely in Plane Pilot'],['hoops','basket','n',10,'Make 10 baskets in Hoop Shot'],
   ['archery','balloon','n',3,'Pop 3 balloons in Bullseye'],['golf','hole','n',3,'Finish 3 holes in Mini Golf'],['ttt','win','n',1,'Beat the computer at Tic Tac Toe'],
   ['match','pair','n',6,'Find 6 pairs in Card Match'],['tanks','kill','n',5,'Destroy 5 enemy tanks in Tank Siege'],['knight','kill','n',20,'Defeat 20 enemies in Last Knight'],
