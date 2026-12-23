@@ -37,8 +37,8 @@ function racer(api){
     if(ok.length){const l=ok[rnd(ok.length)];cars.push({z,l,off:LANE[l],col:COLS[rnd(COLS.length)],t:[0,0,1,2,3,3][rnd(6)]})}};
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
-    reset(){nitro=1;nT=0;pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=11000;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
-      for(let z=6500;z<DRAW*SEG;z+=(1600+Math.random()*1400)*DIFF.p(1.6,1,.75)){spawnCar(z);if(Math.random()<.2)spawnCar(z+Math.random()*300)}
+    reset(){nitro=1;nT=0;pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=12600;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
+      for(let z=6500;z<DRAW*SEG;z+=(1200+Math.random()*1100)*DIFF.p(1.5,1,.75)){spawnCar(z);if(Math.random()<.35)spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
       if(crashT!==null){crashT+=dt;speed*=Math.exp(-dt*2.4);pos=(pos+speed*dt)%LEN;const k=Math.max(0,1-crashT/1.3);spinA+=crashDir*dt*5.5*k;px+=crashDir*dt*.5*k;shake=Math.max(0,2.6-crashT*1.8);flash=Math.max(0,flash-dt*1.2);
@@ -59,7 +59,7 @@ function racer(api){
         SFX.noise(.5,.6,800,.8,120);SFX.tone(70,.4,.45,'square',30);setTimeout(()=>SFX.noise(.7,.25,3500,2,1500),60);
         const ix=W/2-crashDir*70,iy=H*.32;crack={x:ix,y:iy,l:[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2+Math.random()*.3;let x=ix,y=iy;const pts=[[x,y]];for(let k=0;k<5;k++){x+=Math.cos(a+(Math.random()-.5)*.5)*(18+Math.random()*30);y+=Math.sin(a+(Math.random()-.5)*.5)*(14+Math.random()*24);pts.push([x,y])}return pts})};
         for(let k=0;k<70;k++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*420;deb.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-160,r:Math.random()*6,vr:(Math.random()-.5)*14,l:1+Math.random(),sz:2+Math.random()*5,k:k%3==0?'spark':k%3==1?'glass':'part',col:c.col})}return}}
-      const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}
+      const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone){spawnCar(pos+DRAW*SEG-1500+Math.random()*3000);if(Math.random()<.3)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}}
       for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;ncoin++;pops.push({t:1.1,x:(o.off-px)*120});o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
       for(const q of pops)q.t-=dt;pops=pops.filter(q=>q.t>0);
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
