@@ -85,7 +85,7 @@ function drill(api){
   const DGL={crys:glow('rgba(150,120,255,.8)'),vent:glow('rgba(255,110,30,.9)')};
   const decoFor=L=>{const li=L%LAY.length;return li==0?['root','root','bone','pipe']:li==1?['ammo','fish','bone']:li==2?['ammo','fish','pipe']:li==3?['crys','crys','ammo']:['vent','vent','bone']};
   // ---------- state ----------
-  let x,vx,d,sp,hearts,fuel,objs,parts,trail,spawnD,keys,tx,inv,shield,magnet,turbo,t,gemsN,lastM,banner,curL,shake,endT,bitA;
+  let drg=null,x,vx,d,sp,hearts,fuel,objs,parts,trail,spawnD,keys,tx,inv,shield,magnet,turbo,t,gemsN,lastM,banner,curL,shake,endT,bitA;
   // ---------- coins + upgrade shop ----------
   const UP=[{k:'tank',n:'⛽ BIG FUEL TANK',s:'More fuel to start with',p:[80,200,400]},{k:'eco',n:'⚙ ECO ENGINE',s:'Uses fuel more slowly',p:[80,200,400]},{k:'armor',n:'❤ ARMOUR',s:'+1 heart each level',p:[100,250,500]},{k:'mag',n:'🧲 START MAGNET',s:'Magnet on at the start',p:[60,150,300]}];
   const COINV={coal:1,iron:2,gold:4,ruby:8,diamond:15};
@@ -131,7 +131,7 @@ function drill(api){
       const target=Math.min(540,200+Math.max(0,d)/110)*DIFF.p(.8,1,1.2)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
       // steer
       const kd=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
-      if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(tx!=null){vx+=(clamp((tx-x)*7,-380,380)-vx)*Math.min(1,dt*10)}else vx*=1-Math.min(1,dt*6);
+      if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(tx!=null){vx+=(clamp((tx-x)*6,-400,400)-vx)*Math.min(1,dt*8)}else vx*=1-Math.min(1,dt*6);
       x+=vx*dt;if(x<26){x=26;vx=0}if(x>W-26){x=W-26;vx=0}
       // timers
       inv=Math.max(0,inv-dt);magnet=Math.max(0,magnet-dt);turbo=Math.max(0,turbo-dt);if(d>0)fuel-=dt*(2.8+depthK()*1.4)*[1,.88,.77,.66][L_('eco')];
@@ -158,7 +158,7 @@ function drill(api){
       objs=objs.filter(o=>!o.dead&&o.y>d-DY-120);
       for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.k=='chip')p.vy+=600*dt;if(p.k!='txt')p.y-=sp*dt*(p.k=='smoke'?1:.6)}parts=parts.filter(p=>p.l>0)},
     key(k,down){if(mode=='shop'){if(down&&(k=='Space'||k=='Enter'))startRun();if(down&&/^Digit[1-4]$/.test(k))buy(+k.slice(5)-1);return}keys[k]=down;if(down){SFX.resume();if(k=='KeyM')SFX.toggle()}},
-    ptr(type,px,py){if(mode=='shop'){if(type!='down')return;SFX.resume();for(let i=0;i<4;i++)if(inB(UB(i),px,py))return buy(i);if(inB(GOB,px,py))startRun();return}if(type=='down')SFX.resume();if(type=='up'){if(matchMedia('(pointer:coarse)').matches)tx=null;return}tx=px},
+    ptr(type,px,py){if(mode=='shop'){if(type!='down')return;SFX.resume();for(let i=0;i<4;i++)if(inB(UB(i),px,py))return buy(i);if(inB(GOB,px,py))startRun();return}if(type=='down')SFX.resume();const tc=matchMedia('(pointer:coarse)').matches;if(tc){if(type=='down'){drg={f:px,x};tx=x}else if(type=='move'&&drg)tx=clamp(drg.x+(px-drg.f)*1.5,30,W-30);else if(type=='up'){drg=null;tx=null}return}if(type=='up')return;tx=px},
     draw(c){c.save();if(shake)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
       const T0=d-DY;
       // soil bands
@@ -228,7 +228,7 @@ function drill(api){
       if(mode=='shop'){banner=null;drawShop(c)}
     }};
 }
-CRIMZO.add({id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['Drag / touch','Your drill follows your finger']]},
+CRIMZO.add({id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['Touch & slide','Slide your finger anywhere: the drill moves smoothly the same way']]},
   name:'Drill Rush',cat:'Action',make:drill,blurb:'Dig as deep as you can through topsoil, clay, granite, crystal caves and magma. Dodge boulders and lava, grab gems and keep your fuel up.',
   how:'Your drill digs down by itself and gets faster the deeper you go. Steer with ← / → (or A / D, or move the mouse; on a phone, touch and drag). Boulders, lava and bedrock walls cost a heart, so find the gap! Grab gems for points and green fuel cans so you don\'t run dry. Power-ups: Magnet pulls gems in, Shield blocks one hit, Turbo smashes through everything. Every gem also gives coins: spend them in the Drill Workshop before each dig on a bigger fuel tank, an eco engine, armour and a start magnet.',score:'Score',
   art:()=>frame('drill',`<rect width="320" height="200" fill="#4a2c16"/><rect width="320" height="60" fill="#a8583a" y="80"/><rect width="320" height="60" fill="#3a3a46" y="140"/><path d="M160 0v120" stroke="#1a0c06" stroke-width="40"/>

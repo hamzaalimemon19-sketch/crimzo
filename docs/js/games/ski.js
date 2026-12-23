@@ -22,7 +22,7 @@ function ski(api){
   const SHD=mk(120,60,(c)=>{const g=c.createRadialGradient(60,30,2,60,30,58);g.addColorStop(0,'rgba(55,80,140,.42)');g.addColorStop(.6,'rgba(55,80,140,.2)');g.addColorStop(1,'rgba(55,80,140,0)');c.fillStyle=g;c.beginPath();c.ellipse(60,30,58,28,0,0,7);c.fill()});
   const SUN=mk(W,640,(c)=>{let g=c.createRadialGradient(-40,-60,10,-40,-60,620);g.addColorStop(0,'rgba(255,236,190,.32)');g.addColorStop(.5,'rgba(255,236,190,.08)');g.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=g;c.fillRect(0,0,W,640);
     g=c.createLinearGradient(0,380,0,640);g.addColorStop(0,'rgba(70,100,170,0)');g.addColorStop(1,'rgba(70,100,170,.16)');c.fillStyle=g;c.fillRect(0,0,W,640)});
-  let t,sp,x,vx,steer,target,objs,dist,gates,air,airV,airH,dead,deadT,deadMsg,trail,parts,flakes,score,keys,nextY,combo,pops,snowY,lean,lastGate;
+  let drg=null,t,sp,x,vx,steer,target,objs,dist,gates,air,airV,airH,dead,deadT,deadMsg,trail,parts,flakes,score,keys,nextY,combo,pops,snowY,lean,lastGate;
   const pop=(text,col,x,y,size=24)=>pops.push({text,col,x,y,t:0,size});
   const spawnRow=(y)=>{const diff=Math.min(1,dist/3000),r=Math.random();
     if(dist>600&&Math.random()<.12+diff*.12){const gw=130-diff*35,gx=50+gw/2+Math.random()*(W-100-gw);for(const o of objs)if((o.k=='tree'||o.k=='rock')&&Math.abs(o.y-y)<90&&Math.abs(o.x-gx)<gw)o.y=-999;for(let xx=14;xx<W;xx+=34)if(Math.abs(xx-gx)>gw/2)objs.push({k:'tree',x:xx+Math.random()*8,y:y+Math.random()*14,v:rnd(3),s:.85+Math.random()*.25});return}
@@ -67,7 +67,9 @@ function ski(api){
       if(!air&&!dead&&t%0.02<dt)trail.push([x,SY+20,lean]);trail=trail.filter(p=>p[1]>-20);
       for(const f of flakes){f.y+=(40+f.s*30)*dt-dy*.15;f.x+=Math.sin(t+f.s*9)*12*dt;if(f.y<-5)f.y+=H+10;if(f.y>H+5)f.y-=H+10}},
     key(k,down){if(k=='ArrowLeft'||k=='KeyA')keys.L=down;if(k=='ArrowRight'||k=='KeyD')keys.R=down},
-    ptr(type,px){if(type=='down'||type=='move')target=px;if(type=='up'&&!('ontouchstart' in window))target=px},
+    ptr(type,px){const tc=matchMedia('(pointer:coarse)').matches;if(!tc){if(type=='down'||type=='move')target=px;return}
+      // phones: relative drag like a touchpad, so your finger never hides the skier and nothing jumps
+      if(type=='down'){drg={f:px,x}; target=x}else if(type=='move'&&drg)target=clamp(drg.x+(px-drg.f)*1.5,30,W-30);else if(type=='up'){drg=null;target=null}},
     draw(c){c.drawImage(SNOW,0,-snowY);c.drawImage(SNOW,0,512-snowY);c.drawImage(SNOW,0,1024-snowY);
       // ski tracks
       c.strokeStyle='rgba(130,155,190,.4)';c.lineWidth=2.2;for(const s of [-7,7]){c.beginPath();trail.forEach((p,i)=>{const xx=p[0]+s*Math.cos(p[2]*.4);i?c.lineTo(xx,p[1]):c.moveTo(xx,p[1])});c.stroke()}
@@ -103,7 +105,7 @@ function ski(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['◀ ▶','Steer'],['Or touch & slide','Steer']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
+CRIMZO.add({id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['◀ ▶','Steer'],['Or touch & slide anywhere','Smooth steering like a touchpad']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
   blurb:'Race down a snowy mountain. Ski through the flag gates, fly off ramps and dodge the trees as you go faster and faster.',
   how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree, a rock or another skier ends the run. It gets faster and busier the further you go.',score:'Points',
   art:()=>frame('ski',`<rect width="320" height="200" fill="#eef5fd"/><path d="M0 60 Q160 40 320 70" stroke="#d5e2f2" stroke-width="30" fill="none"/>
