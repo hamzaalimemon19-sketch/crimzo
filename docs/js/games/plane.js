@@ -397,12 +397,20 @@ function plane(api){
       {const pull=brk?7:0;c.fillStyle='#0b0c0f';c.fillRect(338,y0+4,6,22);c.fillStyle='#c8ccd2';c.fillRect(339.5,y0+4,3,10+pull);c.fillStyle=brk?'#ff3b4e':'#c42234';c.beginPath();c.roundRect(322,y0+12+pull,38,12,4);c.fill();c.fillStyle='#fff';c.font='bold 6px Arial';c.fillText('BRAKE',341,y0+20+pull);c.fillStyle=brk?'#ffb43a':'#3a3d44';c.beginPath();c.arc(356,y0+6,2.5,0,7);c.fill()}}
     c.textAlign='left'};
   // overhead switches you can flip, heading knob you can turn
-  const cockpitLive=c=>{c.font='bold 6px Arial';c.textAlign='center';for(const w of SW){c.fillStyle='#14161b';c.beginPath();c.roundRect(w.x,72,44,18,3);c.fill();c.fillStyle=w.on?'#ffe08a':'#3a3d44';c.fillRect(w.x+4,74,36,6);c.fillStyle=w.on?'#14161b':'#9aa0a8';c.fillText(w.on?'ON':'OFF',w.x+22,79.5);c.fillStyle='#c8ccd2';c.fillText(w.t,w.x+22,87.5)}
+  const cockpitLive=c=>{c.font='bold 6px Arial';c.textAlign='center';for(const w of SW){c.fillStyle='#14161b';c.beginPath();c.roundRect(w.x,72,44,18,3);c.fill();c.fillStyle=w.on?'#ffe08a':'#3a3d44';c.fillRect(w.x+4,74,36,6);c.fillStyle=w.on?'#14161b':'#9aa0a8';c.fillText(w.on?'ON':'OFF',w.x+22,79.5);c.fillStyle='#fff';c.font='bold 7px Arial';c.fillText(w.t,w.x+22,88);c.font='bold 6px Arial'}
+    tag(c,370,PY-7,'HDG KNOB · drag','#5ad4ff');
     {const a=((hdgBug??0)*Math.PI/180);c.strokeStyle='#5ad4ff';c.lineWidth=2;c.beginPath();c.moveTo(370,PY-24);c.lineTo(370+Math.sin(a)*5,PY-24-Math.cos(a)*5);c.stroke()}
     if(hdgBug!=null){c.fillStyle='#5ad4ff';c.font='bold 7px Arial';c.fillText('BUG '+String(Math.round(hdgBug)).padStart(3,'0'),340,PY-56)}
     if(SW[3].on){wipT+=1/60;for(const sx of [W*.3,W*.7]){const a=Math.sin(wipT*4)*.9;c.strokeStyle='#15171b';c.lineWidth=3;c.beginPath();c.moveTo(sx,PY-60);c.lineTo(sx+Math.sin(a)*150,PY-60-Math.cos(a)*150);c.stroke()}}
     if(SW[1].on){c.fillStyle=night?'rgba(255,220,160,.12)':'rgba(255,240,200,.05)';c.fillRect(0,0,W,H)}
     if(SW[2].on){c.fillStyle='#ffe08a';c.font='bold 7px Arial';c.fillText('🔔 SEAT BELTS',W/2,100)}c.textAlign='left'};
+  // big clear labels on the controls you use
+  const tag=(c,x,y,t,col)=>{c.font='800 8px Outfit,sans-serif';const w=c.measureText(t).width+10;c.fillStyle='rgba(0,0,0,.75)';c.beginPath();c.roundRect(x-w/2,y-6,w,12,6);c.fill();c.strokeStyle=col;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.fillText(t,x,y+3)};
+  const labels=c=>{const air=phase=='fly'||phase=='climb'||phase=='cruise';
+    tag(c,404,PY+40,'GEAR',P.gear?'#3cff7a':'#ffb43a');c.font='bold 6px Arial';c.fillStyle='#ffe08a';c.textAlign='center';c.fillText(touch?'tap':'G key',404,PY+52);if(!air){c.fillStyle='#9aa0a8';c.fillText('(in the air)',404,PY+60)}
+    tag(c,505,422,'FLAPS '+P.flap,'#5ad4ff');c.font='bold 6px Arial';c.fillStyle='#ffe08a';c.fillText(touch?'drag':'drag / F',505,434);
+    tag(c,296,422,'BRAKE','#ff4a3d');c.font='bold 6px Arial';c.fillStyle='#ffe08a';c.fillText(touch?'hold':'hold / B',296,434);
+    c.textAlign='left'};
   // two pilot seats seen from behind (cockpit view only)
   const seats=c=>{for(const [cx,sd] of [[160,1],[W-160,-1]]){c.save();c.translate(cx,H+12);c.scale(sd,1.28);
     const g=c.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#868b92');g.addColorStop(.55,'#cdd1d6');g.addColorStop(1,'#979ca3');c.fillStyle=g;c.beginPath();c.moveTo(-96,0);c.lineTo(-92,-30);c.quadraticCurveTo(-86,-42,-60,-44);c.lineTo(60,-44);c.quadraticCurveTo(86,-42,90,-30);c.lineTo(94,0);c.fill();
@@ -556,7 +564,7 @@ function plane(api){
     {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/'+CAMS.length+' · press C',b.x+b.w/2,b.y+28)}
     if(mode!='land'&&(phase=='trun'||phase=='climb'||phase=='cruise')){const b=BTN[6],on=P.eng;c.fillStyle=on?'rgba(20,90,50,.75)':'rgba(140,20,30,.8)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle=on?'#6cff9a':'#ff6b7a';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText(on?(P.n1<1?'STARTING '+Math.round(P.n1*100)+'%':'ENGINE ON'):'START ENGINE',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ddd';c.fillText('press E',b.x+b.w/2,b.y+28)}
     if(touch){const b=BTN[7],on=tilt.on;c.fillStyle=on?'rgba(20,90,50,.75)':`rgba(10,10,14,${.55+.1*Math.sin(T*3)})`;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle=on?'#6cff9a':'rgba(255,255,255,.35)';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText(on?'📱 TILT ON':'📱 TILT',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText(on?'tap to turn off':'tap to fly by tilting',b.x+b.w/2,b.y+28)}
-    pfd(c);nd(c);if(camMode==0){seats(c);cockpitLive(c)}
+    pfd(c);nd(c);if(camMode==0){seats(c);cockpitLive(c)}labels(c);
     const ckOn=mode!='land'&&!touch&&showCk&&(phase=='trun'||phase=='climb'||phase=='cruise'||(mode=='full'&&phase=='roll')),HX=ckOn?477:W/2;
     if(warp>1){c.textAlign='right';c.font='14px "Russo One",sans-serif';c.fillStyle='#ffc857';c.fillText('TIME ×'+warp,672,34)}
     c.textAlign='center';
