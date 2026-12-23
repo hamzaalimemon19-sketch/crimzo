@@ -32,6 +32,10 @@ function supercar(api){
     for(let k=0;k<(T.city?200:360);k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+20+R()*110,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+18))obj.push({k:'tree',x,z,v:(R()*3)|0,s:(T.desert?.6:.8)+R()*.6})}
     for(let k=0;k<(T.city?150:280);k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+15+R()*16,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+14))obj.push({k:'bush',x,z,v:(R()*3)|0,s:.7+R()*.7})}
     if(T.desert)for(let k=0;k<40;k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+60+R()*120,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+50))obj.push({k:'bld',x,z,w:20+R()*30,h:14+R()*26,d:20+R()*30,a:R()*TAU,c:['#b8683a','#c87a48','#a85a32'][(R()*3)|0],rock:1})}
+    // town buildings beside every (non-desert) track: a near row of houses and shops, and taller blocks further out
+    if(!T.desert){const PAL=T.city?['#d8b49a','#c88a6a','#9aa6b8','#e0d0b8','#b8c4d0','#a86a5a']:['#e8dcc8','#d8b49a','#c8907a','#b8c0c8','#e0c8a8','#a8b8a0'];
+      for(let k=0;k<(T.city?40:34);k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+34+R()*40,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+28))obj.push({k:'bld',x,z,w:10+R()*10,h:9+R()*(T.city?26:9),d:10+R()*8,a:Math.atan2(s.tx,s.tz),c:PAL[(R()*PAL.length)|0]})}
+      for(let k=0;k<(T.city?60:40);k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+110+R()*150,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+90))obj.push({k:'bld',x,z,w:16+R()*22,h:(T.city?30:16)+R()*(T.city?70:40),d:16+R()*18,a:R()*TAU,c:PAL[(R()*PAL.length)|0]})}}
     if(T.city)for(let k=0;k<60;k++){const i=(R()*N)|0,s=seg[i],side=R()<.5?-1:1,d=HW+40+R()*70,x=s.x+s.nx*d*side,z=s.z+s.nz*d*side;if(far(x,z,HW+30))obj.push({k:'bld',x,z,w:14+R()*16,h:18+R()*50,d:14+R()*16,a:R()*TAU,c:['#d8b49a','#c88a6a','#9aa6b8','#e0d0b8'][(R()*4)|0]})}
     for(let i=4;i<N;i+=(T.night?9:60)){const s=seg[i];if(T.night)obj.push({k:'lamp',x:s.x+s.nx*(HW+9),z:s.z+s.nz*(HW+9)});else if(i<N-10&&R()<.6)obj.push({k:'board',x:s.x-s.nx*(HW+11),z:s.z-s.nz*(HW+11),a:Math.atan2(s.tx,s.tz)})}
     for(const j of[6,16,26]){const s=seg[j];obj.push({k:'stand',x:s.x-s.nx*(HW+22),z:s.z-s.nz*(HW+22),a:Math.atan2(s.tx,s.tz)})}
@@ -166,7 +170,7 @@ function supercar(api){
   const HELM=['#c8ccd6','#22232a','#d4aa4a','#e11d2e','#f4f4f4','#5a6472']; // wheel rim colours
   const TYRES=[['SOFT','#ff2a3a',1.06,1.0,.68],['MEDIUM','#ffd34a',1,1.0,.7],['HARD','#f4f4f4',.95,1.02,.66],['WET','#2a8aff',.88,.98,.94]]; // name, stripe, dry grip, top speed, rain grip
   let setup=Object.assign({car:0,liv:0,helm:0,tyre:1,wing:2,gear:2},store.get('gt-setup',{}));const saveSetup=()=>store.set('gt-setup',setup);
-  let rainSel=!!store.get('gt-rain',false),snowSel=!!store.get('gt-snow',false),wet=false,snowy=false,bolt=0,boltT=8;
+  let wh={on:false,x0:0,y0:0,v:0};let rainSel=!!store.get('gt-rain',false),snowSel=!!store.get('gt-snow',false),wet=false,snowy=false,bolt=0,boltT=8;
   const isSnow=()=>!!(TRK[sel].snow||(snowSel&&!TRK[sel].rain)),isWet=()=>!isSnow()&&!!(TRK[sel].rain||rainSel);
   const SNG=['#e8edf3','#dce3eb'];
   const dress=t=>{if(!t.g0)t.g0=[t.grass,t.grassL,t.hz,t.sky];if(snowy&&!t.snow){t.grass=SNG;t.grassL='#e2e8ef';t.hz='#d4dbe4';if(!t.night)t.sky=['#8e98a8','#e2e7ee']}else[t.grass,t.grassL,t.hz,t.sky]=t.g0};
@@ -253,14 +257,21 @@ function supercar(api){
   // ---------- drawing ----------
   const WSKY=['#3e4652','#9aa2ae'];
   let sunP=null;
+  // distant city skyline on the horizon (two clusters), windows light up at night
+  const SKL=[...Array(70)].map((_,i)=>{const f=k=>{const r=Math.sin(i*91.7+k*17.3)*43758.5453;return r-Math.floor(r)};const cl=i<46;return{a:(cl?2.3:-.9)+((cl?i/46:(i-46)/24)-.5)*(cl?1.4:.7)+f(1)*.012,w:.012+f(2)*.026,h:(cl?18:12)+f(3)*(cl?78:46),v:(f(4)*3)|0,sp:f(5)<.18,s:(f(6)*1e4)|0}});
+  const skyline=(c,hy,t)=>{const k=F/620,nt=t.night,base=nt?['#0d1226','#111830','#0a0f20']:[shade(t.hz,-.24),shade(t.hz,-.3),shade(t.hz,-.36)];
+    for(const b of SKL){const rel=((b.a-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>1.3)continue;const x=W/2+rel*F,w=Math.max(2,b.w*F),top=hy-b.h*k;c.fillStyle=base[b.v];c.fillRect(x-w/2,top,w,hy-top+3);
+      if(b.sp){c.fillRect(x-1,top-b.h*k*.3,2,b.h*k*.3);if(nt||T%1<.5){c.fillStyle='#ff3348';c.fillRect(x-1.5,top-b.h*k*.3-2,3,3)}}
+      if(nt&&w>5){c.fillStyle='rgba(255,214,140,.75)';for(let yy=top+3;yy<hy-3;yy+=5)for(let xx=x-w/2+2;xx<x+w/2-2;xx+=4)if(((b.s+(xx*7|0)+(yy*13|0))%11)<3)c.fillRect(xx,yy,1.6,2)}
+      else if(!nt&&w>6){c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x-w/2,top,w*.35,hy-top)}}};
   const drawSky=c=>{sunP=null;const hy=H/2-F*Math.tan(cam.p),t=tk,sk=wet&&!t.night?WSKY:t.sky;c.fillStyle=lg(c,0,Math.min(hy-260,0),0,hy,[[0,sk[0]],[1,sk[1]]]);c.fillRect(0,0,W,Math.max(0,hy)+2);
     if(t.night){c.fillStyle='#fff';for(let i=0;i<90;i++){const a=((i*137.5)%360)/360*TAU,x=((a-cam.yaw)/TAU*W*3%(W*3)+W*3)%(W*3)-W,y=hy-30-((i*53)%300);if(x>-2&&x<W)c.fillRect(x,y,1.5,1.5)}}
     const sa=t.sunset?.6:t.night?2.2:1.1,sx=W/2+Math.tan(((sa-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI)*F;
     if(!wet&&!snowy&&Math.abs(((sa-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI)<1.2){const syy=hy-(t.sunset?30:t.night?180:200);if(!t.night)sunP=[sx,syy];c.drawImage(GLOW,sx-160,syy-160,320,320);c.fillStyle=t.night?'#f0f0ff':t.sunset?'#ffd8a0':'#fffbe8';c.beginPath();c.arc(sx,syy,t.night?18:t.sunset?34:22,0,TAU);c.fill()}
-    if((wet||snowy)&&!t.night)for(let i=0;i<16;i++){const a=i*.45,rel=((a-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>1.2)continue;const x=W/2+Math.tan(rel)*F*.6,y=hy-60-(i*29%110);c.globalAlpha=.7;c.filter='none';c.drawImage(DCLOUD,x-200,y-55,400,110);c.globalAlpha=1}
+    if((wet||snowy)&&!t.night)for(let i=0;i<16;i++){const a=i*.45,rel=((a-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>1.2)continue;const x=W/2+Math.tan(rel)*F*.6,y=hy-60-(i*29%110);c.globalAlpha=snowy?.3:.7;c.filter='none';c.drawImage(DCLOUD,x-200,y-55,400,110);c.globalAlpha=1}
     else if(!t.night)for(let i=0;i<9;i++){const a=i*.7+1.3,rel=((a-cam.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>1.1)continue;const x=W/2+Math.tan(rel)*F*.6,y=hy-90-(i*37%70)-F*.0;c.globalAlpha=t.sunset?.55:.85;c.drawImage(CLOUD,x-130,y-40,260,80);c.globalAlpha=1}
     // distant hills / skyline (parallax)
-    for(const[layer,col,amp]of[[0,shade(t.hz,-.15),60],[1,shade(t.grass[1],-.35),30]]){c.fillStyle=t.night?['#0a1028','#060c08'][layer]:col;c.beginPath();c.moveTo(0,hy+2);
+    for(const[layer,col,amp]of[[0,shade(t.hz,-.15),60],[1,shade(t.grass[1],-.35),30]]){if(layer==1&&!t.desert)skyline(c,hy,t);c.fillStyle=t.night?['#0a1028','#060c08'][layer]:col;c.beginPath();c.moveTo(0,hy+2);
       for(let x=0;x<=W;x+=12){const a=cam.yaw+(x-W/2)/F*(1-layer*.0)+layer*9,hh=t.city&&layer==0?(Math.floor(a*30)%5+2)*14*(.5+.5*Math.sin(Math.floor(a*30)*7)):amp*(.5+.3*Math.sin(a*3)+.2*Math.sin(a*7.3+layer));c.lineTo(x,hy-hh)}c.lineTo(W,hy+2);c.fill()}
     c.fillStyle=lg(c,0,hy,0,H,[[0,t.night?'#0a160a':shade(t.grass[0],-.15)],[1,t.grass[0]]]);c.fillRect(0,hy,W,H-hy+2);
     c.fillStyle=lg(c,0,hy-40,0,hy+6,[[0,'rgba(0,0,0,0)'],[1,t.night?'rgba(20,30,70,.5)':'rgba(255,255,255,.35)']]);c.fillRect(0,hy-40,W,46);return hy};
@@ -671,7 +682,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         updCam(dt);sound();return}
       raceT+=dt;lapT+=dt;
       const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,dn=keys.ArrowDown||keys.KeyS||keys.Space;if(up)gasUsed=true;
-      let st=(R?1:0)-(L?1:0);const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
+      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
       // easy assist: brake for corners and keep the car pointed along the road
       if(DIFF.v==0&&state=='race'){const vmax=safeV(me.idx,1.05*perf().grip);if(me.v>vmax+3&&!up)brk=Math.max(brk,.7)}
       if(me.ai){}else if(state=='done'){aiDrive(me,dt)}else drive(me,dt,brk?0:thr,brk,st);
@@ -697,6 +708,9 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         for(let i=0;i<170;i++){const z=1+(i%4),y=((i*97.3)%H+T*(40+z*22+sp*260))%(H+20)-10,x=((((i*211.7)%W+Math.sin(T*1.3+i)*14*z+y*sl)%W)+W)%W;c.globalAlpha=.45+z*.12;c.beginPath();c.arc(x,y,.8+z*.7,0,TAU);c.fill()}c.globalAlpha=1;
         if(state!='menu'&&camMode==3){c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++){const x=(i*137)%W,y=60+(i*71)%270;c.beginPath();c.arc(x,y,1.5+(i%3),0,TAU);c.fill()}}}
       if(bolt>0){c.fillStyle=`rgba(235,240,255,${bolt})`;c.fillRect(0,0,W,H)}
+      if(wh.on&&state!='menu'&&state!='garage'){c.save();c.translate(wh.x0,wh.y0);c.globalAlpha=.75;c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-120,0);c.lineTo(120,0);c.stroke();c.rotate(wh.v*1.7);
+        c.strokeStyle='#111';c.lineWidth=13;c.beginPath();c.arc(0,0,40,0,TAU);c.stroke();c.strokeStyle='#e11d2e';c.lineWidth=7;c.beginPath();c.arc(0,0,40,0,TAU);c.stroke();c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.arc(0,0,40,-1.7,-1.44);c.stroke();
+        c.strokeStyle='#111';c.lineWidth=8;c.beginPath();c.moveTo(-38,4);c.lineTo(38,4);c.moveTo(0,4);c.lineTo(0,38);c.stroke();c.fillStyle='#222';c.beginPath();c.arc(0,4,11,0,TAU);c.fill();c.restore()}
       if(tk.night){c.fillStyle=rg(c,W/2,H/2,H*.3,W*.75,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,10,.45)']]);c.fillRect(0,0,W,H)}
       if(flash>0){c.fillStyle=`rgba(255,40,60,${flash})`;c.fillRect(0,0,W,H)}
       if(state=='menu')drawMenu(c);else drawHUD(c);c.restore();
@@ -715,7 +729,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         if(code=='Enter'||code=='Space')startEvent(cSel);if(code=='Escape'||code=='Backspace'){quick();tk=TRK[sel];newRace();state='menu'}return}
       if(code=='KeyN'||code=='ShiftLeft'||code=='ShiftRight'||code=='KeyX'){fireNitro();return}
       if(code=='KeyC'){camMode=(camMode+1)%CAMS.length;store.set('gt-cam',camMode);tvCam=null;cam.ch=null;F=FT=620;msg={s:CAMS[camMode],t:.9}}},
-    ptr(type,x,y){if(type!='down')return;
+    ptr(type,x,y){if(type=='move'){if(wh.on)wh.v=clamp((x-wh.x0)/120,-1,1);return}if(type=='up'){wh.on=false;wh.v=0;return}if(type!='down')return;
       if(state=='garage'){for(let k=0;k<PLIV.length;k++)if(inB(GB.liv(k),x,y)){gRow=0;gSet(0,k);return}for(let k=0;k<HELM.length;k++)if(inB(GB.helm(k),x,y)){gRow=1;gSet(1,k);return}
         for(let k=0;k<4;k++)if(inB(GB.tyre(k),x,y)){gRow=2;gSet(2,k);return}for(let k=0;k<5;k++){if(inB(GB.wing(k),x,y)){gRow=3;gSet(3,k);return}if(inB(GB.gear(k),x,y)){gRow=4;gSet(4,k);return}}
         if(inB(GB.back,x,y)){state='menu';newRace();state='menu';return}if(inB(GB.race,x,y)){if(career<0)quick();newRace()}return}
@@ -730,12 +744,13 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         for(let i=0;i<MODELS.length;i++)if(inB(CB.car(i),x,y)){carTap(i);return}
         if(inB(CB.back,x,y)){quick();tk=TRK[sel];newRace();state='menu';return}if(inB(CB.go,x,y))startEvent(cSel);return}
       if(inB(NB,x,y)){fireNitro();return}
-      const b=BTN.cam;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){this.key('KeyC',true);keys.KeyC=false}},
+      const b=BTN.cam;if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){this.key('KeyC',true);keys.KeyC=false;return}
+      if(state=='race'||state=='grid'||state=='done')wh={on:true,x0:x,y0:y,v:0}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
 CRIMZO.add({id:'supercar',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo GT',cat:'Racing',make:supercar,
   blurb:'Race a supercar with a luxury leather and chrome cockpit. Five smooth circuits, five rival supercars, nine camera views and a garage to paint your car.',
   how:'Tap CAREER to race 10 events, win money and buy 5 different supercars. Or pick a circuit for a quick race, then open the GARAGE to choose your paint, wheels, tyres, rear wing and gearing. Wait for the lights, then race five rivals over three laps. Your car speeds up by itself: just steer, and tap brake before tight corners. Press C or tap the camera button to switch between 9 views, including the cockpit view with the leather and chrome interior.',
   score:'Points',
-  ctl:{pc:[['← →','Steer'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['◀ ▶','Steer'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer'],['Hold mouse + drag','Turn the steering wheel'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['◀ ▶','Steer'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('supercar',`<rect width="320" height="200" fill="#ffb070"/><rect y="120" width="320" height="80" fill="#4a4a52"/><path d="M60 150q10-30 60-36l40-14h60q30 4 50 24q28 6 30 26v10H60z" fill="#e11d2e"/><path d="M130 112l34-12h48q20 4 34 22z" fill="#1c2a3a"/><circle cx="110" cy="162" r="18" fill="#141417"/><circle cx="110" cy="162" r="11" fill="#c8ccd6"/><circle cx="240" cy="162" r="18" fill="#141417"/><circle cx="240" cy="162" r="11" fill="#c8ccd6"/>`,'#3a1a1e','#0d0406')});
