@@ -14,7 +14,7 @@ let slideT=null,slide=0;
 const POP=['supercar','formula','moto','stick','plane','knight','tanks','racer','golf','hoops'];
 const big=(g,rank)=>`<a class="card bigc" href="#play-${g.id}"><div class="thumb">${g.art()}<img class="pst" data-p="${g.id}" alt=""><span class="shine"></span><span class="playb">${PLAYI}</span>${rank?`<span class="rank">#${rank}</span>`:''}${DY.has(g.id)?'<span class="dribbon">🎯 CHALLENGE</span>':g.isNew&&!best(g.id)?'<span class="ribbon">NEW</span>':''}<div class="cap"><h3>${g.name}</h3><small>${g.cat}${best(g.id)?` · Best ${best(g.id)}`:''}</small></div></div></a>`;
 function home(){
-  const S=GAMES.find(g=>g.id=='formula')||GAMES[0];
+  const S=GAMES.find(g=>g.id=='supercar')||GAMES[0];
   const recent=store.get('recent',[]).map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const pop=POP.map(id=>GAMES.find(g=>g.id==id)).filter(Boolean);
   const fresh=GAMES.filter(g=>g.isNew);
