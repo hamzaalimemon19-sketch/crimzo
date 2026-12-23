@@ -100,7 +100,7 @@ function play(g){
       <div class="screen" data-land="${g.make?'':''}"><canvas id="cv"></canvas>
         <div class="pad" id="pad" hidden><div class="padl"></div><div class="padr"></div></div>
         <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button><button class="fsbig" id="fsb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
-        <div class="ghint" id="gh"></div>
+        <div class="gtools" id="gtl"><button id="rsx" aria-label="Restart" title="Restart">↻</button>${g.tilt?'<button id="tlt" aria-label="Tilt steering" title="Tilt your phone to steer">📱</button>':''}</div><div class="ghint" id="gh"></div>
         <div class="rot">↻ Turn your device sideways for a bigger game</div>
         <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div id="dov"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
@@ -123,7 +123,7 @@ function play(g){
   const G=g.make(api);
   // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
   // Smooth on every device: the drawing size adapts to how fast the device really is (checked every ~0.7 s) and is remembered per game.
-  const PH=matchMedia('(pointer:coarse)').matches,QK='q-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?2:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((G.big||(PH?1.6e6:2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
+  const PH=matchMedia('(pointer:coarse)').matches,QK='q2-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?1.5:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((PH?Math.min(G.big||1.2e6,1.2e6):(G.big||2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
     if(k==RK)return;RK=k;cv.width=Math.round(G.w*k);cv.height=Math.round(G.h*k);ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingQuality='high'};
   cv.style.setProperty('--ar',G.w/G.h);fit();const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
@@ -147,7 +147,15 @@ function play(g){
   const showHint=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];if(!list.length)return;gh.innerHTML=`<b>${dev=='pc'?'Controls':'How to play'}</b>`+list.slice(0,4).map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('');
     gh.classList.add('show');clearTimeout(ghT);ghT=setTimeout(hideHint,5000);const t0=Date.now(),off=()=>{if(Date.now()-t0<1200)return;hideHint();removeEventListener('keydown',off);cv.removeEventListener('pointerdown',off)};addEventListener('keydown',off);cv.addEventListener('pointerdown',off)};
   const menu=()=>{CRIMZO.music.duck(false);exitFS();st.state='cover';ov.hidden=true;pad.hidden=true;hs.hidden=true;cover.hidden=false;G.ended?.();scrollTo(0,0)};
-  $('#go').onclick=start;$('#again').onclick=start;$('#rs').onclick=start;$('#menu').onclick=menu;
+  $('#go').onclick=start;$('#again').onclick=start;$('#rs').onclick=start;
+  // in-game restart + tilt (gyro) steering
+  const gtl=$('#gtl');$('#rsx').onclick=e=>{e.stopPropagation();start()};
+  const tbtn=$('#tlt');CRIMZO.tilt=null;
+  if(tbtn){if(!PH)tbtn.hidden=true;let on=store.get('tilt',false),sm=0;const paint=()=>{tbtn.classList.toggle('on',on);tbtn.textContent=on?'📱 TILT ON':'📱 TILT'};
+    const onOr=e=>{if(!on||e.beta==null)return;const ang=(screen.orientation?.angle??window.orientation??0);let v=ang==90?e.beta:ang==-90||ang==270?-e.beta:e.gamma;v=Math.abs(v)<3?0:(v-Math.sign(v)*3)/22;sm+=(clamp(v,-1,1)-sm)*.35;CRIMZO.tilt=sm};
+    const enable=async()=>{try{if(window.DeviceOrientationEvent?.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){on=false;store.set('tilt',false);paint();tbtn.textContent='📱 Tilt not allowed';return}}}catch(_){}addEventListener('deviceorientation',onOr)};
+    if(on)enable();tbtn.onclick=e=>{e.stopPropagation();on=!on;store.set('tilt',on);paint();if(on)enable();else CRIMZO.tilt=null};paint()}
+  setInterval(()=>gtl.classList.toggle('show',st.state=='play'),300);$('#menu').onclick=menu;
   const fsToggle=()=>{if(st.state=='cover')start();if(isFS())exitFS();else enterFS(G.w>G.h)};
   $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;
   const fsb=$('#fsb');let fsbT;const showFsb=()=>{if(!fsb.isConnected||dev=='pc'||isFS()||st.state!='play')return;fsb.classList.add('show');clearTimeout(fsbT);fsbT=setTimeout(()=>fsb.classList.remove('show'),5000)};

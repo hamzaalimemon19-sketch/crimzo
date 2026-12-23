@@ -473,7 +473,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         updCam(dt);sound();return}
       raceT+=dt;lapT+=dt;
       const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,dn=keys.ArrowDown||keys.KeyS||keys.Space;if(up)gasUsed=true;
-      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
+      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;else if(CRIMZO.tilt!=null&&!L&&!R)st=CRIMZO.tilt;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
       // easy assist: brake for corners and keep the car pointed along the road
       if(DIFF.v==0&&state=='race'){const vmax=safeV(me.idx,1.05*perf().grip);if(me.v>vmax+3&&!up)brk=Math.max(brk,.7)}
       if(me.ai){}else if(state=='done'){aiDrive(me,dt)}else drive(me,dt,brk?0:thr,brk,st);
@@ -533,11 +533,11 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(tc&&(state=='race'||state=='grid'||state=='done'))wh={on:true,x0:x,y0:y,v:0}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
-CRIMZO.add({id:'formula',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Formula Crimzo',cat:'Racing',make:formula,
+CRIMZO.add({tilt:true,id:'formula',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Formula Crimzo',cat:'Racing',make:formula,
   blurb:'A real 3D formula race. Five circuits, rain, and a garage to paint and tune your car. Wait for the lights, then battle five rivals over three laps.',
   how:'Pick a circuit and the weather, then open the GARAGE to choose your livery, helmet, tyres, rear wing and gearing. Your car speeds up by itself: just steer, and brake before tight corners. In the rain the track is slippery, so fit WET tyres and brake earlier. Stay on the grey track; grass slows you down. Press C or tap the camera button to switch between 9 views: chase, far chase, T-cam, cockpit, nose cam, TV camera, helicopter, side and front. Wait for the red lights, then yellow, then GREEN to go!',
   score:'Points',
-  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['◀ ▶','Steer'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('formula',`<rect width="320" height="200" fill="#2a78d8"/><rect y="110" width="320" height="90" fill="#3d8530"/><path d="M130 110h60l130 90H0z" fill="#4a4a52"/><path d="M150 110h20l40 90h-100z" fill="#55555e"/>
     <g transform="translate(160 160)"><rect x="-44" y="-18" width="88" height="14" rx="3" fill="#e11d2e"/><rect x="-14" y="-34" width="28" height="22" rx="6" fill="#e11d2e"/><rect x="-40" y="-40" width="80" height="8" fill="#fff"/><circle cx="-6" cy="-30" r="6" fill="#ffd34a"/>
     <rect x="-62" y="-16" width="18" height="20" rx="4" fill="#151518"/><rect x="44" y="-16" width="18" height="20" rx="4" fill="#151518"/></g>`,'#1a2a4a','#0d0406')});

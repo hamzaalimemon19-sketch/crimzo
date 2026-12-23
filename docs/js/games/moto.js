@@ -461,7 +461,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         updCam(dt);sound();return}
       raceT+=dt;lapT+=dt;
       const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,dn=keys.ArrowDown||keys.KeyS||keys.Space;if(up)gasUsed=true;
-      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
+      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;else if(CRIMZO.tilt!=null&&!L&&!R)st=CRIMZO.tilt;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
       // easy assist: brake for corners and keep the car pointed along the road
       if(DIFF.v==0&&state=='race'){const vmax=safeV(me.idx,1.05*perf().grip);if(me.v>vmax+3&&!up)brk=Math.max(brk,.7)}
       if(me.ai){}else if(state=='done'){aiDrive(me,dt)}else drive(me,dt,brk?0:thr,brk,st);
@@ -521,10 +521,10 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(tc&&(state=='race'||state=='grid'||state=='done'))wh={on:true,x0:x,y0:y,v:0}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
-CRIMZO.add({id:'moto',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo Superbike',cat:'Racing',make:moto,
+CRIMZO.add({tilt:true,id:'moto',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo Superbike',cat:'Racing',make:moto,
   blurb:'A 3D superbike race. Lean into every corner against eight rivals, watch the red, yellow and green lights, and ride from the first-person helmet view.',
   how:'Your bike speeds up by itself: steer with ← → and the rider leans into the turn. Brake (↓) before tight corners. Press C or tap the camera button for 9 views: chase, far chase, tail cam, first person, front wheel, TV, helicopter, side and front. Wait for red, then yellow, then GREEN. Pick a circuit, rain and your colours in the Garage.',
   score:'Points',
-  ctl:{pc:[['← →','Steer and lean'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['◀ ▶','Steer and lean'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer and lean'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['R / G','Rain / Garage (menu)']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer and lean'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('moto',`<rect width="320" height="200" fill="#ff9a5a"/><rect y="110" width="320" height="90" fill="#3d8530"/><path d="M130 110h60l130 90H0z" fill="#4a4a52"/>
     <g transform="translate(165 150) rotate(-24)"><ellipse cx="-26" cy="20" rx="16" ry="16" fill="#151518"/><ellipse cx="26" cy="20" rx="16" ry="16" fill="#151518"/><path d="M-30 8 L20 -6 L40 6 L26 18 L-20 18Z" fill="#e11d2e"/><path d="M-6 -6 L14 -26 L26 -16 L8 2Z" fill="#1a1a1e"/><circle cx="20" cy="-30" r="9" fill="#ffd34a"/></g>`,'#ff9a5a','#0d0406')});

@@ -683,7 +683,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         updCam(dt);sound();return}
       raceT+=dt;lapT+=dt;
       const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,dn=keys.ArrowDown||keys.KeyS||keys.Space;if(up)gasUsed=true;
-      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
+      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;else if(CRIMZO.tilt!=null&&!L&&!R)st=CRIMZO.tilt;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
       // easy assist: brake for corners and keep the car pointed along the road
       if(DIFF.v==0&&state=='race'){const vmax=safeV(me.idx,1.05*perf().grip);if(me.v>vmax+3&&!up)brk=Math.max(brk,.7)}
       if(me.ai){}else if(state=='done'){aiDrive(me,dt)}else drive(me,dt,brk?0:thr,brk,st);
@@ -749,9 +749,9 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(tc&&(state=='race'||state=='grid'||state=='done'))wh={on:true,x0:x,y0:y,v:0}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
-CRIMZO.add({id:'supercar',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo GT',cat:'Racing',make:supercar,
+CRIMZO.add({tilt:true,id:'supercar',isNew:true,pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo GT',cat:'Racing',make:supercar,
   blurb:'Race a supercar with a luxury leather and chrome cockpit. Five smooth circuits, five rival supercars, nine camera views and a garage to paint your car.',
   how:'Tap CAREER to race 10 events, win money and buy 5 different supercars. Or pick a circuit for a quick race, then open the GARAGE to choose your paint, wheels, tyres, rear wing and gearing. Wait for the lights, then race five rivals over three laps. Your car speeds up by itself: just steer, and tap brake before tight corners. Press C or tap the camera button to switch between 9 views, including the cockpit view with the leather and chrome interior.',
   score:'Points',
-  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['◀ ▶','Steer'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('supercar',`<rect width="320" height="200" fill="#ffb070"/><rect y="120" width="320" height="80" fill="#4a4a52"/><path d="M60 150q10-30 60-36l40-14h60q30 4 50 24q28 6 30 26v10H60z" fill="#e11d2e"/><path d="M130 112l34-12h48q20 4 34 22z" fill="#1c2a3a"/><circle cx="110" cy="162" r="18" fill="#141417"/><circle cx="110" cy="162" r="11" fill="#c8ccd6"/><circle cx="240" cy="162" r="18" fill="#141417"/><circle cx="240" cy="162" r="11" fill="#c8ccd6"/>`,'#3a1a1e','#0d0406')});

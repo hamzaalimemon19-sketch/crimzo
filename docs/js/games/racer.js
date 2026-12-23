@@ -29,16 +29,16 @@ function racer(api){
   let DUST=null;
   const GW=mkc(64,64,(c)=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,235,200,.95)');g.addColorStop(.3,'rgba(255,200,150,.35)');g.addColorStop(1,'rgba(255,190,140,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
   const HZ=[70,14,26],mixc=(a,t)=>`rgb(${a[0]+(HZ[0]-a[0])*t|0},${a[1]+(HZ[1]-a[1])*t|0},${a[2]+(HZ[2]-a[2])*t|0})`;
-  let pos,speed,max,px,tx,keys={},cars,coins,acc,sky,shake,steer,flash,hit=0,spark=0,sparkSide=0,pops=[],ncoin=0,crashT=null,crashDir=1,spinA=0,deb=[],crack=null;const LIM=.95;
+  let drg=null,pos,speed,max,px,tx,keys={},cars,coins,acc,sky,shake,steer,flash,hit=0,spark=0,sparkSide=0,pops=[],ncoin=0,crashT=null,crashDir=1,spinA=0,deb=[],crack=null;const LIM=.95;
   const segAt=z=>segs[Math.floor(z/SEG)%N];
   // traffic: all cars cruise at the same speed and are placed so one lane is always open
-  const LANE=[-.66,0,.66],LSP=[.36,.36,.36],sd=(a,b)=>{let d=(a-b)%LEN;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;return d};
+  const TC=matchMedia('(pointer:coarse)').matches,LANE=[-.66,0,.66],LSP=[.36,.36,.36],sd=(a,b)=>{let d=(a-b)%LEN;if(d>LEN/2)d-=LEN;if(d<-LEN/2)d+=LEN;return d};
   const spawnCar=z=>{z=(z%LEN+LEN)%LEN;const ok=[0,1,2].filter(l=>!cars.some(c=>c.l==l&&Math.abs(sd(c.z,z))<1100)&&new Set(cars.filter(c=>Math.abs(sd(c.z,z))<1500).map(c=>c.l).concat(l)).size<3);
     if(ok.length){const l=ok[rnd(ok.length)];cars.push({z,l,off:LANE[l],col:COLS[rnd(COLS.length)],t:[0,0,1,2,3,3][rnd(6)]})}};
   const rel=z=>((z-pos)%LEN+LEN)%LEN;
   return {w:W,h:H,hover:true,
-    reset(){nitro=1;nT=0;pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=12600;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
-      for(let z=6500;z<DRAW*SEG;z+=(1200+Math.random()*1100)*DIFF.p(1.5,1,.75)){spawnCar(z);if(Math.random()<.35)spawnCar(z+Math.random()*300)}
+    reset(){nitro=1;nT=0;pops=[];ncoin=0;crashT=null;spinA=0;deb=[];crack=null;pos=0;speed=0;max=TC?10400:12600;px=tx=0;hit=0;spark=0;cars=[];coins=[];acc=0;sky=0;shake=0;steer=0;flash=0;
+      for(let z=6500;z<DRAW*SEG;z+=(1200+Math.random()*1100)*DIFF.p(1.5,1,.75)*(TC?1.45:1)){spawnCar(z);if(Math.random()<(TC?.12:.35))spawnCar(z+Math.random()*300)}
       for(let i=0;i<14;i++)coins.push({z:2500+i*LEN/14+Math.random()*800,off:[-.66,0,.66][rnd(3)],spin:Math.random()*6})},
     step(dt){
       if(crashT!==null){crashT+=dt;speed*=Math.exp(-dt*2.4);pos=(pos+speed*dt)%LEN;const k=Math.max(0,1-crashT/1.3);spinA+=crashDir*dt*5.5*k;px+=crashDir*dt*.5*k;shake=Math.max(0,2.6-crashT*1.8);flash=Math.max(0,flash-dt*1.2);
@@ -51,21 +51,21 @@ function racer(api){
       speed=clamp(speed,0,max*(nT>0||speed>max?1.35:1));const pct=Math.min(1.35,speed/max);
       pos=(pos+speed*dt)%LEN;
       const s=segAt(pos);
-      const sr=snow?2:2.6;if(keys.L)tx=Math.max(-LIM,tx-dt*sr);if(keys.R)tx=Math.min(LIM,tx+dt*sr);tx=clamp(tx,-LIM,LIM);hit=Math.max(0,hit-dt);spark=Math.max(0,spark-dt);
-      const before=px;px+=(tx-px)*Math.min(1,dt*(snow?4.2:7));px-=s.curve*dt*pct*pct*.15;if(Math.abs(px)>LIM){const sg=Math.sign(px);px=sg*LIM;if(hit<=0&&pct>.15){speed*=.72;hit=.35;spark=.45;sparkSide=sg;tx=sg*(LIM-.25)}else tx=clamp(tx,-LIM,LIM)}
+      const sr=snow?2:2.6;if(CRIMZO.tilt!=null&&!keys.L&&!keys.R&&!drg)tx=CRIMZO.tilt*LIM;if(!TC&&keys.L)tx=Math.max(-LIM,tx-dt*sr);if(!TC&&keys.R)tx=Math.min(LIM,tx+dt*sr);tx=clamp(tx,-LIM,LIM);hit=Math.max(0,hit-dt);spark=Math.max(0,spark-dt);
+      const before=px;px+=(tx-px)*Math.min(1,dt*(snow?4.2:7)*(TC?1.5:1));px-=s.curve*dt*pct*pct*.15;if(Math.abs(px)>LIM){const sg=Math.sign(px);px=sg*LIM;if(hit<=0&&pct>.15){speed*=.72;hit=.35;spark=.45;sparkSide=sg;tx=sg*(LIM-.25)}else tx=clamp(tx,-LIM,LIM)}
       {const want=clamp((keys.L?-.8:0)+(keys.R?.8:0)+(keys.L||keys.R?0:(tx-px)*2.4)+s.curve*.06*pct,-1,1),d=want-steer;steer+=clamp(d*Math.min(1,dt*6),-dt*3,dt*3)}
       sky+=s.curve*pct*dt*.004;shake=spark>0?spark*1.6:0;flash=Math.max(0,flash-dt);
-      for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);const dz=sd(c.z,pos);if(dz<330&&dz>-120&&Math.abs(c.off-px)<.36){crashT=0;crashDir=c.off>px?-1:1;flash=.9;c.z+=500;c.hitT=1;
+      for(const c of cars){c.z=(c.z+LSP[c.l]*max*dt)%LEN;const r=rel(c.z);const dz=sd(c.z,pos);if(dz<(TC?270:330)&&dz>-100&&Math.abs(c.off-px)<(TC?.29:.36)){crashT=0;crashDir=c.off>px?-1:1;flash=.9;c.z+=500;c.hitT=1;
         SFX.noise(.5,.6,800,.8,120);SFX.tone(70,.4,.45,'square',30);setTimeout(()=>SFX.noise(.7,.25,3500,2,1500),60);
         const ix=W/2-crashDir*70,iy=H*.32;crack={x:ix,y:iy,l:[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2+Math.random()*.3;let x=ix,y=iy;const pts=[[x,y]];for(let k=0;k<5;k++){x+=Math.cos(a+(Math.random()-.5)*.5)*(18+Math.random()*30);y+=Math.sin(a+(Math.random()-.5)*.5)*(14+Math.random()*24);pts.push([x,y])}return pts})};
         for(let k=0;k<70;k++){const a=Math.random()*Math.PI*2,sp=120+Math.random()*420;deb.push({x:ix,y:iy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-160,r:Math.random()*6,vr:(Math.random()-.5)*14,l:1+Math.random(),sz:2+Math.random()*5,k:k%3==0?'spark':k%3==1?'glass':'part',col:c.col})}return}}
-      const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone){spawnCar(pos+DRAW*SEG-1500+Math.random()*3000);if(Math.random()<.3)spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}}
+      const gone=cars.filter(c=>rel(c.z)>LEN-1500);if(gone.length){cars=cars.filter(c=>!gone.includes(c));for(const g of gone){spawnCar(pos+DRAW*SEG-1500+Math.random()*3000);if(Math.random()<(TC?.08:.3))spawnCar(pos+DRAW*SEG-1500+Math.random()*3000)}}
       for(const o of coins){o.spin+=dt*5;const r=rel(o.z);if(r<320&&Math.abs(o.off-px)<.45){api.add(50);api.ev?.('coin');flash=.35;ncoin++;pops.push({t:1.1,x:(o.off-px)*120});o.z=(pos+LEN*.4+Math.random()*LEN*.4)%LEN;o.off=[-.66,0,.66][rnd(3)]}}
       for(const q of pops)q.t-=dt;pops=pops.filter(q=>q.t>0);
       acc+=speed*dt/350;while(acc>=1){acc--;api.add(1)}},
     fire(){if(nT>0||nitro<.3||crashT!==null)return;nT=nitro*2.6;SFX.noise(.9,.35,700,.6,2400);SFX.tone(160,.5,.18,'sawtooth',420)},
-    key(k,down){if(down&&(k=='KeyN'||k=='ShiftLeft'||k=='ShiftRight'||k=='ArrowUp'||k=='KeyW'))this.fire();if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down)tx=px}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down)tx=px}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down;if(down&&k=='KeyO'){snow=!snow;store.set('racer-snow',snow)}},
-    ptr(type,x,y){if(type=='down'&&x>SNB.x&&x<SNB.x+SNB.w&&y>SNB.y&&y<SNB.y+SNB.h){snow=!snow;store.set('racer-snow',snow);SFX.tone(700,.06,.1,'sine');return}if(type=='down'&&x>NBR.x&&x<NBR.x+NBR.w&&y>NBR.y&&y<NBR.y+NBR.h){this.fire();return}const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;return}if(!inB)tx=clamp((x/W-.5)*2.6,-LIM,LIM)},
+    key(k,down){if(down&&(k=='KeyN'||k=='ShiftLeft'||k=='ShiftRight'||k=='ArrowUp'||k=='KeyW'))this.fire();const lane=d=>{const cur=LANE.reduce((b,l,i)=>Math.abs(l-tx)<Math.abs(LANE[b]-tx)?i:b,0);tx=LANE[clamp(cur+d,0,2)]};if(k=='ArrowLeft'||k=='KeyA'){keys.L=down;if(down){if(TC)lane(-1);else tx=px}}if(k=='ArrowRight'||k=='KeyD'){keys.R=down;if(down){if(TC)lane(1);else tx=px}}if(k=='ArrowDown'||k=='KeyS'||k=='Space')keys.B=down;if(down&&k=='KeyO'){snow=!snow;store.set('racer-snow',snow)}},
+    ptr(type,x,y){if(type=='down'&&x>SNB.x&&x<SNB.x+SNB.w&&y>SNB.y&&y<SNB.y+SNB.h){snow=!snow;store.set('racer-snow',snow);SFX.tone(700,.06,.1,'sine');return}if(type=='down'&&x>NBR.x&&x<NBR.x+NBR.w&&y>NBR.y&&y<NBR.y+NBR.h){this.fire();return}const inB=x>BR.x&&x<BR.x+BR.w&&y>BR.y&&y<BR.y+BR.h;if(type=='down'&&inB){keys.PB=true;return}if(type=='up'){keys.PB=false;drg=null;return}if(inB)return;if(TC){if(type=='down')drg={f:x,t:tx};else if(drg)tx=clamp(drg.t+(x-drg.f)/W*3.2,-LIM,LIM);return}tx=clamp((x/W-.5)*2.6,-LIM,LIM)},
     draw(c){
       const pct=speed/max;
       c.save();if(shake)c.translate((Math.random()-.5)*6*shake,(Math.random()-.5)*6*shake);if(spinA){c.translate(W/2,H*.6);c.rotate(spinA*.35);c.scale(1.2,1.2);c.translate(-W/2,-H*.6)}
@@ -219,7 +219,7 @@ function racer(api){
   };
 }
 
-CRIMZO.add({id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['N / Shift / ↑','Nitro boost'],['↓ / Space','Brake'],['O','Snow on / off']],touch:[['◀ ▶ or slide your finger','Steer'],['🔥 NITRO (bottom right)','Speed boost'],['BRAKE','Slow down'],['❄ SNOW (top right)','Snow on / off']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
+CRIMZO.add({tilt:true,id:'racer',ctl:{pc:[['Mouse or ← →','Steer'],['N / Shift / ↑','Nitro boost'],['↓ / Space','Brake'],['O','Snow on / off']],touch:[['◀ ▶ (one lane per tap) or slide your finger','Steer'],['📱 TILT (top)','Tilt your phone to steer'],['🔥 NITRO (bottom right)','Speed boost'],['BRAKE','Slow down'],['❄ SNOW (top right)','Snow on / off']]},pad:{l:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[]},name:'Redline Rush',cat:'Racing',make:racer,
   blurb:'Car racing from the driver\'s seat. Speed down a midnight highway full of curves, hills and traffic.',
   how:'Steer with the mouse, your finger or the arrow keys. Hold the BRAKE button (or Down / Space) to slow down. Stay on the road to keep your speed, dodge cars and grab gold coins for 50 points.',score:'Score',
   art:()=>frame('racer',

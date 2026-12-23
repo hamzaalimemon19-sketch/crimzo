@@ -131,7 +131,7 @@ function drill(api){
       const target=Math.min(540,200+Math.max(0,d)/110)*DIFF.p(.8,1,1.2)*(turbo>0?1.75:1);sp+=(target-sp)*Math.min(1,dt*2);d+=sp*dt;bitA+=dt*(8+sp/30);
       // steer
       const kd=(keys.ArrowLeft||keys.KeyA?-1:0)+(keys.ArrowRight||keys.KeyD?1:0);
-      if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(tx!=null){vx+=(clamp((tx-x)*6,-400,400)-vx)*Math.min(1,dt*8)}else vx*=1-Math.min(1,dt*6);
+      if(kd){vx+=kd*1700*dt;vx=clamp(vx,-360,360);tx=null}else if(CRIMZO.tilt!=null&&tx==null){vx+=(CRIMZO.tilt*380-vx)*Math.min(1,dt*8)}else if(tx!=null){vx+=(clamp((tx-x)*6,-400,400)-vx)*Math.min(1,dt*8)}else vx*=1-Math.min(1,dt*6);
       x+=vx*dt;if(x<26){x=26;vx=0}if(x>W-26){x=W-26;vx=0}
       // timers
       inv=Math.max(0,inv-dt);magnet=Math.max(0,magnet-dt);turbo=Math.max(0,turbo-dt);if(d>0)fuel-=dt*(2.8+depthK()*1.4)*[1,.88,.77,.66][L_('eco')];
@@ -228,7 +228,7 @@ function drill(api){
       if(mode=='shop'){banner=null;drawShop(c)}
     }};
 }
-CRIMZO.add({id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['Touch & slide','Slide your finger anywhere: the drill moves smoothly the same way']]},
+CRIMZO.add({tilt:true,id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['Touch & slide','Slide your finger anywhere: the drill moves smoothly the same way']]},
   name:'Drill Rush',cat:'Action',make:drill,blurb:'Dig as deep as you can through topsoil, clay, granite, crystal caves and magma. Dodge boulders and lava, grab gems and keep your fuel up.',
   how:'Your drill digs down by itself and gets faster the deeper you go. Steer with ← / → (or A / D, or move the mouse; on a phone, touch and drag). Boulders, lava and bedrock walls cost a heart, so find the gap! Grab gems for points and green fuel cans so you don\'t run dry. Power-ups: Magnet pulls gems in, Shield blocks one hit, Turbo smashes through everything. Every gem also gives coins: spend them in the Drill Workshop before each dig on a bigger fuel tank, an eco engine, armour and a start magnet.',score:'Score',
   art:()=>frame('drill',`<rect width="320" height="200" fill="#4a2c16"/><rect width="320" height="60" fill="#a8583a" y="80"/><rect width="320" height="60" fill="#3a3a46" y="140"/><path d="M160 0v120" stroke="#1a0c06" stroke-width="40"/>

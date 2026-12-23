@@ -49,7 +49,7 @@ function ski(api){
     step(dt){t+=dt;for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.2);
       for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}parts=parts.filter(p=>p.t<p.l);
       if(dead){deadT+=dt;sp*=Math.max(0,1-dt*4);if(deadT>1.4)return api.end(deadMsg)}
-      else{let st=0;if(keys.L)st-=1;if(keys.R)st+=1;if(target!=null&&!keys.L&&!keys.R)st=clamp((target-x)/60,-1,1);
+      else{let st=0;if(keys.L)st-=1;if(keys.R)st+=1;if(target!=null&&!keys.L&&!keys.R)st=clamp((target-x)/60,-1,1);else if(CRIMZO.tilt!=null&&!keys.L&&!keys.R)st=CRIMZO.tilt;
         steer+=(st-steer)*Math.min(1,dt*7);const maxS=Math.min(780,270+t*11)*DIFF.p(.78,1,1.18);sp+=(maxS*(1-Math.abs(steer)*.28)-sp)*Math.min(1,dt*.9);
         if(!air){vx=steer*sp*.75;x=clamp(x+vx*dt,14,W-14);if(Math.abs(steer)>.55&&Math.random()<dt*30)parts.push({x:x-steer*8,y:SY+14,vx:-steer*120+(Math.random()-.5)*60,vy:-sp*.25,t:0,l:.5,r:2+Math.random()*3})}
         else{x=clamp(x+vx*dt*.8,14,W-14);airH+=airV*dt;airV-=900*dt;if(airH<=0){airH=0;air=0;for(let i=0;i<14;i++)parts.push({x,y:SY+10,vx:(Math.random()-.5)*200,vy:-Math.random()*100,t:0,l:.5,r:3});api.ev?.('jump');pop('Nice jump! +20','#2a6fe0',x,SY-40,18);score+=20;api.add(20)}}
@@ -105,7 +105,7 @@ function ski(api){
       c.textAlign='left'}};
 }
 
-CRIMZO.add({id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['◀ ▶','Steer'],['Or touch & slide anywhere','Smooth steering like a touchpad']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
+CRIMZO.add({tilt:true,id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['Or touch & slide anywhere','Smooth steering like a touchpad']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
   blurb:'Race down a snowy mountain. Ski through the flag gates, fly off ramps and dodge the trees as you go faster and faster.',
   how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree, a rock or another skier ends the run. It gets faster and busier the further you go.',score:'Points',
   art:()=>frame('ski',`<rect width="320" height="200" fill="#eef5fd"/><path d="M0 60 Q160 40 320 70" stroke="#d5e2f2" stroke-width="30" fill="none"/>
