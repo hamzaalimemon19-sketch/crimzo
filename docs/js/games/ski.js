@@ -25,8 +25,8 @@ function ski(api){
   let drg=null,t,sp,x,vx,steer,target,objs,dist,gates,air,airV,airH,dead,deadT,deadMsg,trail,parts,flakes,score,keys,nextY,combo,pops,snowY,lean,lastGate;
   const pop=(text,col,x,y,size=24)=>pops.push({text,col,x,y,t:0,size});
   const spawnRow=(y)=>{const diff=Math.min(1,dist/3000),r=Math.random();
-    if(dist>600&&Math.random()<.12+diff*.12){const gw=130-diff*35,gx=50+gw/2+Math.random()*(W-100-gw);for(const o of objs)if((o.k=='tree'||o.k=='rock')&&Math.abs(o.y-y)<90&&Math.abs(o.x-gx)<gw)o.y=-999;for(let xx=14;xx<W;xx+=34)if(Math.abs(xx-gx)>gw/2)objs.push({k:'tree',x:xx+Math.random()*8,y:y+Math.random()*14,v:rnd(3),s:.85+Math.random()*.25});return}
-    if(dist>900&&Math.random()<.18+diff*.15){const dir=Math.random()<.5?1:-1;objs.push({k:'npc',x:dir>0?-30:W+30,y:y+40,vx:dir*(70+Math.random()*80+diff*60),col:['#2a6fe0','#1fa36a','#ffb000','#8a3ad8'][rnd(4)],ph:Math.random()*6})}
+    if(dist>600&&Math.random()<.12+diff*.12){const gw=165-diff*30,gx=50+gw/2+Math.random()*(W-100-gw);for(const o of objs)if((o.k=='tree'||o.k=='rock')&&Math.abs(o.y-y)<90&&Math.abs(o.x-gx)<gw)o.y=-999;for(let xx=14;xx<W;xx+=34)if(Math.abs(xx-gx)>gw/2)objs.push({k:'tree',x:xx+Math.random()*8,y:y+Math.random()*14,v:rnd(3),s:.85+Math.random()*.25});return}
+    if(dist>900&&Math.random()<.12+diff*.1){const dir=Math.random()<.5?1:-1;objs.push({k:'npc',x:dir>0?-30:W+30,y:y+40,vx:dir*(60+Math.random()*60+diff*40),col:['#2a6fe0','#1fa36a','#ffb000','#8a3ad8'][rnd(4)],ph:Math.random()*6})}
     if(r<.33){const gw=140-diff*60,gx=60+gw/2+Math.random()*(W-120-gw);objs.push({k:'gate',x:gx,y,w:gw,col:Math.random()<.5?'#e11d2e':'#2a6fe0',done:0})}
     else if(r<.42&&dist>500)objs.push({k:'ramp',x:60+Math.random()*(W-120),y});
     const n=2+(Math.random()<.5+diff*.4?1:0)+(Math.random()<diff*.8?1:0)+(Math.random()<diff*.5?1:0);
@@ -50,18 +50,18 @@ function ski(api){
       for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}parts=parts.filter(p=>p.t<p.l);
       if(dead){deadT+=dt;sp*=Math.max(0,1-dt*4);if(deadT>1.4)return api.end(deadMsg)}
       else{let st=0;if(keys.L)st-=1;if(keys.R)st+=1;if(target!=null&&!keys.L&&!keys.R)st=clamp((target-x)/60,-1,1);else if(CRIMZO.tilt!=null&&!keys.L&&!keys.R)st=CRIMZO.tilt;
-        steer+=(st-steer)*Math.min(1,dt*7);const maxS=Math.min(780,270+t*11)*DIFF.p(.78,1,1.18);sp+=(maxS*(1-Math.abs(steer)*.28)-sp)*Math.min(1,dt*.9);
+        steer+=(st-steer)*Math.min(1,dt*7);const maxS=Math.min(680,240+t*7)*DIFF.p(.78,1,1.18);sp+=(maxS*(1-Math.abs(steer)*.28)-sp)*Math.min(1,dt*.9);
         if(!air){vx=steer*sp*.75;x=clamp(x+vx*dt,14,W-14);if(Math.abs(steer)>.55&&Math.random()<dt*30)parts.push({x:x-steer*8,y:SY+14,vx:-steer*120+(Math.random()-.5)*60,vy:-sp*.25,t:0,l:.5,r:2+Math.random()*3})}
         else{x=clamp(x+vx*dt*.8,14,W-14);airH+=airV*dt;airV-=900*dt;if(airH<=0){airH=0;air=0;for(let i=0;i<14;i++)parts.push({x,y:SY+10,vx:(Math.random()-.5)*200,vy:-Math.random()*100,t:0,l:.5,r:3});api.ev?.('jump');pop('Nice jump! +20','#2a6fe0',x,SY-40,18);score+=20;api.add(20)}}
         lean+=(steer-lean)*Math.min(1,dt*8);
         const m=Math.floor(dist/30);const d0=dist;dist+=sp*dt;const m1=Math.floor(dist/30);if(m1>m){api.add(m1-m);score+=m1-m}}
       const dy=sp*dt;snowY=(snowY+dy)%512;for(const o of objs){o.y-=dy;if(o.k=='npc'){o.x+=o.vx*dt;o.ph+=dt*6}}for(const p of trail)p[1]-=dy;for(const p of parts)p.y-=dy*.3;
-      nextY-=dy;while(nextY<H+300){spawnRow(nextY);nextY+=Math.max(105,140+Math.random()*50-dist/3000*25)*DIFF.p(1.3,1,.86)}
+      nextY-=dy;while(nextY<H+300){spawnRow(nextY);nextY+=Math.max(125,165+Math.random()*55-dist/3000*20)*DIFF.p(1.3,1,.86)}
       objs=objs.filter(o=>o.y>-120&&o.x>-60&&o.x<W+60);
       if(!dead&&!air)for(const o of objs){const ddy=o.y-SY;
-        if(o.k=='tree'&&Math.abs(ddy)<10*o.s&&Math.abs(o.x-x)<14*o.s+6)crash('You hit a tree!');
-        if(o.k=='rock'&&Math.abs(ddy)<9*o.s&&Math.abs(o.x-x)<16*o.s+5)crash('You hit a rock!');
-        if(o.k=='npc'&&Math.abs(ddy)<16&&Math.abs(o.x-x)<20)crash('You crashed into a skier!');
+        if(o.k=='tree'&&Math.abs(ddy)<10*o.s&&Math.abs(o.x-x)<11*o.s+4)crash('You hit a tree!');
+        if(o.k=='rock'&&Math.abs(ddy)<9*o.s&&Math.abs(o.x-x)<13*o.s+3)crash('You hit a rock!');
+        if(o.k=='npc'&&Math.abs(ddy)<13&&Math.abs(o.x-x)<15)crash('You crashed into a skier!');
         if(o.k=='ramp'&&Math.abs(ddy)<8&&Math.abs(o.x-x)<30){air=1;airV=420+sp*.35;airH=1;vx=steer*sp*.5}}
       for(const o of objs)if(o.k=='gate'&&!o.done&&o.y<SY){o.done=1;if(!dead&&Math.abs(o.x-x)<o.w/2){gates++;api.ev?.('gate');combo++;const pts=10*Math.min(5,combo);score+=pts;api.add(pts);o.ok=1;pop((combo>1?'x'+Math.min(5,combo)+' ':'')+'+'+pts,'#6cff9a',o.x,SY-30,22)}else{if(combo>1)pop('Missed gate','#ff6b5b',o.x,SY-30,18);combo=0;o.ok=-1}}
       if(!air&&!dead&&t%0.02<dt)trail.push([x,SY+20,lean]);trail=trail.filter(p=>p[1]>-20);
