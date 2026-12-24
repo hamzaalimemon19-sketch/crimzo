@@ -352,19 +352,19 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
     c.fillStyle=me.col;c.beginPath();c.moveTo(W*.38,H*.78);c.lineTo(W*.47,H*.6);c.lineTo(W*.53,H*.6);c.lineTo(W*.62,H*.78);c.fill();
     c.fillStyle=me.col2||'#fff';c.beginPath();c.moveTo(W*.46,H*.78);c.lineTo(W*.49,H*.62);c.lineTo(W*.51,H*.62);c.lineTo(W*.54,H*.78);c.fill();
     c.save();c.translate(W*.5,H*.72);c.scale(1,.55);c.font='900 18px Arial';c.textAlign='center';c.fillStyle='rgba(0,0,0,.55)';c.fillText('CRIMZO',0,0);c.restore();
-    c.strokeStyle='#202026';c.lineWidth=22;c.lineCap='round';c.beginPath();c.moveTo(W*.5,H*.78);c.lineTo(W*.5,H*.04);c.stroke();c.lineWidth=16;c.beginPath();c.moveTo(W*.5,H*.06);c.quadraticCurveTo(W*.16,H*.12,W*.08,H*.72);c.moveTo(W*.5,H*.06);c.quadraticCurveTo(W*.84,H*.12,W*.92,H*.72);c.stroke();
+    c.strokeStyle='#202026';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(W*.5,H*.78);c.lineTo(W*.5,H*.04);c.stroke();c.lineWidth=16;c.beginPath();c.moveTo(W*.5,H*.06);c.quadraticCurveTo(W*.16,H*.12,W*.08,H*.72);c.moveTo(W*.5,H*.06);c.quadraticCurveTo(W*.84,H*.12,W*.92,H*.72);c.stroke();
     // mirrors
     for(const sd of[-1,1]){c.fillStyle='#1a1a20';c.fillRect(W/2+sd*395-45,H*.6,90,38);c.fillStyle=lg(c,0,H*.6,0,H*.6+32,[[0,tk.sky[1]],[1,tk.grass[0]]]);c.fillRect(W/2+sd*395-41,H*.6+4,82,30)}
     bigWheel(c)};
 
   // ---------- big race steering wheel (cockpit view): every button can be pressed ----------
-  const WC={x:W/2,y:H-78,s:1};let drs=false,emode=1,bbias=56,wpress=null,wpT=0;
+  const WC={x:W/2,y:H-46,s:1};let drs=false,emode=1,bbias=56,wpress=null,wpT=0;
   const EM=['ECO','RACE','QUALI'];
   const WB=[// x,y (wheel space), r, colour, label, action
     [-150,-118,13,'#2ac46a','N','nitro'],[-150,-82,13,'#9b5cff','DRS','drs'],[-150,-46,13,'#e11d2e','PIT','pit'],[-126,-14,12,'#1a7cff','RAD','rad'],
     [150,-118,13,'#ffd34a','OK','ok'],[150,-82,13,'#5ad4ff','CAM','cam'],[150,-46,13,'#ff8a1a','BOX','box'],[126,-14,12,'#e8e8ee','MARK','mark'],
     [-104,-150,9,'#ff4fa0','+','bbp'],[104,-150,9,'#ff4fa0','−','bbm']];
-  const WK=[[-62,20,'#2ac46a','MODE','mode'],[0,26,'#ff3b50','ERS','ers'],[62,20,'#5ad4ff','BB','bb']];
+  const WK=[[-62,8,'#2ac46a','MODE','mode'],[0,12,'#ff3b50','ERS','ers'],[62,8,'#5ad4ff','BB','bb']];
   const wheelAct=a=>{wpress=a;wpT=.18;SFX.tone(1200,.04,.06,'square');
     if(a=='nitro')fireNitro();else if(a=='drs'){drs=!drs;msg={s:drs?'DRS OPEN':'DRS CLOSED',t:.9,c:'#c9a6ff'}}
     else if(a=='pit')sayR('📻 Pit limiter? Not now, keep pushing!');else if(a=='rad')sayR(['📻 Gap behind is 1.2 seconds.','📻 Tyres look good, keep going.','📻 Push now, push now!','📻 Car ahead is struggling.'][Math.floor(Math.random()*4)]);
@@ -374,7 +374,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
     else if(a=='mode'){emode=(emode+1)%3;msg={s:'ENGINE '+EM[emode],t:.9,c:'#7dffa8'}}else if(a=='ers')fireNitro()};
   const wheelLocal=(x,y)=>{const a=-me.steer*.55,dx=(x-WC.x)/WC.s,dy=(y-WC.y)/WC.s;return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]};
   const wheelHit=(x,y)=>{const[lx,ly]=wheelLocal(x,y);for(const b of WB)if(Math.hypot(lx-b[0],ly-b[1])<b[2]+9)return b[5];for(const k of WK)if(Math.hypot(lx-k[0],ly-k[1])<22)return k[4];return null};
-  const bigWheel=c=>{const sc=Math.min(1.25,W/760);WC.s=sc;c.save();c.translate(WC.x,WC.y);c.scale(sc,sc);c.rotate(me.steer*.55);
+  const bigWheel=c=>{const sc=Math.min(.95,W/1000);WC.s=sc;c.save();c.translate(WC.x,WC.y);c.scale(sc,sc);c.rotate(me.steer*.55);
     // grips
     for(const sd of[-1,1]){c.save();c.scale(sd,1);const g=lg(c,150,0,262,0,[[0,'#2a2b30'],[.5,'#4a4c54'],[1,'#1c1d22']]);c.fillStyle=g;c.beginPath();c.moveTo(168,-150);c.bezierCurveTo(250,-160,276,-60,262,40);c.lineTo(250,120);c.lineTo(178,120);c.bezierCurveTo(196,30,190,-60,160,-96);c.closePath();c.fill();
       c.strokeStyle='rgba(255,255,255,.06)';c.lineWidth=2;for(let k=0;k<7;k++){c.beginPath();c.moveTo(196+k*2,-110+k*30);c.lineTo(250-k,-104+k*30);c.stroke()}
@@ -401,7 +401,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
     for(const[kx,ky,kc,kt,ka]of WK){const pr=wpress==ka&&wpT>0;c.strokeStyle=kc;c.lineWidth=4;c.beginPath();c.arc(kx,ky,19,0,TAU);c.stroke();c.fillStyle=pr?'#555':'#33353d';c.beginPath();c.arc(kx,ky,15,0,TAU);c.fill();
       for(let k=0;k<12;k++){const a=k/12*TAU;c.fillStyle='#22242a';c.fillRect(kx+Math.cos(a)*13-1,ky+Math.sin(a)*13-1,2,2)}
       const ang=ka=='mode'?emode*1.2-1.2:ka=='bb'?(bbias-56)*.2:nitro*2-1;c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(kx,ky);c.lineTo(kx+Math.sin(ang)*11,ky-Math.cos(ang)*11);c.stroke();
-      c.fillStyle='#cfd3dc';c.font='bold 8px Arial';c.textAlign='center';c.fillText(kt,kx,ky+31)}
+      c.fillStyle='#cfd3dc';c.font='bold 8px Arial';c.textAlign='center';c.fillText(kt,kx,ky+28)}
     c.textAlign='left';c.restore()};
   // ---------- team radio ----------
   let radio=null,rPos=0,rLap=-1,rNit=0;
@@ -428,7 +428,7 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
     c.fillStyle='#24262c';for(const ang of [Math.PI,0,Math.PI/2]){c.save();c.rotate(ang);c.fillRect(0,-8,r-6,16);c.restore()}
     c.fillStyle='#2e3038';c.beginPath();c.arc(0,0,26,0,TAU);c.fill();c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=2;c.stroke();c.fillStyle='#e11d2e';c.font='900 11px Arial';c.textAlign='center';c.fillText('CRIMZO',0,4);c.restore();
     c.globalAlpha=1;c.fillStyle='rgba(255,255,255,.75)';c.font='700 11px Outfit,sans-serif';c.textAlign='center';c.fillText(wh.on&&wh.wheel?'':'TURN THE WHEEL',x,y+r+22);c.textAlign='left'};
-  const drawHUD=c=>{if(camMode==3){SWC.x=W/2;SWC.y=H-78;SWC.r=230}else{SWC.x=118;SWC.y=H-112;SWC.r=84}if(wpT>0)wpT-=1/60;if(TCH&&state!='menu'&&state!='garage'&&state!='career'&&camMode!=3)drawWheelUI(c);if(state=='race'||state=='done')drawNitro(c);const o=order(),pos=o.indexOf(me)+1;c.textBaseline='alphabetic';
+  const drawHUD=c=>{if(camMode==3){SWC.x=W/2;SWC.y=H-46;SWC.r=200}else{SWC.x=118;SWC.y=H-112;SWC.r=84}if(wpT>0)wpT-=1/60;if(TCH&&state!='menu'&&state!='garage'&&state!='career'&&camMode!=3)drawWheelUI(c);if(state=='race'||state=='done')drawNitro(c);const o=order(),pos=o.indexOf(me)+1;c.textBaseline='alphabetic';
     const box=(x,y,w,h)=>{c.fillStyle='rgba(8,4,6,.72)';c.beginPath();c.roundRect(x,y,w,h,12);c.fill();c.strokeStyle='rgba(225,29,46,.5)';c.lineWidth=1;c.stroke()};
     box(12,12,150,78);c.fillStyle='#ff4757';c.font='400 34px "Russo One",sans-serif';c.textAlign='left';c.fillText('P'+pos,24,52);c.fillStyle='#bfa5aa';c.font='600 14px Outfit,sans-serif';c.fillText('/ '+NC,24+c.measureText('P'+pos).width*2.3+4,52);
     c.fillStyle='#fff';c.font='600 14px Outfit,sans-serif';c.fillText('LAP '+clamp(me.lap+1,1,LAPS)+' / '+LAPS,24,76);
