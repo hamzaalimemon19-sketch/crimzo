@@ -208,7 +208,7 @@ function supercar(api){
     const acc=(car.nb?1:thr)*((P?P.acc*(car.nb?2:1):18)*(1-car.v/top))-brk*30-(off?9:0)*Math.sign(car.v)-car.v*.004*car.v/10;car.v=Math.max(0,car.v+acc*dt);
     const grip=car.ai?(off?14:38)*car.skill*(wet?.8:snowy?.76:1):(off?17:47)*P.grip,wantW=car.steer*Math.min(1,car.v/10)*(1.35/(1+car.v/45));let w=wantW;car.slip=0;
     if(Math.abs(w*car.v)>grip){w=Math.sign(w)*grip/Math.max(1,car.v);car.slip=Math.min(1,(Math.abs(wantW*car.v)-grip)/20);car.v*=1-dt*(car.ai?.6:.3)*car.slip}
-    if(!car.ai&&state=='race'){const as=DIFF.p(1,.55,0)*(Math.abs(st)<.05?1:.25);if(as){const g2=tk.seg[car.idx],th=Math.atan2(g2.tx,g2.tz);let e=th-car.h;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;const L3=lat(car),pull=Math.abs(L3)>HW-1.6?-Math.sign(L3)*.12:0;car.h+=clamp(e+pull,-.6,.6)*as*dt*1.6}}
+    if(!car.ai&&state=='race'){const as=0;if(as){const g2=tk.seg[car.idx],th=Math.atan2(g2.tx,g2.tz);let e=th-car.h;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;const L3=lat(car),pull=Math.abs(L3)>HW-1.6?-Math.sign(L3)*.12:0;car.h+=clamp(e+pull,-.6,.6)*as*dt*1.6}}
     car.h+=(w+car.yr)*dt;{const dm=Math.exp(-dt*2.2);car.x+=Math.sin(car.h)*car.v*dt+car.vx*dt;car.z+=Math.cos(car.h)*car.v*dt+car.vz*dt;car.vx*=dm;car.vz*=dm;car.yr*=Math.exp(-dt*2.4);if(Math.abs(car.yr)>.7||Math.hypot(car.vx,car.vz)>3.5)car.slip=Math.max(car.slip,.7)}car.spin+=car.v*dt/.36;
     // barriers
     const L2=lat(car);if(Math.abs(L2)>HW+12.6){const sg=Math.sign(L2);car.x-=g.nx*sg*(Math.abs(L2)-HW-12.6);car.z-=g.nz*sg*(Math.abs(L2)-HW-12.6);const out=(Math.sin(car.h)*g.nx+Math.cos(car.h)*g.nz)*sg;
@@ -677,8 +677,8 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
     let extra='';if(career>=0){const ev=EVENTS[career],pz=Math.round(ev.p*PRIZE[pos-1]/10)*10,first=!cBest[career];cash+=pz;store.set('gt-cash',cash);const was=evOpen(career+1);if(!cBest[career]||pos<cBest[career])cBest[career]=pos;store.set('gt-cbest',cBest);
       extra=' · +'+money(pz)+(career<9&&!was&&evOpen(career+1)?' · NEXT EVENT UNLOCKED!':career==9&&pos==1?' · CHAMPION!':pos>3?' · top 3 needed to unlock the next event':'');api.ev?.('career',pos)}
     api.ev?.('finish',pos);api.end((pos==1?'🏆 WINNER! ':'')+'P'+pos+' at '+(career>=0?EVENTS[career].name:tk.name)+' · '+fmt(raceT)+extra)};
-  return{w:W,h:H,hover:true,
-    reset(){reset();SFX.resume();if(!aud)aud=mkAud();aud?.A.resume?.()},
+  return{w:W,h:H,hover:true,leave:true,
+    reset(){wh={on:false,v:0};reset();SFX.resume();if(!aud)aud=mkAud();aud?.A.resume?.()},
     ended(){if(aud)aud.g.gain.value=0},destroy(){try{aud?.o.stop();aud?.o2.stop();aud?.A.close()}catch(e){}aud=null},
     step(dt){T+=dt;shake=Math.max(0,shake-dt*20);flash=Math.max(0,flash-dt);if(msg)msg.t-=dt;
       for(const p of smoke){p.l-=dt*1.1;p.y+=dt*.8}for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=(p.deb?14:9)*dt;if(p.y<.05){p.y=.05;p.vy*=-.3;p.vx*=.55;p.vz*=.55}if(p.deb)p.r+=p.vx*dt;p.l-=dt*(p.deb?.45:1.6)}sparks=sparks.filter(p=>p.l>0);if(sparks.length>360)sparks.splice(0,sparks.length-360);smoke=smoke.filter(p=>p.l>0);if(smoke.length>220)smoke.splice(0,smoke.length-220);
@@ -691,9 +691,9 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
         updCam(dt);sound();return}
       raceT+=dt;lapT+=dt;
       const L=keys.ArrowLeft||keys.KeyA,R=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW,dn=keys.ArrowDown||keys.KeyS||keys.Space;if(up)gasUsed=true;
-      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;else if(CRIMZO.tilt!=null&&!L&&!R)st=CRIMZO.tilt;const thr=state=='done'?.6:(up||(!gasUsed&&!dn))?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
+      let st=(R?1:0)-(L?1:0);if(wh.on&&!L&&!R)st=wh.v;else if(TCH&&CRIMZO.tilt!=null&&!L&&!R)st=CRIMZO.tilt;const thr=state=='done'?.6:up?(raceT<1.5?.75+raceT/6:1):0;let brk=dn?1:0;
       // easy assist: brake for corners and keep the car pointed along the road
-      if(DIFF.v==0&&state=='race'){const vmax=safeV(me.idx,1.05*perf().grip);if(me.v>vmax+3&&!up)brk=Math.max(brk,.7)}
+      
       if(me.ai){}else if(state=='done'){aiDrive(me,dt)}else drive(me,dt,brk?0:thr,brk,st);
       for(const car of cars){if(car.ai)aiDrive(car,dt);const crossed=nearest(car);
         if(crossed&&car.lap>=1&&!car.done){const lt=raceT-car.lt;car.lt=raceT;if(car==me){lastLap=lapT;if(!bestLap||lapT<bestLap)bestLap=lapT;msg={s:car.lap>=LAPS?'CHEQUERED FLAG!':car.lap==LAPS-1?'FINAL LAP':'LAP '+(car.lap+1),sub:'Lap time '+fmt(lapT),t:2};lapT=0;SFX.tone(660,.2,.2,'triangle',990)}
@@ -737,7 +737,8 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(code=='KeyC'){camMode=(camMode+1)%CAMS.length;store.set('gt-cam',camMode);tvCam=null;cam.ch=null;F=FT=620;msg={s:CAMS[camMode],t:.9}}},
     ptr(type,x,y){const tc=matchMedia('(pointer:coarse)').matches;
       // mouse: the wheel follows the mouse, no button needed (like Redline Rush). Touch: slide your finger to steer.
-      if(!tc&&(type=='move'||type=='down')&&state!='menu'&&state!='garage'&&state!='career'){const v=(x/W-.5)*2.6;wh.on=true;wh.v=clamp(Math.sign(v)*Math.max(0,Math.abs(v)-.06)*1.07,-1,1)}
+      if(!tc&&type=='leave'){wh.on=false;wh.v=0;wh.mx=null;return}
+      //(mouse steering removed: steer with the arrow keys or A/D)
       if(type=='move'){if(tc&&wh.on){if(wh.wheel){let a=Math.atan2(y-SWC.y,x-SWC.x)-wh.a0;a=Math.atan2(Math.sin(a),Math.cos(a));wh.a=clamp(a,-1.8,1.8);wh.v=clamp(wh.a/1.4,-1,1)}else wh.v=clamp((x-wh.x0)/120,-1,1)}return}if(type=='up'){if(tc){wh.on=false;wh.v=0}return}if(type!='down')return;
       if(state=='garage'){for(let k=0;k<PLIV.length;k++)if(inB(GB.liv(k),x,y)){gRow=0;gSet(0,k);return}for(let k=0;k<HELM.length;k++)if(inB(GB.helm(k),x,y)){gRow=1;gSet(1,k);return}
         for(let k=0;k<4;k++)if(inB(GB.tyre(k),x,y)){gRow=2;gSet(2,k);return}for(let k=0;k<5;k++){if(inB(GB.wing(k),x,y)){gRow=3;gSet(3,k);return}if(inB(GB.gear(k),x,y)){gRow=4;gSet(4,k);return}}
@@ -757,9 +758,9 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       if(tc&&(state=='race'||state=='grid'||state=='done')){const dx=x-SWC.x,dy=y-SWC.y;if(Math.hypot(dx,dy)<SWC.r*1.35){wh={on:true,wheel:true,a0:Math.atan2(dy,dx)-(wh.a||0),a:wh.a||0,v:wh.v||0}}else wh={on:true,x0:x,y0:y,v:0}}},
     _S:()=>({state,lap:me.lap,idx:me.idx,v:me.v|0,pos:order().indexOf(me)+1,raceT:raceT|0,lat:+lat(me).toFixed(1),N:tk.N}),_C:()=>cars,_K:k=>{keys=k},_TK:()=>tk};
 }
-CRIMZO.add({tilt:true,id:'supercar',isNew:true,pad:{l:matchMedia('(pointer:coarse)').matches?[]:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown']]},name:'Crimzo GT',cat:'Racing',make:supercar,
+CRIMZO.add({tilt:true,id:'supercar',isNew:true,pad:{l:matchMedia('(pointer:coarse)').matches?[]:[['◀','ArrowLeft'],['▶','ArrowRight']],r:[['🔥','KeyN'],['▼','ArrowDown'],['▲','ArrowUp']]},name:'Crimzo GT',cat:'Racing',make:supercar,
   blurb:'Race a supercar with a luxury leather and chrome cockpit. Five smooth circuits, nine rival supercars, nine camera views and a garage to paint your car.',
-  how:'Tap CAREER to race 10 events, win money and buy 5 different supercars. Or pick a circuit for a quick race, then open the GARAGE to choose your paint, wheels, tyres, rear wing and gearing. Wait for the lights, then race five rivals over three laps. Your car speeds up by itself: just steer, and tap brake before tight corners. Press C or tap the camera button to switch between 9 views, including the cockpit view with the leather and chrome interior.',
+  how:'Tap CAREER to race 10 events, win money and buy 5 different supercars. Or pick a circuit for a quick race, then open the GARAGE to choose your paint, wheels, tyres, rear wing and gearing. Wait for the lights, then race five rivals over three laps. Hold ↑ / W (or the ▲ button on a phone) for gas, steer, and tap brake before tight corners. Press C or tap the camera button to switch between 9 views, including the cockpit view with the leather and chrome interior.',
   score:'Points',
-  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑','Accelerate (optional)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['🎡 Steering wheel (bottom left)','Grab it and turn it'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
+  ctl:{pc:[['← →','Steer'],['Move the mouse','Turn the steering wheel (no clicking needed)'],['↓ / Space','Brake'],['↑ / W','Gas (hold it to go)'],['N / Shift','Nitro boost'],['C','Change camera'],['G','Garage (menu)']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['▲','Gas (hold it to go)'],['🎡 Steering wheel (bottom left)','Grab it and turn it'],['Drag the screen','Turn the steering wheel left / right'],['▼','Brake for corners'],['🔥','Nitro boost (when the blue bar is full)'],['🎥 top right','Change camera']]},
   art:()=>frame('supercar',`<rect width="320" height="200" fill="#ffb070"/><rect y="120" width="320" height="80" fill="#4a4a52"/><path d="M60 150q10-30 60-36l40-14h60q30 4 50 24q28 6 30 26v10H60z" fill="#e11d2e"/><path d="M130 112l34-12h48q20 4 34 22z" fill="#1c2a3a"/><circle cx="110" cy="162" r="18" fill="#141417"/><circle cx="110" cy="162" r="11" fill="#c8ccd6"/><circle cx="240" cy="162" r="18" fill="#141417"/><circle cx="240" cy="162" r="11" fill="#c8ccd6"/>`,'#3a1a1e','#0d0406')});

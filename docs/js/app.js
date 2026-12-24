@@ -172,6 +172,7 @@ function play(g){
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*G.w,(e.clientY-r.top)/r.height*G.h]};
   for(const [ev,t] of [['pointerdown','down'],['pointermove','move'],['pointerup','up'],['pointercancel','up']])
     cv.addEventListener(ev,e=>{if(ev=='pointerdown'){try{cv.setPointerCapture(e.pointerId)}catch(_){}}if(st.state!='play'||!G.ptr)return;if(ev=='pointermove'&&e.pointerType=='mouse'&&!G.hover&&!e.buttons)return;e.preventDefault();G.ptr(t,...pos(e))});
+    cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse'&&st.state=='play'&&G.leave)G.ptr('leave',...pos(e))});addEventListener('blur',()=>{if(st.state=='play'&&G.leave)G.ptr('leave',0,0)});
   // soft cinematic vignette over every game (pre-drawn once, so it costs almost nothing)
   const VIG=GFX.mk(256,Math.round(256*G.h/G.w),c=>{const w=256,h=c.canvas.height,g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.hypot(w,h)*.56);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.26)');c.fillStyle=g;c.fillRect(0,0,w,h)});
   let last=0,raf;
