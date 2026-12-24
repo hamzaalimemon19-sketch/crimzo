@@ -1,7 +1,7 @@
 // Crimzo GT: a 3D supercar racer. Five smooth circuits, a luxury leather-and-chrome cockpit, five rival supercars, three laps,
 // start lights, a garage (paint, wheels, tyres, wing, gearing) and nine camera angles.
 function supercar(api){
-  const W=960,H=540,TAU=Math.PI*2,{lg,rg}=GFX,HW=8,LAPS=3,NC=10;let F=620,FT=620;
+  const W=960,H=540,TAU=Math.PI*2,{lg,rg}=GFX,HW=10,LAPS=3,NC=10;let F=620,FT=620;
   const mk=(w,h,fn)=>GFX.mk(w,h,fn);
   // ---------- circuits ----------
   const TR=[
@@ -212,10 +212,10 @@ function supercar(api){
     const grip=car.ai?(off?14:38)*car.skill*(wet?.8:snowy?.76:1):(off?17:47)*P.grip,wantW=car.steer*Math.min(1,car.v/10)*(1.35/(1+car.v/45));let w=wantW;car.slip=0;
     if(Math.abs(w*car.v)>grip){w=Math.sign(w)*grip/Math.max(1,car.v);car.slip=Math.min(1,(Math.abs(wantW*car.v)-grip)/20);car.v*=1-dt*(car.ai?.6:.3)*car.slip}
     if(!car.ai&&state=='race'){const as=0;if(as){const g2=tk.seg[car.idx],th=Math.atan2(g2.tx,g2.tz);let e=th-car.h;while(e>Math.PI)e-=TAU;while(e<-Math.PI)e+=TAU;const L3=lat(car),pull=Math.abs(L3)>HW-1.6?-Math.sign(L3)*.12:0;car.h+=clamp(e+pull,-.6,.6)*as*dt*1.6}}
-    car.h+=(w+car.yr)*dt;{const dm=Math.exp(-dt*2.2);car.x+=Math.sin(car.h)*car.v*dt+car.vx*dt;car.z+=Math.cos(car.h)*car.v*dt+car.vz*dt;car.vx*=dm;car.vz*=dm;car.yr*=Math.exp(-dt*2.4);if(Math.abs(car.yr)>.7||Math.hypot(car.vx,car.vz)>3.5)car.slip=Math.max(car.slip,.7)}car.spin+=car.v*dt/.36;
+    car.h+=(w+car.yr)*dt;{const dm=Math.exp(-dt*4);car.x+=Math.sin(car.h)*car.v*dt+car.vx*dt;car.z+=Math.cos(car.h)*car.v*dt+car.vz*dt;car.vx*=dm;car.vz*=dm;car.yr*=Math.exp(-dt*2.4);if(Math.abs(car.yr)>.7||Math.hypot(car.vx,car.vz)>3.5)car.slip=Math.max(car.slip,.7)}car.spin+=car.v*dt/.36;
     // barriers
     const L2=lat(car);if(Math.abs(L2)>HW+12.6){const sg=Math.sign(L2);car.x-=g.nx*sg*(Math.abs(L2)-HW-12.6);car.z-=g.nz*sg*(Math.abs(L2)-HW-12.6);const out=(Math.sin(car.h)*g.nx+Math.cos(car.h)*g.nz)*sg;
-      if(out>0){const th=Math.atan2(g.tx,g.tz)+(-sg)*.12;let d=th-car.h;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;car.h+=d*.7;const hit=car.v*out;if(hit>3){const px=car.x+g.nx*sg*1.1+Math.sin(car.h)*1.4,pz=car.z+g.nz*sg*1.1+Math.cos(car.h)*1.4;sparkAt(px,.45,pz,hit,car.col);car.vx-=g.nx*sg*hit*.32;car.vz-=g.nz*sg*hit*.32;car.yr+=(Math.random()-.5)*hit*.06;if(car==me){shake=Math.min(14,hit*.8);flash=Math.min(.3,hit*.025);crunch(hit)}}car.v*=1-Math.min(.45,out*.7)}}
+      if(out>0){const th=Math.atan2(g.tx,g.tz)+(-sg)*.12;let d=th-car.h;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;car.h+=d*.7;const hit=car.v*out;if(hit>3){const px=car.x+g.nx*sg*1.1+Math.sin(car.h)*1.4,pz=car.z+g.nz*sg*1.1+Math.cos(car.h)*1.4;sparkAt(px,.45,pz,hit,car.col);car.vx-=g.nx*sg*hit*.32;car.vz-=g.nz*sg*hit*.32;car.yr+=(Math.random()-.5)*hit*.02;if(car==me){shake=Math.min(14,hit*.8);flash=Math.min(.3,hit*.025);crunch(hit)}}car.v*=1-Math.min(.45,out*.7)}}
     if((wet||snowy)&&car.v>14&&Math.random()<dt*18*car.v/88)smoke.push({x:car.x-Math.sin(car.h)*2.6+(Math.random()-.5),z:car.z-Math.cos(car.h)*2.6+(Math.random()-.5),y:.35,l:1,s:1.2+Math.random()*.8,spray:1});
     if(car.slip>.25||(off&&car.v>20))if(Math.random()<.5)smoke.push({x:car.x-Math.sin(car.h)*1.6,z:car.z-Math.cos(car.h)*1.6,y:.4,l:1,s:1+Math.random(),dirt:off})};
   const safeV=(idx,sk)=>{const s=tk.seg,N=tk.N;let v=200;for(let j=1;j<40;j++){const k=Math.max(.0004,Math.abs(s[(idx+j)%N].k)),vc=Math.sqrt(27*sk/k),d=j*5;v=Math.min(v,Math.sqrt(vc*vc+2*24*d))}return v};
@@ -228,7 +228,7 @@ function supercar(api){
   // ---------- crashes: each car is three overlapping circles (nose, middle, tail); real impulse, shove, spin, sparks, debris ----------
   let sparks=[];
   const sparkAt=(x,y,z,pw,col)=>{const n=Math.min(46,4+pw*2.6|0);for(let k=0;k<n;k++){const a=Math.random()*TAU,s=pw*(.25+Math.random()*.55);sparks.push({x,y,z,vx:Math.cos(a)*s,vy:1.5+Math.random()*pw*.35,vz:Math.sin(a)*s,l:.35+Math.random()*.45})}
-    if(pw>7)for(let k=0;k<Math.min(10,pw*.5|0);k++){const a=Math.random()*TAU,s=2+Math.random()*pw*.4;sparks.push({x,y:y+.3,z,vx:Math.cos(a)*s,vy:2+Math.random()*5,vz:Math.sin(a)*s,l:1.6+Math.random(),deb:1,c:k%3?col:'#17171c',r:Math.random()*6,sz:.12+Math.random()*.2})}
+    if(pw>7)for(let k=0;k<Math.min(10,pw*.5|0);k++){const a=Math.random()*TAU,s=2+Math.random()*pw*.4;sparks.push({x,y:y+.3,z,vx:Math.cos(a)*s,vy:1+Math.random()*2,vz:Math.sin(a)*s,l:1.6+Math.random(),deb:1,c:k%3?col:'#17171c',r:Math.random()*6,sz:.12+Math.random()*.2})}
     if(pw>6)for(let k=0;k<4;k++)smoke.push({x:x+(Math.random()-.5)*2,z:z+(Math.random()-.5)*2,y:.6,l:1,s:1.6+Math.random()})};
   const crunch=pw=>{SFX.noise(.35,Math.min(.6,.12+pw*.035),900,.8,140);SFX.tone(85,.28,Math.min(.45,pw*.03),'square',38);if(pw>8)SFX.noise(.6,.18,3200,2,1200)};
   const CC=[-1.55,0,1.55],CR=1.03;
@@ -237,9 +237,9 @@ function supercar(api){
     for(const ka of CC)for(const kb of CC){const ax=a.x+fa[0]*ka,az=a.z+fa[1]*ka,bx=b.x+fb[0]*kb,bz=b.z+fb[1]*kb,dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz),q=2*CR-d;if(q>pen&&d>1e-4){pen=q;nx=dx/d;nz=dz/d;px=(ax+bx)/2;pz=(az+bz)/2}}
     if(pen<=0)continue;a.x-=nx*pen/2;a.z-=nz*pen/2;b.x+=nx*pen/2;b.z+=nz*pen/2;if(raceT<5)continue;
     const vax=fa[0]*a.v+a.vx,vaz=fa[1]*a.v+a.vz,vbx=fb[0]*b.v+b.vx,vbz=fb[1]*b.v+b.vz,rel=(vbx-vax)*nx+(vbz-vaz)*nz;if(rel>=0)continue;
-    const J=-(1.3)*rel/2,put=(car,f,Vx,Vz,Fx,Fz)=>{const fw=Math.max(0,Vx*f[0]+Vz*f[1]);car.v=fw;car.vx=Vx-f[0]*fw;car.vz=Vz-f[1]*fw;const rx=px-car.x,rz=pz-car.z;car.yr=clamp(car.yr+(rz*Fx-rx*Fz)*.11,-2.6,2.6)};
+    const J=-(.45)*rel/2,put=(car,f,Vx,Vz,Fx,Fz)=>{const fw=Math.max(0,Vx*f[0]+Vz*f[1]);car.v=fw;car.vx=Vx-f[0]*fw;car.vz=Vz-f[1]*fw;{const sp=Math.hypot(car.vx,car.vz);if(sp>5){car.vx*=5/sp;car.vz*=5/sp}}const rx=px-car.x,rz=pz-car.z;car.yr=clamp(car.yr+(rz*Fx-rx*Fz)*.03,-.9,.9)};
     put(a,fa,vax-J*nx,vaz-J*nz,-J*nx,-J*nz);put(b,fb,vbx+J*nx,vbz+J*nz,J*nx,J*nz);
-    if(J>1.2){sparkAt(px,.5,pz,J*1.6,(a==me?b:a).col);if(a==me||b==me){shake=Math.min(14,2+J*1.1);flash=Math.min(.3,J*.03);crunch(J*1.6)}}}};
+    if(J>1.2){sparkAt(px,.5,pz,J*.9,(a==me?b:a).col);if(a==me||b==me){shake=Math.min(6,1+J*.5);flash=Math.min(.12,J*.015);crunch(J*.9)}}}};
   // ---------- camera ----------
   const look=(tx,ty,tz)=>{const dx=tx-cam.x,dy=ty-cam.y,dz=tz-cam.z;cam.yaw=Math.atan2(dx,dz);cam.p=Math.atan2(-dy,Math.hypot(dx,dz))};
   const updCam=(dt)=>{const c=me,fx=Math.sin(c.h),fz=Math.cos(c.h),rx=fz,rz=-fx,m=camMode;

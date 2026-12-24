@@ -418,30 +418,6 @@ const lampCol=(k,row)=>{const L=lights;if(row==0)return state=='grid'&&L>k&&L<=5
       for(let k=0;k<12;k++){const a=k/12*TAU;c.fillStyle='#22242a';c.fillRect(kx+Math.cos(a)*13-1,ky+Math.sin(a)*13-1,2,2)}
       const ang=ka=='mode'?emode*1.2-1.2:ka=='bb'?(bbias-56)*.2:nitro*2-1;c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(kx,ky);c.lineTo(kx+Math.sin(ang)*11,ky-Math.cos(ang)*11);c.stroke();
       c.fillStyle='#cfd3dc';c.font='bold 8px Arial';c.textAlign='center';c.fillText(kt,kx,ky+28)}
-    // racing gloves gripping the wheel, arms in the team suit
-    for(const sd of[-1,1]){c.save();c.scale(sd,1);
-      const suit=me.col||'#e11d2e';c.fillStyle=lg(c,170,0,300,0,[[0,'#0e0e12'],[.22,suit],[.72,suit],[1,'#0e0e12']]);c.beginPath();c.moveTo(196,-10);c.quadraticCurveTo(204,90,172,240);c.lineTo(306,240);c.quadraticCurveTo(266,90,254,-16);c.closePath();c.fill();
-      c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(228,-12);c.quadraticCurveTo(238,90,240,240);c.lineTo(249,240);c.quadraticCurveTo(247,90,237,-14);c.closePath();c.fill();
-      c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.moveTo(196,-10);c.quadraticCurveTo(204,90,172,240);c.lineTo(190,240);c.quadraticCurveTo(218,90,212,-12);c.closePath();c.fill();
-      c.save();c.translate(226,-58);c.scale(1.22,1.22);c.translate(-226,58);
-      // cuff with strap
-      c.save();c.translate(226,-24);c.rotate(-.06);c.fillStyle='#16171b';c.beginPath();c.roundRect(-29,-9,58,20,7);c.fill();c.fillStyle='#e11d2e';c.beginPath();c.roundRect(-26,-6,52,12,5);c.fill();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-23,-5,46,2);c.restore();
-      // back of the hand (white glove with red panel)
-      const hg=lg(c,196,-96,256,-30,[[0,'#ffffff'],[.55,'#e4e5ea'],[1,'#a9acb6']]);c.fillStyle=hg;c.beginPath();c.moveTo(201,-36);c.bezierCurveTo(195,-72,206,-100,228,-101);c.bezierCurveTo(251,-101,259,-74,256,-46);c.bezierCurveTo(254,-30,241,-27,226,-29);c.bezierCurveTo(212,-29,203,-30,201,-36);c.fill();
-      c.strokeStyle='rgba(40,40,50,.5)';c.lineWidth=1.3;c.stroke();
-      c.fillStyle='#e11d2e';c.beginPath();c.moveTo(214,-80);c.quadraticCurveTo(232,-90,250,-78);c.lineTo(250,-58);c.quadraticCurveTo(232,-66,214,-56);c.closePath();c.fill();
-      c.fillStyle='#fff';c.font='900 7px Arial';c.textAlign='center';c.save();c.translate(232,-67);c.scale(sd,1);c.fillText('CRIMZO',0,0);c.restore();
-      c.strokeStyle='rgba(60,60,70,.35)';c.lineWidth=1;for(const kx of[214,226,238,248]){c.beginPath();c.moveTo(kx,-98);c.quadraticCurveTo(kx-2,-92,kx-3,-86);c.stroke()}
-      // fingers wrapped round the grip: short, curled, overlapping like a real fist
-      for(let k=3;k>=0;k--){const fy=-90+k*13.5,rot=-.18+k*.1,len=k==3?13:17;c.save();c.translate(206,fy);c.rotate(rot);
-        const fg=lg(c,0,-7,0,8,[[0,'#ffffff'],[.55,'#dfe1e7'],[1,'#a2a6b0']]);c.fillStyle=fg;c.beginPath();c.moveTo(4,-7);c.lineTo(-len+6,-7);c.quadraticCurveTo(-len-2,-6,-len-2,0);c.quadraticCurveTo(-len-2,7,-len+6,7.5);c.lineTo(4,7.5);c.closePath();c.fill();
-        c.strokeStyle='rgba(60,62,72,.45)';c.lineWidth=1;c.stroke();c.beginPath();c.moveTo(-len+7,-5);c.quadraticCurveTo(-len+5,0,-len+7,5.5);c.stroke();c.restore()}
-      // knuckle line where the fingers bend
-      c.strokeStyle='rgba(60,62,72,.35)';c.lineWidth=1.2;c.beginPath();c.moveTo(205,-97);c.quadraticCurveTo(200,-70,206,-42);c.stroke();
-      // thumb lying along the wheel face
-      c.save();c.translate(208,-100);c.rotate(-.55);const tg=lg(c,0,-7,0,7,[[0,'#ffffff'],[1,'#a4a8b2']]);c.fillStyle=tg;c.beginPath();c.moveTo(6,-7);c.lineTo(-20,-6);c.quadraticCurveTo(-29,-5,-29,0);c.quadraticCurveTo(-29,6,-20,6.5);c.lineTo(6,7);c.closePath();c.fill();c.strokeStyle='rgba(60,62,72,.45)';c.lineWidth=1;c.stroke();
-        c.beginPath();c.moveTo(-12,-5);c.quadraticCurveTo(-14,0,-12,5);c.stroke();c.restore();
-      c.restore();c.restore()}
     c.textAlign='left';c.restore()};
   // ---------- team radio ----------
   let radio=null,rPos=0,rLap=-1,rNit=0;
