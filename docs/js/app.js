@@ -155,10 +155,13 @@ function play(g){
   const TK={blade:1,knight:1,stick:1,tanks:1};let tiltOn=null,tiltRef=null;
   if(tbtn){if(!PH)tbtn.hidden=true;let on=PH&&store.get('tilt2',true),sm=0,kd=0,lis=false;const paint=()=>{tbtn.classList.toggle('on',on);tbtn.textContent=on?'📱 TILT ON':'📱 TILT OFF'};
     const keyDir=d=>{if(d==kd||!TK[g.id]||st.state!='play')return;if(kd)G.key?.(kd<0?'ArrowLeft':'ArrowRight',false);kd=d;if(d)G.key?.(d<0?'ArrowLeft':'ArrowRight',true)};
-    const onOr=e=>{if(!on||e.beta==null)return;const ang=(screen.orientation?.angle??window.orientation??0);let raw=ang==90?e.beta:ang==-90||ang==270?-e.beta:e.gamma;if(tiltRef==null)tiltRef=raw;let v=raw-tiltRef;v=Math.abs(v)<2.5?0:(v-Math.sign(v)*2.5)/20;sm+=(clamp(v,-1,1)-sm)*.35;CRIMZO.tilt=sm;keyDir(sm>.32?1:sm<-.32?-1:0)};
-    const enable=async()=>{if(!PH)return;try{if(window.DeviceOrientationEvent?.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){on=false;paint();tbtn.textContent='📱 Tilt not allowed';return}}}catch(_){}if(!lis){addEventListener('deviceorientation',onOr);lis=true}};
-    tiltOn=()=>{tiltRef=null;if(on)enable()};
-    if(on&&!window.DeviceOrientationEvent?.requestPermission)enable();tbtn.onclick=e=>{e.stopPropagation();on=!on;store.set('tilt2',on);paint();if(on){tiltRef=null;enable()}else{CRIMZO.tilt=null;keyDir(0)}};paint()}
+    // reads gravity from the motion sensor (works held flat, upright, portrait or sideways, Android and iPhone)
+    let sg=0;const onOr=e=>{if(!on)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const an=((screen.orientation?.angle??window.orientation)||0)*Math.PI/180,c=Math.cos(an),s=Math.sin(an);
+      let sx=a.x*c-a.y*s,sy=a.x*s+a.y*c,sz=a.z||0;const n=Math.hypot(sx,sy,sz)||1;sx/=n;sy/=n;sz/=n;if(!sg)sg=sy<-.25?-1:sy>.25?1:(sz<0?-1:1);sx*=sg;
+      const raw=Math.asin(clamp(-sx,-1,1))*57.3;if(tiltRef==null)tiltRef=raw;let v=raw-tiltRef;v=Math.abs(v)<2.5?0:(v-Math.sign(v)*2.5)/18;sm+=(clamp(v,-1,1)-sm)*.3;CRIMZO.tilt=sm;keyDir(sm>.32?1:sm<-.32?-1:0)};
+    const enable=async()=>{if(!PH)return;try{const D=window.DeviceMotionEvent;if(D?.requestPermission){const r=await D.requestPermission();if(r!='granted'){on=false;paint();tbtn.textContent='📱 Tilt not allowed';return}}}catch(_){}if(!lis){addEventListener('devicemotion',onOr);lis=true}};
+    tiltOn=()=>{tiltRef=null;sg=0;if(on)enable()};
+    if(on&&!window.DeviceMotionEvent?.requestPermission)enable();tbtn.onclick=e=>{e.stopPropagation();on=!on;store.set('tilt2',on);paint();if(on){tiltRef=null;sg=0;enable()}else{CRIMZO.tilt=null;keyDir(0)}};paint()}
   setInterval(()=>gtl.classList.toggle('show',st.state=='play'),300);$('#menu').onclick=menu;
   const fsToggle=()=>{if(st.state=='cover')start();if(isFS())exitFS();else enterFS(G.w>G.h)};
   $('#fs').onclick=fsToggle;$('#fs2').onclick=fsToggle;
