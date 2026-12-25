@@ -7,14 +7,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const POOL=[[ // EASY · 50 coins
   ['stick','ko','n',1,'Knock out a rival in Stick Brawl'],['formula','finish','n',1,'Finish a race in Formula Crimzo'],['supercar','finish','n',1,'Finish a race in Crimzo GT'],['moto','finish','n',1,'Finish a race in Crimzo Superbike'],
   ['chess','capture','n',5,'Capture 5 pieces from the computer in Crimzo Chess'],['plane','land','n',1,'Land the plane safely in Plane Pilot'],['hoops','basket','n',10,'Make 10 baskets in Hoop Shot'],
-  ['archery','balloon','n',3,'Pop 3 balloons in Bullseye'],['golf','hole','n',3,'Finish 3 holes in Mini Golf'],['ttt','win','n',1,'Beat the computer at Tic Tac Toe'],
+  ['archery','balloon','n',3,'Pop 3 balloons in Bullseye'],['range','plate','n',5,'Knock down 5 steel plates in Crimzo Range'],['golf','hole','n',3,'Finish 3 holes in Mini Golf'],['ttt','win','n',1,'Beat the computer at Tic Tac Toe'],
   ['match','pair','n',6,'Find 6 pairs in Card Match'],['tanks','kill','n',5,'Destroy 5 enemy tanks in Tank Siege'],['knight','kill','n',20,'Defeat 20 enemies in Last Knight'],
   ['blade','kill','n',15,'Slice 15 enemies in Blade Storm'],['drill','gem','n',8,'Collect 8 gems in Drill Rush'],['hopper','pipe','n',10,'Fly through 10 pipes in Sky Hopper'],
   ['racer','coin','n',5,'Grab 5 coins in Redline Rush'],['ski','jump','n',3,'Do 3 jumps in Slope Rush'],['*','play','n',3,'Play any 3 games']
 ],[ // MEDIUM · 100 coins
   ['stick','combo','max',4,'Land a 4-hit combo in Stick Brawl'],['stick','perfect','n',3,'Pull off 3 perfect dodges in Stick Brawl'],['stick','super','n',1,'Hit a SUPER kick in Stick Brawl'],
   ['formula','finish','min',3,'Finish in the top 3 in Formula Crimzo'],['moto','finish','min',3,'Finish in the top 3 in Crimzo Superbike'],['chess','check','n',3,'Put the computer in check 3 times in Crimzo Chess'],
-  ['plane','land','n',3,'Land 3 planes safely in Plane Pilot'],['plane','takeoff','n',1,'Take off and climb to 1,000 ft in Plane Pilot'],['hoops','swish','n',3,'Score 3 swishes (no rim) in Hoop Shot'],['archery','bullseye','n',2,'Hit 2 bullseyes in Bullseye'],
+  ['plane','land','n',3,'Land 3 planes safely in Plane Pilot'],['plane','takeoff','n',1,'Take off and climb to 1,000 ft in Plane Pilot'],['hoops','swish','n',3,'Score 3 swishes (no rim) in Hoop Shot'],['archery','bullseye','n',2,'Hit 2 bullseyes in Bullseye'],['range','bull','n',2,'Hit 2 bullseyes in Crimzo Range'],
   ['golf','par','n',3,'Make par or better on 3 holes in Mini Golf'],['ttt','win','n',3,'Win 3 games of Tic Tac Toe'],['match','clear','n',1,'Clear a whole board in Card Match'],
   ['tanks','wave','max',3,'Reach wave 3 in Tank Siege'],['blade','combo','max',15,'Get a 15-hit combo in Blade Storm'],['drill','depth','max',150,'Drill 150 m deep in Drill Rush'],
   ['hopper','pipe','n',25,'Fly through 25 pipes in Sky Hopper'],['ski','gate','n',5,'Pass 5 flag gates in Slope Rush'],['racer','coin','n',15,'Grab 15 coins in Redline Rush'],
@@ -22,7 +22,7 @@ const POOL=[[ // EASY · 50 coins
 ],[ // HARD · 200 coins
   ['stick','ko','max',3,'Beat 3 rivals in a row in Stick Brawl'],['formula','finish','min',1,'Win a race in Formula Crimzo'],['moto','finish','min',1,'Win a race in Crimzo Superbike'],
   ['chess','win','n',1,'Checkmate the computer in Crimzo Chess'],['plane','land','min',2.2,'Make a smooth landing in Plane Pilot (touch down gently)'],['hoops','streak','max',5,'Make 5 baskets in a row in Hoop Shot'],
-  ['archery','bullseye','n',5,'Hit 5 bullseyes in Bullseye'],['golf','birdie','n',1,'Score a birdie (under par) in Mini Golf'],['tanks','wave','max',5,'Reach wave 5 in Tank Siege'],
+  ['archery','bullseye','n',5,'Hit 5 bullseyes in Bullseye'],['range','bull','n',6,'Hit 6 bullseyes in Crimzo Range'],['golf','birdie','n',1,'Score a birdie (under par) in Mini Golf'],['tanks','wave','max',5,'Reach wave 5 in Tank Siege'],
   ['knight','kill','n',100,'Defeat 100 enemies in Last Knight'],['drill','depth','max',400,'Drill 400 m deep in Drill Rush'],['blade','kill','n',80,'Slice 80 enemies in Blade Storm'],
   ['hopper','pipe','n',50,'Fly through 50 pipes in Sky Hopper'],['ski','gate','n',15,'Pass 15 flag gates in Slope Rush'],['*','best','n',1,'Beat your best score in any game']
 ]];
