@@ -237,7 +237,7 @@ function plane(api){
     if(mode!='land'){Object.assign(P,{x:200,y:0,z:1250,v:0,hdg:-Math.PI/2,pitch:0,bank:0,gam:0,vy:0,thr:0,sp:0,flap:0,fa:0,gear:true,gearT:1,manF:1,eng:0,n1:0,onRW:0,grassT:0});phase='trun'}
     const s=lv.sun||lv.moon||[.3,.6,.4];SUN=norm(s);const SS=norm([s[0],Math.max(.38,norm(s)[1]),s[2]]);
     bShadows=lv.night?[]:MESH.filter(m=>m.shadow).map(m=>{const k=m.h/SS[1],pts=[[m.x0,m.z0],[m.x1,m.z0],[m.x1,m.z1],[m.x0,m.z1]];return{ap:m.ap,x:(m.x0+m.x1)/2,z:(m.z0+m.z1)/2,p:hull([...pts,...pts.map(p=>[p[0]-SS[0]*k,p[1]-SS[2]*k])]).map(p=>[p[0],.06,p[1]])}});
-    msg=mode=='full'?{text:FL.from.toUpperCase()+'  →  '+FL.to.toUpperCase(),sub:(touch?'Parked at the gate · tap START ENGINE':'Parked at the gate · press E to start the engine')+' · '+FL.km+' km flight',t:5,col:'#fff'}:mode=='takeoff'?{text:'TAKE-OFF '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:touch?'Parked at the gate · tap START ENGINE':'Parked at the gate · press E to start the engine',t:4,col:'#fff'}:{text:'LANDING '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:lvl==0?'Power, flaps and gear are automatic - just steer to the runway!':lv.wind?'Crosswind '+Math.abs(Math.round(lv.wind*KT))+' kt from the '+(lv.wind>0?'left':'right'):'',t:4.5,col:'#fff'}};
+    msg=mode=='full'?{text:FL.from.toUpperCase()+'  →  '+FL.to.toUpperCase(),sub:(touch?'Parked at the gate · tap START ENGINE':'Parked at the gate · press E to start the engine')+' · '+FL.km+' km flight',t:5,col:'#fff'}:mode=='takeoff'?{text:'TAKE-OFF '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:touch?'Parked at the gate · tap START ENGINE':'Parked at the gate · press E to start the engine',t:4,col:'#fff'}:{text:'LANDING '+(lvl+1)+'  ·  '+lv.name.toUpperCase(),sub:lvl==0?'Flaps and gear are automatic. YOU set the THRUST (↑ ↓ or the slider) - steer to the runway!':lv.wind?'Crosswind '+Math.abs(Math.round(lv.wind*KT))+' kt from the '+(lv.wind>0?'left':'right'):'',t:4.5,col:'#fff'}};
   const say=(text,col='#fff',dur=1.6,sub='')=>{msg={text,sub,t:dur,col}};
   const crash=m=>{if(phase=='crash')return;phase='crash';t=0;crashMsg=m;shake=1.2;aud?.boom();buzz([220,80,320])};
   const cycleCam=()=>{camMode=(camMode+1)%CAMS.length;store.set('plane-cam',camMode);chase=null;say(CAMS[camMode],'#fff',1.2,'press C to change the view');aud?.beep(700,.05,.08)};
@@ -388,10 +388,10 @@ function plane(api){
       c.fillStyle='#9aa0a8';c.font='bold 5px Arial';c.fillText('UP',x+10,top+2);c.fillText('DN',x+10,bot+2);c.fillText('GEAR',x,PY+101);
       for(let k=0;k<3;k++){const ok=P.gear&&P.gearT>=1,tr=P.gearT>0&&P.gearT<1;c.fillStyle=ok?'#3cff7a':tr?'#ff3b3b':'#2a2d33';c.beginPath();c.arc(398+k*7,PY+16,2.4,0,7);c.fill()}
       c.fillStyle='#c8ccd2';c.fillRect(x-1.5,Math.min(ky,PY+50),3,Math.abs(ky-(PY+50)));const kg=c.createRadialGradient(x-3,ky-3,1,x,ky,9);kg.addColorStop(0,'#fff');kg.addColorStop(1,pr?'#ff6b78':'#b9bdc4');c.fillStyle=kg;c.beginPath();c.arc(x,ky,8,0,7);c.fill();c.fillStyle='#5a5e66';for(let k=0;k<6;k++){c.beginPath();c.arc(x+Math.cos(k)*4.5,ky+Math.sin(k)*4.5,1.2,0,7);c.fill()}c.beginPath();c.arc(x,ky,2.5,0,7);c.fill()}
-    // pedestal: brake handle, thrust levers (automatic), flap lever
+    // pedestal: brake handle, thrust levers (set by the player), flap lever
     {const y0=406;c.fillStyle='#0b0c0f';c.fillRect(384,y0+3,6,30);c.fillRect(410,y0+3,6,30);const ty=y0+30-26*clamp(P.thr,0,1);
       for(const lx of [387,413]){c.fillStyle='#1b1d22';c.fillRect(lx-2,ty,4,y0+34-ty);const tg=c.createLinearGradient(lx-10,0,lx+10,0);tg.addColorStop(0,'#e4e6ea');tg.addColorStop(1,'#8a8f98');c.fillStyle=tg;c.beginPath();c.roundRect(lx-10,ty-6,20,11,3);c.fill();c.fillStyle='#3a3e46';c.fillRect(lx-7,ty-2,14,2)}
-      c.fillStyle='#9aa0a8';c.font='bold 5px Arial';c.fillText('TOGA',372,y0+6);c.fillText('CL',374,y0+14);c.fillText('IDLE',372,y0+32);c.fillText('THRUST AUTO',400,y0+40);
+      c.fillStyle='#9aa0a8';c.font='bold 5px Arial';c.fillText('TOGA',372,y0+6);c.fillText('CL',374,y0+14);c.fillText('IDLE',372,y0+32);c.fillText('THRUST',400,y0+40);
       c.fillStyle='#0b0c0f';c.fillRect(456,y0+3,5,30);for(let k=0;k<4;k++){c.fillStyle='#9aa0a8';c.fillRect(463,y0+4+k*9,4,1);c.fillText(k,471,y0+6+k*9)}
       {const fy=y0+4+P.flap*9,pr=btn=='flaps'||drag=='flaps';c.fillStyle=pr?'#ff6b78':'#f0f0f2';c.beginPath();c.roundRect(446,fy-4,24,9,3);c.fill();c.fillStyle='#5a5e66';c.fillRect(450,fy-.5,16,1);c.fillStyle='#9aa0a8';c.fillText('FLAPS (drag)',458,y0+40)}
       {const pull=brk?7:0;c.fillStyle='#0b0c0f';c.fillRect(338,y0+4,6,22);c.fillStyle='#c8ccd2';c.fillRect(339.5,y0+4,3,10+pull);c.fillStyle=brk?'#ff3b4e':'#c42234';c.beginPath();c.roundRect(322,y0+12+pull,38,12,4);c.fill();c.fillStyle='#fff';c.font='bold 6px Arial';c.fillText('BRAKE',341,y0+20+pull);c.fillStyle=brk?'#ffb43a':'#3a3d44';c.beginPath();c.arc(356,y0+6,2.5,0,7);c.fill()}}
@@ -410,6 +410,11 @@ function plane(api){
   // ---------- clean cockpit: see outside, only the controls you need ----------
   const CB={thr:{x:30,y:H-80,w:54,h:72},flp:{x:442,y:H-80,w:62,h:72},gear:{x:512,y:H-80,w:66,h:72},brk:{x:586,y:H-80,w:80,h:72}};
   const TAU=Math.PI*2,inR=(r,x,y)=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
+  const TS={x:W-54,y:100,w:44,h:200};
+  const thrSlider=c=>{const r=TS,ty=r.y+r.h-16-(r.h-32)*P.thr;c.fillStyle='rgba(8,8,12,.62)';c.beginPath();c.roundRect(r.x,r.y,r.w,r.h,12);c.fill();c.strokeStyle=drag=='thr'?'#ffb347':'rgba(255,255,255,.3)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#0a0b0e';c.beginPath();c.roundRect(r.x+r.w/2-4,r.y+16,8,r.h-32,4);c.fill();c.fillStyle=P.thr>.9?'#ffb347':'#2ad48a';c.beginPath();c.roundRect(r.x+r.w/2-4,ty,8,r.y+r.h-16-ty,4);c.fill();
+    c.fillStyle='#e8e8ee';c.beginPath();c.roundRect(r.x+5,ty-7,r.w-10,14,5);c.fill();c.fillStyle='#333';c.fillRect(r.x+9,ty-1,r.w-18,2);
+    c.textAlign='center';c.fillStyle='#fff';c.font='bold 9px "Russo One",sans-serif';c.fillText('THRUST',r.x+r.w/2,r.y+11);c.font='bold 12px "Russo One",sans-serif';c.fillStyle=P.thr>.9?'#ffb347':'#6cff9a';c.fillText(Math.round(P.thr*100)+'%',r.x+r.w/2,r.y+r.h+14);c.textAlign='left'};
   const cleanCock=c=>{const nt=night;
     // window frame: thin pillars and top bar
     c.fillStyle=nt?'#0c0e13':'#2a2e36';c.beginPath();c.moveTo(0,0);c.lineTo(70,0);c.lineTo(0,150);c.fill();c.beginPath();c.moveTo(W,0);c.lineTo(W-70,0);c.lineTo(W,150);c.fill();c.fillRect(0,0,W,10);
@@ -601,7 +606,7 @@ function plane(api){
     {const b=BTN[5];c.fillStyle=btn=='cam'?'#e11d2e':'rgba(10,10,14,.6)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText('CAMERA',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText((camMode+1)+'/'+CAMS.length+' · press C',b.x+b.w/2,b.y+28)}
     if(mode!='land'&&(phase=='trun'||phase=='climb'||phase=='cruise')){const b=BTN[6],on=P.eng;c.fillStyle=on?'rgba(20,90,50,.75)':'rgba(140,20,30,.8)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle=on?'#6cff9a':'#ff6b7a';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText(on?(P.n1<1?'STARTING '+Math.round(P.n1*100)+'%':'ENGINE ON'):'START ENGINE',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ddd';c.fillText('press E',b.x+b.w/2,b.y+28)}
     if(touch){const b=BTN[7],on=tilt.on;c.fillStyle=on?'rgba(20,90,50,.75)':`rgba(10,10,14,${.55+.1*Math.sin(T*3)})`;c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,9);c.fill();c.strokeStyle=on?'#6cff9a':'rgba(255,255,255,.35)';c.lineWidth=1.5;c.stroke();c.fillStyle='#fff';c.font='12px "Russo One",sans-serif';c.textAlign='center';c.fillText(on?'📱 TILT ON':'📱 TILT',b.x+b.w/2,b.y+16);c.font='9px Outfit,sans-serif';c.fillStyle='#ccc';c.fillText(on?'tap to turn off':'tap to fly by tilting',b.x+b.w/2,b.y+28)}
-    if(camMode!=0){pfd(c);nd(c);labels(c)}
+    if(camMode!=0){pfd(c);nd(c);labels(c);if(phase!='menu'&&phase!='report'&&phase!='crash')thrSlider(c)}
     const ckOn=mode!='land'&&!touch&&showCk&&(phase=='trun'||phase=='climb'||phase=='cruise'||(mode=='full'&&phase=='roll')),HX=ckOn?477:W/2;
     if(warp>1){c.textAlign='right';c.font='14px "Russo One",sans-serif';c.fillStyle='#ffc857';c.fillText('TIME ×'+warp,672,34)}
     c.textAlign='center';
@@ -612,7 +617,7 @@ function plane(api){
       else if(!P.gear&&P.y<90){h='Landing gear is UP! Press G';hc='#ff4a3d'}
       else if(kt<vs*1.12)h='Too slow: more THRUST (↑)';else if(kt>vs*1.6&&P.z>-2200)h='Too fast: less THRUST (↓)';
       else if(P.y<9&&P.z>-60){h='Gently raise the nose (S) to touch down softly';hc='#6cff9a'}
-      else if(lvl==0&&camMode==0&&P.z<-2500){h='Just steer - power, flaps and gear are automatic';hc='#fff'}
+      else if(lvl==0&&camMode==0&&P.z<-2500){h='Set the THRUST yourself (↑ ↓ or the slider) and steer';hc='#fff'}
       else if(lvl==0&&camMode==0){h='Line up with the runway · lights: 2 white + 2 red';hc='#fff'}
       if(h){c.font='15px Outfit,sans-serif';const w=c.measureText(h).width+24;c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(HX-w/2,54,w,28,8);c.fill();c.fillStyle=hc;c.fillText(h,HX,73)}}
     if(stick.on){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.arc(stick.ox,stick.oy,40,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(stick.ox+stick.x*40,stick.oy-stick.y*40,13,0,7);c.fill()}
@@ -741,6 +746,8 @@ function plane(api){
       if(k=='KeyE'&&mode!='land'&&phase=='trun')togEng();if(k=='KeyH'){showCk=!showCk;store.set('plane-ck',showCk)}if(k=='KeyG'&&(phase=='fly'||phase=='climb'||phase=='cruise')){P.gear=!P.gear;aud?.beep(300,.1,.1,'triangle')}if(k=='KeyF'){P.manF=1;P.flap=(P.flap+1)%4;aud?.beep(500,.08,.1,'triangle')}if(k=='KeyR'&&P.flap>0)P.flap--},
     ptr(type,x,y){aud?.A.resume?.();
       if(phase=='menu'){if(type!='down'&&type!='move')return;const L=mstep?DB:MB;for(const [i,m] of L.entries())if(hit(m,x,y)){if(type=='down'){if(mstep)pickDist(i);else pickMode(i)}else if(mstep)dsel=i;else msel=i;return}if(type=='down'&&mstep&&hit(BACKB,x,y))mstep=0;return}
+      if(camMode!=0&&phase!='report'&&phase!='menu'){const tY=y=>clamp((TS.y+TS.h-16-y)/(TS.h-32),0,1);
+        if(type=='down'&&inR(TS,x,y)){drag='thr';P.thr=tY(y);P.manT=T;return}if(type=='move'&&drag=='thr'){P.thr=tY(y);P.manT=T;return}}
       if(camMode==0&&phase!='report'){
         if(type=='down'){if(inR(CB.thr,x,y)){drag='thr';P.thr=clamp((CB.thr.y+CB.thr.h-14-y)/(CB.thr.h-24),0,1);P.manT=T;return}
           if(inR(CB.flp,x,y)&&phase!='crash'){P.manF=1;const nf=clamp(Math.round((y-CB.flp.y-14)/((CB.flp.h-38)/3)),0,3);P.flap=nf==P.flap?(P.flap+1)%4:nf;drag='flp2';aud?.beep(500,.08,.1,'triangle');return}
