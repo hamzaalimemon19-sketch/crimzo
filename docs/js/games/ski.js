@@ -12,13 +12,7 @@ function ski(api){
     for(let i=0;i<1400;i++){c.fillStyle=`rgba(140,165,205,${Math.random()*.22})`;c.fillRect(Math.random()*W,Math.random()*512,1.3,1.3)}
     for(let i=0;i<160;i++){const x=Math.random()*W,y=Math.random()*512;c.fillStyle='rgba(255,255,255,.95)';c.fillRect(x,y,1.6,1.6);c.fillStyle='rgba(190,225,255,.6)';c.fillRect(x+1.6,y,1,1)}});
   const S2=2;
-  const TREE=[0,1,2].map(v=>mk(80*S2,110*S2,(c)=>{c.scale(S2,S2);const cx=40;const tg=c.createLinearGradient(cx-4,0,cx+4,0);tg.addColorStop(0,'#7a5232');tg.addColorStop(1,'#3e2814');c.fillStyle=tg;c.fillRect(cx-4,88,8,18);
-    const tiers=4+(v==2?1:0);for(let k=0;k<tiers;k++){const y=14+k*(80/tiers),w=12+k*(26/tiers)*1.4+v*2,h=80/tiers+12;
-      const g=c.createLinearGradient(cx-w,0,cx+w,0);g.addColorStop(0,'#3f9a5a');g.addColorStop(.45,'#226a3a');g.addColorStop(1,'#0c3019');c.fillStyle=g;
-      c.beginPath();c.moveTo(cx,y-12);c.lineTo(cx+w*.55,y+h*.45);c.lineTo(cx+w*.42,y+h*.42);c.lineTo(cx+w,y+h);c.quadraticCurveTo(cx,y+h-6,cx-w,y+h);c.lineTo(cx-w*.42,y+h*.42);c.lineTo(cx-w*.55,y+h*.45);c.closePath();c.fill();
-      c.strokeStyle='rgba(0,30,10,.35)';c.lineWidth=.8;for(let n=-3;n<=3;n++){c.beginPath();c.moveTo(cx,y-6);c.lineTo(cx+n*w*.3,y+h-3);c.stroke()}
-      const sg=c.createLinearGradient(0,y-12,0,y+h*.6);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#cfdcf0');c.fillStyle=sg;c.beginPath();c.moveTo(cx,y-12);c.lineTo(cx-w*.45,y+h*.36);c.quadraticCurveTo(cx-w*.25,y+h*.26,cx-w*.1,y+h*.36);c.quadraticCurveTo(cx,y+h*.24,cx+w*.15,y+h*.32);c.quadraticCurveTo(cx+w*.25,y+h*.22,cx+w*.32,y+h*.24);c.closePath();c.fill();
-      c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.ellipse(cx-w*.7,y+h-1,w*.3,2.4,0,0,7);c.ellipse(cx+w*.55,y+h-2,w*.22,2,0,0,7);c.fill()}}));
+  const TREE=[0,1,2].map(v=>RFX.tree(160+v*2,220,2,{snow:true}));
   const SHD=mk(120,60,(c)=>{const g=c.createRadialGradient(60,30,2,60,30,58);g.addColorStop(0,'rgba(55,80,140,.42)');g.addColorStop(.6,'rgba(55,80,140,.2)');g.addColorStop(1,'rgba(55,80,140,0)');c.fillStyle=g;c.beginPath();c.ellipse(60,30,58,28,0,0,7);c.fill()});
   const SUN=mk(W,640,(c)=>{let g=c.createRadialGradient(-40,-60,10,-40,-60,620);g.addColorStop(0,'rgba(255,236,190,.32)');g.addColorStop(.5,'rgba(255,236,190,.08)');g.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=g;c.fillRect(0,0,W,640);
     g=c.createLinearGradient(0,380,0,640);g.addColorStop(0,'rgba(70,100,170,0)');g.addColorStop(1,'rgba(70,100,170,.16)');c.fillStyle=g;c.fillRect(0,0,W,640)});

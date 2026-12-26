@@ -39,9 +39,7 @@ function golf(api){
   const isOB=(x,z)=>z<-40||z>hole.len+70||clDist(x,z)>85;
 
   // ---------- art ----------
-  const TREE=[0,1,2].map(v=>mk(160,220,(c)=>{c.fillStyle=lg(c,70,140,90,220,[[0,'#6a4424'],[1,'#3a2410']]);c.fillRect(72,128,16,92);
-    const cols=v==2?['#1f5a30','#357a40','#4e9a52']:v==1?['#2a6a24','#418a30','#62aa40']:['#245e2a','#3a8236','#5aa64a'];
-    for(let i=0;i<16;i++){const x=80+(Math.random()-.5)*(v==2?56:104),y=(v==2?34:56)+Math.random()*(v==2?112:84),r=v==2?20+Math.random()*14:24+Math.random()*22;c.fillStyle=rg(c,x-r*.35,y-r*.45,2,r,[[0,cols[2]],[.55,cols[1]],[1,cols[0]]]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}));
+  const TREE=[0,1,2].map(v=>RFX.tree(160,220,v));
   const CACT=[0,1,2].map(v=>mk(160,220,c=>{const gC=lg(c,60,0,100,0,[[0,'#4a8a3a'],[.5,'#6aaa4a'],[1,'#3a7030']]);c.fillStyle=gC;c.beginPath();c.roundRect(66,30+v*10,28,190-v*10,14);c.fill();c.beginPath();c.roundRect(28,90,22,64,11);c.fill();c.fillRect(30,140,40,14);if(v!=1){c.beginPath();c.roundRect(110,70,22,72,11);c.fill();c.fillRect(90,128,30,14)}}));
   const TINT=(arr,f)=>arr.map(t=>mk(t.width,t.height,c=>{c.drawImage(t,0,0);c.globalCompositeOperation='source-atop';f(c,t.width,t.height)}));
   const TREES_SNOW=TINT(TREE,(c,w,h)=>{c.fillStyle='rgba(225,235,248,.28)';c.fillRect(0,0,w,h);for(let k=0;k<26;k++){const x=20+Math.random()*(w-40),y=20+Math.random()*h*.5,r=6+Math.random()*9;c.fillStyle=rg(c,x,y-r*.3,1,r,[[0,'rgba(255,255,255,.95)'],[1,'rgba(240,246,252,0)']]);c.beginPath();c.ellipse(x,y,r*1.3,r*.7,0,0,TAU);c.fill()}});

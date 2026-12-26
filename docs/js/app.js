@@ -89,6 +89,8 @@ function play(g){
           <div class="devs" role="group" aria-label="Choose your device">${DEV.map(([id,n,ic])=>`<button data-d="${id}" aria-pressed="${id==dev}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${ic}</svg>${n}</button>`).join('')}</div>
           <div class="devh">Difficulty</div>
           <div class="devs difs" role="group" aria-label="Choose difficulty">${['Easy','Normal','Hard'].map((n,i)=>`<button data-v="${i}" aria-pressed="${i==DIFF.v}"><span class="dd">${'●'.repeat(i+1)}${'○'.repeat(2-i)}</span>${n}</button>`).join('')}</div>
+          <div class="devh">Graphics</div>
+          <div class="devs gfxs" role="group" aria-label="Graphics">${[['high','✨ High graphics'],['low','⚡ Fast (less lag)']].map(([k,n])=>`<button data-q="${k}" aria-pressed="${(RFX.low?'low':'high')==k}">${n}</button>`).join('')}</div>
           <div class="ctls" id="ctl"></div>
           <button class="cta big pulse" id="go">${PLAYI}Play</button>
         </div>
@@ -100,7 +102,7 @@ function play(g){
       <div class="screen" data-land="${g.make?'':''}"><canvas id="cv"></canvas>
         <div class="pad" id="pad" hidden><div class="padl"></div><div class="padr"></div></div>
         <button class="fsx" id="fsx" aria-label="Exit full screen">✕</button><button class="fsbig" id="fsb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
-        <div class="gtools" id="gtl"><button id="rsx" aria-label="Restart" title="Restart">↻</button>${g.tilt||['blade','knight','stick','tanks'].includes(g.id)?'<button id="tlt" aria-label="Tilt steering" title="Tilt your phone to steer">📱</button>':''}</div><div class="ghint" id="gh"></div>
+        <div class="gtools" id="gtl"><button id="rsx" aria-label="Restart" title="Restart">↻</button><button id="gfq" aria-label="Graphics" title="Graphics: High or Fast">✨ HIGH</button>${g.tilt||['blade','knight','stick','tanks'].includes(g.id)?'<button id="tlt" aria-label="Tilt steering" title="Tilt your phone to steer">📱</button>':''}</div><div class="ghint" id="gh"></div>
         <div class="rot">↻ Turn your device sideways for a bigger game</div>
         <div class="over" id="ov" hidden><h2 id="ot"></h2><p id="op">${g.score}</p><div class="sc" id="os"></div><div id="dov"></div><div class="obtns"><button class="cta" id="again">${PLAYI}Play again</button><button class="ghost" id="menu">Menu</button></div></div>
       </div>
@@ -116,9 +118,9 @@ function play(g){
   const st={state:'cover',score:0};
   const hud=()=>{$('#sc').textContent=st.score};
   const showCtl=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];$('#ctl').innerHTML=list.map(([k,v])=>`<div class="ck"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
-    app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
+    app.querySelectorAll('.devs:not(.difs):not(.gfxs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
-  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{const was=dev=='pc';dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);if(g.wide&&was!=(dev=='pc'))return route();showCtl()});
+  showCtl();app.querySelectorAll('.devs:not(.difs):not(.gfxs) button').forEach(b=>b.onclick=()=>{const was=dev=='pc';dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);if(g.wide&&was!=(dev=='pc'))return route();showCtl()});
   const api={add(n){st.score+=n;hud()},ev(n,v){if(st.state=='play')DY.ev(g.id,n,v)},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(b>0&&st.score>b)DY.ev(g.id,'best');$('#dov').innerHTML=DY.overLine(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show');saveLB()}};
   const saveLB=()=>{const A=CRIMZO.acct,sc=st.score,d=$('#dov');if(!A||!d||!(sc>0))return;
@@ -133,6 +135,11 @@ function play(g){
   cv.style.setProperty('--ar',G.w/G.h);fit();cv.addEventListener('contextrestored',()=>{RK=0;fit()});const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
   CRIMZO.q=clamp(CAP/2,0,1);G.mount?.($('.screen'),cv);
+  // Graphics: High = all effects, sharp; Fast = no extra effects and a lighter picture, so slow devices lag less
+  const gfxApply=()=>{const lo=RFX.low;if(lo){CAP=Math.min(CAP,PH?1:1.25);lockQ=true}else{CAP=clamp(+store.get(QK,PH?2:3)||2,.625,3);if(CAP<(PH?1.5:2))CAP=PH?1.5:2;lockQ=false}RK=0;fit();CRIMZO.q=lo?0:clamp(CAP/2,0,1);
+    const q=$('#gfq');if(q){q.textContent=lo?'⚡ FAST':'✨ HIGH';q.classList.toggle('on',!lo)}app.querySelectorAll('.gfxs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q==(lo?'low':'high')))};
+  app.querySelectorAll('.gfxs button').forEach(b=>b.onclick=()=>{RFX.set(b.dataset.q);gfxApply()});
+  $('#gfq').onclick=e=>{e.stopPropagation();RFX.set(RFX.low?'high':'low');gfxApply();cv.focus?.()};if(RFX.low)gfxApply();
   G.reset();
   // touch buttons
   // Touch buttons: each finger "owns" the button under it, so you can slide from ◀ to ▶ without lifting. A short buzz confirms each press.

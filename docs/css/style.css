@@ -450,3 +450,6 @@ footer a{color:var(--red2)}
 .ghint.zh{top:auto!important;bottom:calc(clamp(96px,22vh,170px) + 34px)}
 @media (orientation:landscape) and (max-height:500px){.ghint.zh{bottom:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;padding:8px 12px;gap:4px}.ghint.zh div{font-size:12px}.ghint.zh kbd{min-width:70px;font-size:11px}}
 .pad.zones button svg{stroke:rgba(255,255,255,.95)}
+/* Graphics choice */
+.devs.gfxs button{font-size:13px;min-height:0;height:auto;justify-content:center;padding:11px 12px;align-self:flex-start}
+.gtools #gfq{min-width:62px}

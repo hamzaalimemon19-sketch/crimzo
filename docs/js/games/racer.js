@@ -99,6 +99,14 @@ function racer(api){
         quad(mixc([43+lit*60|0,34+lit*40|0,38+lit*40|0].map((v,j)=>v+(alt?3:0)),fg),p1.X,p1.Y,p1.w,p2.X,p2.Y,p2.w);
         if(n<40)for(const l of[-.75,-.25,.25,.75])quad(`rgba(0,0,0,${.12*(1-n/40)})`,p1.X+p1.w*l,p1.Y,p1.w/14,p2.X+p2.w*l,p2.Y,p2.w/14);
         if(alt)for(const l of[-1/3,1/3])quad(`rgba(247,236,238,${.8*(1-fg)})`,p1.X+p1.w*l,p1.Y,p1.w/55,p2.X+p2.w*l,p2.Y,p2.w/55);
+        // road surface with depth: cracks you can see into, raised patches (High graphics only)
+        if(n<46&&!RFX.low&&!snow){const hh=k=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};const fa=(1-n/46);
+          if(hh(1)<.12){const o=(hh(2)*2-1)*.6,ww=.08+hh(3)*.12,lip=Math.max(1,p1.w*.006);c.globalAlpha=fa;c.fillStyle='rgba(16,12,14,.45)';c.beginPath();c.moveTo(p1.X+p1.w*(o-ww),p1.Y-lip);c.lineTo(p2.X+p2.w*(o-ww),p2.Y-lip*.6);c.lineTo(p2.X+p2.w*(o+ww),p2.Y-lip*.6);c.lineTo(p1.X+p1.w*(o+ww),p1.Y-lip);c.fill();
+            c.fillStyle='rgba(120,110,116,.5)';c.fillRect(p1.X+p1.w*(o-ww),p1.Y-lip,p1.w*ww*2,lip);c.globalAlpha=1}
+          if(hh(4)<.4){const pts=[];let o=(hh(5)*2-1)*.8;for(let k=0;k<=4;k++){const f=k/4;pts.push([p1.X+(p2.X-p1.X)*f+(p1.w+(p2.w-p1.w)*f)*o,p1.Y+(p2.Y-p1.Y)*f,p1.w+(p2.w-p1.w)*f]);o+=(hh(6+k)-.5)*.12}
+            const cw=q=>Math.max(.6,q[2]*.012),dep=q=>Math.max(.5,q[2]*.016);c.globalAlpha=fa;
+            const poly=(dy,k)=>{c.beginPath();pts.forEach((q,j)=>j?c.lineTo(q[0]-cw(q)*k,q[1]+dy(q)):c.moveTo(q[0]-cw(q)*k,q[1]+dy(q)));for(let j=pts.length-1;j>=0;j--){const q=pts[j];c.lineTo(q[0]+cw(q)*k,q[1]+dy(q))}c.closePath()};
+            poly(()=>0,1);c.fillStyle='#4a3e44';c.fill();c.save();c.clip();poly(dep,1);c.fillStyle='#060405';c.fill();c.restore();poly(()=>-.5,1.9);c.fillStyle='rgba(0,0,0,.18)';c.fill();c.globalAlpha=1}}
         maxy=p2.Y}
       // things on the road, far to near
       const at=(s,z)=>{const f=clamp((z-s.z1)/SEG,0,1),a=s.p1,b=s.p2;return{X:a.X+(b.X-a.X)*f,Y:a.Y+(b.Y-a.Y)*f,s:a.s+(b.s-a.s)*f,w:a.w+(b.w-a.w)*f}};
