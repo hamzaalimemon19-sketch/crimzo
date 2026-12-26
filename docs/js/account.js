@@ -45,10 +45,11 @@ let busy=false;
 async function claim(name,kind){// reserve the username and make the profile
   const id=name.toLowerCase(),r=await dnew('names',id,{uid:user.uid});if(r=='taken')return'taken';if(r!='ok')return'err';
   try{await dset('users/'+user.uid,{name,kind,av:AV()})}catch(_){await ddel('names/'+id);return'err'}prof={name,kind,av:AV()};changed();return'ok'}
-async function kidCreate(name){busy=true;try{for(let i=0;i<4;i++){const code=genCode();try{await auth.createUserWithEmailAndPassword(name.toLowerCase()+'@'+KID_DOMAIN,code)}catch(e){if(e.code=='auth/email-already-in-use'){name=genName();continue}throw e}
-      const r=await claim(name,'kid');if(r=='taken'){await user.delete().catch(()=>{});name=genName();continue}if(r!='ok'){await user.delete().catch(()=>{});throw new Error('Could not save your account. Check your internet and try again.')}store.set('kidcode',{name,code});return{name,code}}throw new Error('Please try again')}finally{busy=false}}
+const TAKEN='That name is taken. Try another one.';
+async function kidCreate(name,own){busy=true;try{for(let i=0;i<4;i++){const code=genCode();try{await auth.createUserWithEmailAndPassword(name.toLowerCase()+'@'+KID_DOMAIN,code)}catch(e){if(e.code=='auth/email-already-in-use'){if(own)throw new Error(TAKEN);name=genName();continue}throw e}
+      const r=await claim(name,'kid');if(r=='taken'){await user.delete().catch(()=>{});if(own)throw new Error(TAKEN);name=genName();continue}if(r!='ok'){await user.delete().catch(()=>{});throw new Error('Could not save your account. Check your internet and try again.')}store.set('kidcode',{name,code});return{name,code}}throw new Error('Please try again')}finally{busy=false}}
 async function kidLogin(name,code){await auth.signInWithEmailAndPassword(name.trim().toLowerCase()+'@'+KID_DOMAIN,code.trim().toUpperCase().replace(/\s+/g,''));store.set('kidcode',{name:name.trim(),code:code.trim().toUpperCase()})}
-async function deleteAll(){if(!user)return;const u=user;for(const g of CRIMZO.games)for(const b of boards(g.id))await ddel(`boards/${b}/scores/${u.uid}`).catch(()=>{});
+async function deleteAll(){if(!user)return;const u=user;await Promise.all(CRIMZO.games.flatMap(g=>boards(g.id)).map(b=>ddel(`boards/${b}/scores/${u.uid}`).catch(()=>{})));
   if(prof)await ddel('names/'+prof.name.toLowerCase()).catch(()=>{});await ddel('users/'+u.uid).catch(()=>{});store.set('kidcode',null);
   try{await u.delete()}catch(e){await auth.signOut();throw new Error('Your scores and name were deleted. To finish, log in once more and press Delete again.')}}
 // ---------- scores ----------
@@ -98,11 +99,16 @@ function show(view,data={}){const card=h=>{mv.innerHTML=`<div class="acc"><butto
       <button class="ghost acw" id="acE">✉️ Use email and password</button><button class="ghost acw" id="acK">🎮 Kid-style account (no email)</button><p class="acerr" hidden></p>`);
     on('#acG',wait('#acG',async()=>{busy=true;try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());prof=await dget('users/'+user.uid).catch(()=>null);if(prof){changed();close()}else show('name',{kind:'google'})}finally{busy=false}}));
     on('#acE',()=>show('email',{mode:'new'}));on('#acK',()=>show('kid'));return}
-  if(view=='kid'){let opts=[genName(),genName(),genName()],sel=0;
-    const draw=()=>{card(`<div class="acl">🎮</div><h2>Pick your player name</h2><p class="acs">No email or real name needed. Pick a name you like:</p>
-      <div class="acnames">${opts.map((n,i)=>`<button data-i="${i}" aria-pressed="${i==sel}">${n}</button>`).join('')}</div><button class="acmore" id="acMore">🔄 Show other names</button><p class="acerr" hidden></p><button class="cta acw" id="acMk">Create my account</button>`);
-      mv.querySelectorAll('.acnames button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});on('#acMore',()=>{opts=[genName(),genName(),genName()];sel=0;draw()});
-      on('#acMk',wait('#acMk',async()=>{const r=await kidCreate(opts[sel]);show('code',r)}))};draw();return}
+  if(view=='kid'){let opts=[genName(),genName(),genName()],sel=0,own='';
+    const draw=()=>{card(`<div class="acl">🎮</div><h2>Pick your player name</h2><p class="acs">No email or real name needed. Pick a name, or type your own:</p>
+      <div class="acnames">${opts.map((n,i)=>`<button data-i="${i}" aria-pressed="${i==sel&&!own}">${n}</button>`).join('')}</div><button class="acmore" id="acMore">🔄 Show other names</button>
+      <div class="acor">or</div><input id="acOwn" class="acin${own?' on':''}" maxlength="16" placeholder="✏️ Type my own name" autocomplete="off" spellcheck="false" value="${esc(own)}"><p class="acf">3–16 letters or numbers, no spaces. Don't use your real name or school.</p>
+      <p class="acerr" hidden></p><button class="cta acw" id="acMk">Create my account</button>`);
+      const inp=mv.querySelector('#acOwn');inp.oninput=()=>{const had=!!own;own=inp.value.trim();inp.classList.toggle('on',!!own);if(had!=!!own)mv.querySelectorAll('.acnames button').forEach(b=>b.setAttribute('aria-pressed',!own&&+b.dataset.i==sel))};
+      mv.querySelectorAll('.acnames button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;own='';draw()});on('#acMore',()=>{opts=[genName(),genName(),genName()];sel=0;own='';draw()});
+      on('#acMk',wait('#acMk',async()=>{if(own){if(!validName(own))return fail('Use 3–16 letters or numbers, no spaces.');if(!clean(own))return fail('Please choose a different name.');
+        const t=await dget('names/'+own.toLowerCase()).catch(()=>null);if(t)return fail(TAKEN)}
+        const r=await kidCreate(own||opts[sel],!!own);show('code',r)}))};draw();return}
   if(view=='code'){card(`<div class="acl">🔑</div><h2>Welcome, ${esc(data.name)}!</h2><p class="acs">This is how you log in on another phone or computer. <b>Write it down</b> or ask a grown-up to keep it safe.</p>
       <div class="accode"><small>Player name</small><b>${esc(data.name)}</b><small>Secret code</small><b class="sec">${esc(data.code)}</b></div><button class="ghost acw" id="acCp">📋 Copy</button><p class="acf">Never share your secret code with other players.</p><button class="cta acw" id="acOk">I wrote it down</button>`);
     on('#acCp',()=>{navigator.clipboard?.writeText(`Crimzo player name: ${data.name}\nSecret code: ${data.code}`);mv.querySelector('#acCp').textContent='✅ Copied'});on('#acOk',close);return}

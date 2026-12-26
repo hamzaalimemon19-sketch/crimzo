@@ -435,3 +435,4 @@ body.acmo{overflow:hidden}
 .lbsv{margin:10px 0 0;color:#ffd34a;font-weight:700}
 footer a{color:var(--red2)}
 @media(max-width:700px){.acb{padding:0 10px}.acb span{display:none}}
+.acin.on{border-color:var(--red2);box-shadow:0 0 14px rgba(225,29,46,.3)}
