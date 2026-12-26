@@ -1,12 +1,12 @@
 function hopper(api){
-  const W=400,H=600,BX=110; let GAP=170,y,vy,pipes,t,dist,flap=0,rot=0,wing=0,T=0,puffs=[];
+  const WD=CRIMZO.wide,W=WD?960:400,H=600,BX=WD?250:110,SW=400,OX=(W-SW)/2; let GAP=170,y,vy,pipes,t,dist,flap=0,rot=0,wing=0,T=0,puffs=[];
   const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'));return cv};
   const STARS=Array.from({length:50},()=>[Math.random()*W,Math.random()*H*.5,Math.random()*1.4+.4,Math.random()*6]);
   const sky=(w,h,c0,c1,win,maxH)=>mk(w,h,(c)=>{let x=0;while(x<w){const bw=26+Math.random()*30,bh=h*.35+Math.random()*(h*.65);if(x+bw>w-2){x=w;break}
       const g=c.createLinearGradient(0,h-bh,0,h);g.addColorStop(0,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fillRect(x,h-bh,bw,bh);
       for(let yy=h-bh+6;yy<h-4;yy+=9)for(let xx=x+4;xx<x+bw-5;xx+=7)if(Math.random()<win){c.fillStyle=`rgba(255,${180+Math.random()*60|0},120,${.3+Math.random()*.5})`;c.fillRect(xx,yy,3,4)}x+=bw+2}});
   const FAR=sky(600,150,'#3a0c18','#24070f',.12),NEAR=sky(560,110,'#20060c','#140408',.25);
-  const CLD=mk(800,300,(c)=>{for(let i=0;i<14;i++){const x=Math.random()*760+20,y=60+Math.random()*200,r=30+Math.random()*50,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,160,175,.12)');g.addColorStop(1,'rgba(255,160,175,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}});
+  const CLD=mk(800,300,(c)=>{for(let i=0;i<14;i++){const x=Math.random()*760+20,y=60+Math.random()*200,r=30+Math.random()*50,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,160,175,.12)');g.addColorStop(1,'rgba(255,160,175,0)');c.fillStyle=g;for(const dx of [-800,0,800]){c.save();c.translate(dx,0);c.fillRect(x-r,y-r,r*2,r*2);c.restore()}}});
   const PG=(()=>{const c=document.createElement('canvas').getContext('2d'),g=c.createLinearGradient(0,0,60,0);g.addColorStop(0,'#3a0f17');g.addColorStop(.3,'#6a1a26');g.addColorStop(.55,'#3a0f17');g.addColorStop(1,'#14050a');return g})();
   const CG=(()=>{const c=document.createElement('canvas').getContext('2d'),g=c.createLinearGradient(-6,0,66,0);g.addColorStop(0,'#a50e1d');g.addColorStop(.3,'#ff4a5c');g.addColorStop(.6,'#e11d2e');g.addColorStop(1,'#7e0c1e');return g})();
   const BRK=(()=>{const c=document.createElement('canvas').getContext('2d'),t=mk(60,24,(k)=>{k.fillStyle='rgba(0,0,0,.18)';k.fillRect(0,11,60,2);k.fillRect(0,23,60,1);k.fillRect(20,0,2,11);k.fillRect(44,12,2,11)});return c.createPattern(t,'repeat')})();
@@ -36,9 +36,9 @@ function hopper(api){
       c.fillStyle='#ffc857';c.beginPath();c.moveTo(14,-2);c.quadraticCurveTo(22,-2,27,2);c.lineTo(14,3);c.fill();c.fillStyle='#e0962a';c.beginPath();c.moveTo(14,3);c.lineTo(25,3.5);c.quadraticCurveTo(20,7,14,7);c.fill();
       if(S.crown){c.fillStyle='#ffd23a';c.beginPath();c.moveTo(-6,-14);c.lineTo(-6,-22);c.lineTo(-2,-17);c.lineTo(2,-24);c.lineTo(6,-17);c.lineTo(10,-22);c.lineTo(10,-14);c.closePath();c.fill();c.fillStyle='#e11d2e';c.beginPath();c.arc(2,-17,1.6,0,7);c.fill()}
       c.restore()};
-  const drawShop=c=>{c.fillStyle='rgba(8,3,6,.8)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#fff';c.font='26px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=16;c.fillText('SKY HOPPER',W/2,62);c.shadowBlur=0;
-    c.font='13px Outfit,sans-serif';c.fillStyle='#e0c4c9';c.fillText('Grab coins between the pillars, spend them here',W/2,86);
-    coinD(c,W/2-46,118,13,T);c.fillStyle='#ffd34a';c.font='26px "Russo One",sans-serif';c.textAlign='left';c.fillText(coins,W/2-26,128);
+  const drawShop=c=>{c.fillStyle='rgba(8,3,6,.8)';c.fillRect(0,0,W,H);c.save();c.translate(OX,0);c.textAlign='center';c.fillStyle='#fff';c.font='26px "Russo One",sans-serif';c.shadowColor='rgba(225,29,46,.9)';c.shadowBlur=16;c.fillText('SKY HOPPER',SW/2,62);c.shadowBlur=0;
+    c.font='13px Outfit,sans-serif';c.fillStyle='#e0c4c9';c.fillText('Grab coins between the pillars, spend them here',SW/2,86);
+    coinD(c,SW/2-46,118,13,T);c.fillStyle='#ffd34a';c.font='26px "Russo One",sans-serif';c.textAlign='left';c.fillText(coins,SW/2-26,128);
     c.textAlign='left';c.font='bold 12px Outfit,sans-serif';c.fillStyle='#ff4757';c.fillText('▸ BIRDS',14,166);
     SKINS.forEach((k,i)=>{const b=SB(i),own=owned.includes(i),on=skin==i;c.fillStyle=on?'rgba(70,12,22,.95)':'rgba(20,8,12,.92)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,12);c.fill();c.strokeStyle=on?'#fff':own?'rgba(225,29,46,.7)':'rgba(225,29,46,.3)';c.lineWidth=on?2.5:1.2;c.stroke();
       drawBird(c,b.x+b.w/2-2,b.y+38,Math.sin(T*3+i)*.1,k,.95);c.textAlign='center';c.fillStyle='#fff';c.font='bold 11px Outfit,sans-serif';c.fillText(k.n,b.x+b.w/2,b.y+72);
@@ -47,9 +47,9 @@ function hopper(api){
     for(const[key,title,sub,price,lv]of[['sh','🛡 SHIELD','Survive one crash · used next run',SHP,'Have: '+shieldN+' / 3'],['mg','🧲 MAGNET','Pulls coins to you',magL>=3?0:MAGP[magL],'Level '+magL+' / 3']]){const b=PB[key];c.fillStyle='rgba(20,8,12,.92)';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,12);c.fill();c.strokeStyle='rgba(225,29,46,.55)';c.lineWidth=1.2;c.stroke();
       c.textAlign='center';c.fillStyle='#fff';c.font='15px "Russo One",sans-serif';c.fillText(title,b.x+b.w/2,b.y+26);c.font='11px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText(sub,b.x+b.w/2,b.y+44);c.fillStyle='#ddd';c.fillText(lv,b.x+b.w/2,b.y+62);
       c.font='bold 13px Outfit,sans-serif';c.fillStyle=price==0?'#6cff9a':coins>=price?'#ffd34a':'#8a6a70';c.fillText(price==0?'MAX':'BUY · '+price+' 🪙',b.x+b.w/2,b.y+84)}
-    const g=PB.go,gr=c.createLinearGradient(0,g.y,0,g.y+g.h);gr.addColorStop(0,'#ff4a5c');gr.addColorStop(1,'#b3101f');c.fillStyle=gr;c.beginPath();c.roundRect(g.x,g.y,g.w,g.h,32);c.fill();c.fillStyle='#fff';c.font='24px "Russo One",sans-serif';c.textAlign='center';c.fillText('PLAY ›',W/2,g.y+41);
-    c.font='12px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText('Tap a bird to buy or choose it · Space to play',W/2,548);
-    if(shopMsg&&shopMsg.t>0){c.fillStyle='rgba(10,4,6,.95)';c.beginPath();c.roundRect(40,560,320,30,15);c.fill();c.fillStyle='#ffd34a';c.font='bold 13px Outfit,sans-serif';c.fillText(shopMsg.s,W/2,580)}c.textAlign='left'};
+    const g=PB.go,gr=c.createLinearGradient(0,g.y,0,g.y+g.h);gr.addColorStop(0,'#ff4a5c');gr.addColorStop(1,'#b3101f');c.fillStyle=gr;c.beginPath();c.roundRect(g.x,g.y,g.w,g.h,32);c.fill();c.fillStyle='#fff';c.font='24px "Russo One",sans-serif';c.textAlign='center';c.fillText('PLAY ›',SW/2,g.y+41);
+    c.font='12px Outfit,sans-serif';c.fillStyle='#bfa5aa';c.fillText('Tap a bird to buy or choose it · Space to play',SW/2,548);
+    if(shopMsg&&shopMsg.t>0){c.fillStyle='rgba(10,4,6,.95)';c.beginPath();c.roundRect(40,560,320,30,15);c.fill();c.fillStyle='#ffd34a';c.font='bold 13px Outfit,sans-serif';c.fillText(shopMsg.s,SW/2,580)}c.textAlign='left';c.restore()};
   const city=Array.from({length:14},(_,i)=>({x:i*40,h:40+rnd(90),w:30+rnd(14)}));
   // ---- obstacles: towers, moving towers, spinning saws, laser fences and crow flocks ----
   const newObs=()=>{const r=Math.random(),k=dist<6?'tower':r<.34?'tower':r<.54?'move':r<.70?'saw':r<.86?'laser':'crow',FL=H-60;
@@ -87,14 +87,14 @@ function hopper(api){
       pipes=pipes.filter(p=>p.x>-80);if(y>H-60-14&&shieldOn&&hurt<=0){shieldOn=false;hurt=1.3;vy=-520;SFX.tone(600,.2,.2,'triangle',300)}if(y>H-60-14&&hurt>0){y=H-60-14;vy=-520}if(y>H-60-14||y<-60)return api.end(runC?'+'+runC+' coins this run':undefined)},
     _S:()=>({y,vy,pipes,coins,runC,mode,GAP}),
     key(k,down){if(mode=='shop'){if(down&&(k=='Space'||k=='Enter'))start();return}if(down&&(k=='Space'||k=='ArrowUp'||k=='KeyW')){vy=-410;flap=0;puffs.push({x:BX-14,y:y+6,t:0})}},
-    ptr(type,x,y2){if(mode=='shop'){if(type=='down')tapShop(x,y2);return}if(type=='down'){vy=-410;flap=0;puffs.push({x:BX-14,y:y+6,t:0})}},
+    ptr(type,x,y2){if(mode=='shop'){if(type=='down')tapShop(x-OX,y2);return}if(type=='down'){vy=-410;flap=0;puffs.push({x:BX-14,y:y+6,t:0})}},
     draw(c,dt){T+=dt;
       const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0610');g.addColorStop(.45,'#4a0d1c');g.addColorStop(.8,'#7a1a24');g.addColorStop(1,'#2a080e');c.fillStyle=g;c.fillRect(0,0,W,H);
       for(const [x,yy,r,ph] of STARS){c.globalAlpha=.3+.4*Math.sin(T*1.3+ph);c.fillStyle='#ffe9ec';c.fillRect(x,yy,r,r)}c.globalAlpha=1;
-      const mg=c.createRadialGradient(300,110,20,300,110,120);mg.addColorStop(0,'rgba(255,217,221,.35)');mg.addColorStop(1,'rgba(255,217,221,0)');c.fillStyle=mg;c.fillRect(180,-10,240,240);
+      const MX=W-100;c.save();c.translate(MX-300,0);const mg=c.createRadialGradient(300,110,20,300,110,120);mg.addColorStop(0,'rgba(255,217,221,.35)');mg.addColorStop(1,'rgba(255,217,221,0)');c.fillStyle=mg;c.fillRect(180,-10,240,240);
       const mo=c.createRadialGradient(290,100,4,300,110,34);mo.addColorStop(0,'#fff6f7');mo.addColorStop(1,'#f2c6cc');c.fillStyle=mo;c.beginPath();c.arc(300,110,34,0,7);c.fill();
-      c.fillStyle='rgba(200,140,150,.35)';for(const [dx,dy,r] of [[-10,-8,7],[9,6,5],[4,-15,4],[-6,13,4]]){c.beginPath();c.arc(300+dx,110+dy,r,0,7);c.fill()}
-      for(const [img,sp,yy] of [[CLD,8,0],[FAR,18,H-60-FAR.height],[NEAR,40,H-60-NEAR.height]]){const o=(dist*sp)%img.width;c.drawImage(img,-o,yy);c.drawImage(img,img.width-o,yy)}
+      c.fillStyle='rgba(200,140,150,.35)';for(const [dx,dy,r] of [[-10,-8,7],[9,6,5],[4,-15,4],[-6,13,4]]){c.beginPath();c.arc(300+dx,110+dy,r,0,7);c.fill()}c.restore();
+      for(const [img,sp,yy] of [[CLD,8,0],[FAR,18,H-60-FAR.height],[NEAR,40,H-60-NEAR.height]]){const o=(dist*sp)%img.width;for(let xx=-o;xx<W;xx+=img.width)c.drawImage(img,xx,yy)}
       for(const p of pipes){if(p.k&&p.k!='tower'&&p.k!='move'){drawObs(c,p);continue}const top=p.g-GAP/2,bot=p.g+GAP/2;
         c.fillStyle='rgba(0,0,0,.35)';c.fillRect(p.x+60,0,10,top-18);c.fillRect(p.x+60,bot+18,10,H-60-bot-18);
         c.fillStyle=PG;c.save();c.translate(p.x,0);c.fillRect(0,0,60,top);c.fillRect(0,bot,60,H-bot);
@@ -119,7 +119,7 @@ function hopper(api){
   };
 }
 
-CRIMZO.add({id:'hopper',ctl:{pc:[['Space / Click','Flap']],touch:[['Tap','Flap']]},name:'Sky Hopper',cat:'Arcade',make:hopper,blurb:'Flap a tiny red bird through the pillars of a midnight city.',how:'Tap, click, Space or Up to flap. Each obstacle you pass is a point: towers, moving towers, spinning saws, red laser fences and flocks of crows. Grab the gold coins and spend them in the shop before each run: new birds, a shield and a coin magnet.',score:'Pillars',
+CRIMZO.add({id:'hopper',wide:1,ctl:{pc:[['Space / Click','Flap']],touch:[['Tap','Flap']]},name:'Sky Hopper',cat:'Arcade',make:hopper,blurb:'Flap a tiny red bird through the pillars of a midnight city.',how:'Tap, click, Space or Up to flap. Each obstacle you pass is a point: towers, moving towers, spinning saws, red laser fences and flocks of crows. Grab the gold coins and spend them in the shop before each run: new birds, a shield and a coin magnet.',score:'Pillars',
   art:()=>frame('hopper',
     `<circle cx="165" cy="40" r="22" fill="#ffd9dd" opacity=".9"/><circle cx="157" cy="35" r="5" fill="#f0bcc2"/>
      <path d="M0 170 L0 140 L20 140 L20 120 L45 120 L45 150 L70 150 L70 110 L95 110 L95 145 L130 145 L130 125 L160 125 L160 150 L320 150 L320 170Z" fill="#26070d"/>

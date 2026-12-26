@@ -1,6 +1,6 @@
 // Drill Rush: dig ever deeper through layers of earth. Dodge boulders, lava and bedrock, grab gems and fuel.
 function drill(api){
-  const W=480,H=720,DY=230,LH=2200,TAU=Math.PI*2,{mk,lg,rg,glow,noise}=GFX;
+  const W=CRIMZO.wide?1080:480,H=720,DY=230,WS=W/480,OX=(W-480)/2,LH=2200,TAU=Math.PI*2,{mk,lg,rg,glow,noise}=GFX;
   const LAY=[{n:'TOPSOIL',a:'#7a5030',b:'#4a2c16',sp:'#9a6a44',dk:'#2e1a0c'},{n:'RED CLAY',a:'#a8583a',b:'#6a2a18',sp:'#d08050',dk:'#401608'},{n:'GRANITE',a:'#6a6a76',b:'#3a3a46',sp:'#9a9aa8',dk:'#22222a'},
     {n:'CRYSTAL CAVES',a:'#33306a',b:'#1a1840',sp:'#8a7aff',dk:'#0e0c24'},{n:'MAGMA DEPTHS',a:'#5a2016',b:'#2a0a08',sp:'#ff7a3a',dk:'#180404'}];
   const TEX=LAY.map((L,li)=>mk(W,480,(c)=>{c.fillStyle=L.b;c.fillRect(0,0,W,480);
@@ -91,7 +91,7 @@ function drill(api){
   const COINV={coal:1,iron:2,gold:4,ruby:8,diamond:15};
   let dcoins=+store.get('drill-coins',0)||0,lv=store.get('drill-up',{});if(typeof lv!='object'||!lv)lv={};const L_=k=>lv[k]|0;
   let mode='shop',runC=0,shopMsg=null,maxH=3,FMAX=100;const saveD=()=>store.set('drill-coins',dcoins);
-  const UB=i=>({x:24+(i%2)*222,y:212+(i>>1)*150,w:210,h:136}),GOB={x:W/2-140,y:536,w:280,h:70};
+  const UB=i=>({x:OX+24+(i%2)*222,y:212+(i>>1)*150,w:210,h:136}),GOB={x:W/2-140,y:536,w:280,h:70};
   const inB=(b,px,py)=>px>b.x&&px<b.x+b.w&&py>b.y&&py<b.y+b.h;
   const startRun=()=>{mode='play';maxH=DIFF.p(5,3,2)+L_('armor');hearts=maxH;FMAX=100+[0,30,60,100][L_('tank')];fuel=FMAX;magnet=[0,10,20,30][L_('mag')];runC=0;banner={t:'DIG!',s:'Steer with ← → or the mouse / your finger',l:3};SFX.tone(660,.1,.12,'sine',990)};
   const buy=i=>{const u=UP[i],l=L_(u.k);if(l>=3){shopMsg={s:'Already maxed out!',t:2};return}const pr=u.p[l];if(dcoins<pr){shopMsg={s:'Need '+(pr-dcoins)+' more coins',t:2};SFX.tone(160,.15,.12,'square');return}
@@ -114,8 +114,8 @@ function drill(api){
   const pickGem=()=>{const r=Math.random()-depthK()*.5,L=Math.floor(Math.max(0,d)/LH);if(r<-.35&&L>=3)return'diamond';if(r<-.1&&L>=2)return'ruby';if(r<.2&&L>=1)return'gold';if(r<.55)return'iron';return'coal'};
   const genRow=(y)=>{const k=depthK(),L=Math.floor(y/LH);if(Math.random()<.55){const ks=decoFor(Math.max(0,L)),dk_=ks[(Math.random()*ks.length)|0];objs.push({k:'deco',d:dk_,x:20+Math.random()*(W-40),y:y+Math.random()*120,rot:dk_=='root'||dk_=='crys'||dk_=='vent'?0:Math.random()*TAU,s:.7+Math.random()*.6})}
     if(L>=1&&Math.random()<.11+k*.1&&y-(genRow.lastGate||0)>900){genRow.lastGate=y;const gw=150-k*40,gx=40+Math.random()*(W-80-gw);objs.push({k:'bed',x0:0,x1:gx,y,h:44},{k:'bed',x0:gx+gw,x1:W,y,h:44});objs.push({k:'gem',g:pickGem(),x:gx+gw/2,y:y+22});return 240}
-    const nr=Math.random()<.12+k*.6?2:1;for(let i=0;i<nr;i++){const r=20+Math.random()*14+k*14;objs.push({k:'rock',x:r+Math.random()*(W-r*2),y:y+Math.random()*60,r,v:(Math.random()*3)|0,rot:Math.random()*TAU})}
-    if(L>=1&&Math.random()<.18+k*.25){const w=70+Math.random()*70;objs.push({k:'lava',x:Math.random()*(W-w)+w/2,y:y+120,w,h:34+Math.random()*16,ph:Math.random()*6})}
+    const nr=Math.round((Math.random()<.12+k*.6?2:1)*WS);for(let i=0;i<nr;i++){const r=20+Math.random()*14+k*14;objs.push({k:'rock',x:r+Math.random()*(W-r*2),y:y+Math.random()*60,r,v:(Math.random()*3)|0,rot:Math.random()*TAU})}
+    if(L>=1&&Math.random()<(.18+k*.25)*Math.min(1.8,WS)){const w=70+Math.random()*70;objs.push({k:'lava',x:Math.random()*(W-w)+w/2,y:y+120,w,h:34+Math.random()*16,ph:Math.random()*6})}
     const rr=Math.random();if(rr<.28){const cx=60+Math.random()*(W-120),g=pickGem(),n=3+(Math.random()*4|0);for(let j=0;j<n;j++)objs.push({k:'gem',g,x:cx+Math.sin(j*.8)*40,y:y+80+j*32})}
     else if(rr<.36)objs.push({k:'fuel',x:40+Math.random()*(W-80),y:y+90});
     else if(rr<.39)objs.push({k:'pw',p:['magnet','shield','turbo'][(Math.random()*3)|0],x:40+Math.random()*(W-80),y:y+90});
@@ -228,7 +228,7 @@ function drill(api){
       if(mode=='shop'){banner=null;drawShop(c)}
     }};
 }
-CRIMZO.add({tilt:true,id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['Touch & slide','Slide your finger anywhere: the drill moves smoothly the same way']]},
+CRIMZO.add({tilt:true,wide:1,id:'drill',isNew:true,ctl:{pc:[['← → / A D','Steer'],['Mouse','Or steer by moving the mouse'],['M','Sound on / off']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['Touch & slide','Slide your finger anywhere: the drill moves smoothly the same way']]},
   name:'Drill Rush',cat:'Action',make:drill,blurb:'Dig as deep as you can through topsoil, clay, granite, crystal caves and magma. Dodge boulders and lava, grab gems and keep your fuel up.',
   how:'Your drill digs down by itself and gets faster the deeper you go. Steer with ← / → (or A / D, or move the mouse; on a phone, touch and drag). Boulders, lava and bedrock walls cost a heart, so find the gap! Grab gems for points and green fuel cans so you don\'t run dry. Power-ups: Magnet pulls gems in, Shield blocks one hit, Turbo smashes through everything. Every gem also gives coins: spend them in the Drill Workshop before each dig on a bigger fuel tank, an eco engine, armour and a start magnet.',score:'Score',
   art:()=>frame('drill',`<rect width="320" height="200" fill="#4a2c16"/><rect width="320" height="60" fill="#a8583a" y="80"/><rect width="320" height="60" fill="#3a3a46" y="140"/><path d="M160 0v120" stroke="#1a0c06" stroke-width="40"/>

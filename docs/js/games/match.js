@@ -30,7 +30,7 @@ function match(api){
       x.save();x.translate(CW+4,CH+4);x.rotate(Math.PI);x.font='bold 17px Georgia,serif';x.fillText(r,13,15);x.font='14px serif';x.fillText(su,13,31);x.restore();
       x.font=(r=='A'?'52px':'44px')+' serif';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=4;x.shadowOffsetY=2;x.fillText(su,CW/2+2,CH/2+4);
       if(r!='A'){x.shadowBlur=0;x.shadowOffsetY=0;x.font='bold 11px Georgia,serif';x.fillText(r=='K'?'KING':r=='Q'?'QUEEN':'JACK',CW/2+2,CH/2+36)}}))};
-  return {w:480,h:505,
+  return CRIMZO.widen({w:480,h:505,
     reset(){const v=[0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7];for(let i=v.length-1;i>0;i--){const j=rnd(i+1);[v[i],v[j]]=[v[j],v[i]]}
       deck=v.map(v=>({v,up:0,done:false,f:0}));open=[];moves=0;lock=0;pairs=0;endT=0;peek=DIFF.p(2.6,0,0);if(peek)deck.forEach(c=>c.up=1)},
     step(dt){if(peek>0){peek-=dt;if(peek<=0)deck.forEach(c=>c.up=0)}if(lock>0){lock-=dt;if(lock<=0){open.forEach(c=>c.up=0);open=[]}}if(endT>0){endT-=dt;if(endT<=0)api.end()}},
@@ -50,10 +50,12 @@ function match(api){
         const gx=((T*.35+k*.13)%2.2-.6)*CW;c.save();c.beginPath();c.roundRect(-CW/2,-CH/2,CW,CH,9);c.clip();const gg=c.createLinearGradient(gx-30,-CH/2,gx+30,CH/2);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.5,'rgba(255,255,255,.13)');gg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gg;c.fillRect(-CW/2,-CH/2,CW,CH);c.restore();
         c.restore()});
       c.font='16px "Russo One",sans-serif';c.fillStyle='#ffd9a0';c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=4;c.textAlign='left';c.fillText('Moves '+moves,O+4,496);c.textAlign='right';c.fillText('Pairs '+pairs+' / 8',480-O-4,496);c.textAlign='left';c.shadowBlur=0}
-  };
+  },860,(c,W,H,OX,w0)=>{const g=c.createRadialGradient(W/2,H*.45,60,W/2,H/2,W*.62);g.addColorStop(0,'#3a0610');g.addColorStop(1,'#0a0102');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.roundRect(OX-6,4,w0+12,H-2,22);c.fill();
+    c.globalAlpha=.16;c.fillStyle='#ff4a5c';c.font='110px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('♠',OX/2,H*.32);c.fillText('♥',OX/2,H*.7);c.fillText('♦',W-OX/2,H*.32);c.fillText('♣',W-OX/2,H*.7);c.globalAlpha=1;c.textBaseline='alphabetic';c.textAlign='left'});
 }
 
-CRIMZO.add({id:'match',ctl:{pc:[['Click','Flip a card']],touch:[['Tap','Flip a card']]},name:'Card Match',cat:'Puzzle',make:match,blurb:'Flip cards and find all eight pairs in as few moves as possible.',how:'Click or tap two cards. Matching pairs stay up. Fewer moves earns a bigger bonus.',score:'Score',
+CRIMZO.add({id:'match',wide:1,ctl:{pc:[['Click','Flip a card']],touch:[['Tap','Flip a card']]},name:'Card Match',cat:'Puzzle',make:match,blurb:'Flip cards and find all eight pairs in as few moves as possible.',how:'Click or tap two cards. Matching pairs stay up. Fewer moves earns a bigger bonus.',score:'Score',
   art:()=>frame('match',
     `<g transform="rotate(-8 160 100)">${[[50,40,0],[115,40,1],[180,40,0],[245,40,2],[50,110,3],[115,110,0],[180,110,1],[245,110,0]].map(([x,y,f])=>f?`<rect x="${x-28}" y="${y-30}" width="56" height="62" rx="9" fill="#1d0a0f" stroke="#ff4757" stroke-width="2"/>${f==1?`<path d="M${x} ${y-14} L${x+14} ${y+12} L${x-14} ${y+12}Z" fill="#ff4757"/>`:f==2?`<circle cx="${x}" cy="${y}" r="14" fill="#f7ecee"/>`:`<rect x="${x-12}" y="${y-12}" width="24" height="24" fill="#ff4757" transform="rotate(45 ${x} ${y})"/>`}`:`<rect x="${x-28}" y="${y-30}" width="56" height="62" rx="9" fill="#c4162a"/><rect x="${x-21}" y="${y-23}" width="42" height="48" rx="6" fill="none" stroke="#ff8a95" stroke-width="1.5" opacity=".6"/><path d="M${x-5} ${y-8} L${x+8} ${y} L${x-5} ${y+8}Z" fill="#0b0507" opacity=".6"/>`).join('')}</g>`)
 });

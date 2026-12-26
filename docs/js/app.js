@@ -118,7 +118,7 @@ function play(g){
   const showCtl=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];$('#ctl').innerHTML=list.map(([k,v])=>`<div class="ck"><kbd>${k}</kbd><span>${v}</span></div>`).join('');
     app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==dev))};
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
-  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);showCtl()});
+  showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{const was=dev=='pc';dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);if(g.wide&&was!=(dev=='pc'))return route();showCtl()});
   const api={add(n){st.score+=n;hud()},ev(n,v){if(st.state=='play')DY.ev(g.id,n,v)},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(b>0&&st.score>b)DY.ev(g.id,'best');$('#dov').innerHTML=DY.overLine(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
     $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show');saveLB()}};
   const saveLB=()=>{const A=CRIMZO.acct,sc=st.score,d=$('#dov');if(!A||!d||!(sc>0))return;
@@ -146,11 +146,12 @@ function play(g){
   pad.onpointermove=e=>{if(held.has(e.pointerId))fingerTo(e.pointerId,btnAt(e.clientX,e.clientY))};
   for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(held.has(e.pointerId))fingerUp(e.pointerId)});
   mkPad(pad.querySelector('.padl'),g.pad?.l);mkPad(pad.querySelector('.padr'),g.pad?.r);
+  if(g.pad?.l?.length==1&&g.pad?.r?.length==1){pad.classList.add('zones');$('#gh')?.classList.add('zh');const CH={ArrowLeft:'<path d="M15 5l-7 7 7 7"/>',ArrowRight:'<path d="M9 5l7 7-7 7"/>'};pad.querySelectorAll('button').forEach(b=>{if(CH[b.dataset.code])b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${CH[b.dataset.code]}</svg><span>${b.dataset.code=='ArrowLeft'?'LEFT':'RIGHT'}</span>`})}
   const start=()=>{tiltOn?.();cover.hidden=true;hs.hidden=false;G.reset();st.score=0;hud();st.state='play';CRIMZO.music.duck(true);DY.ev(g.id,'play');ov.hidden=true;pad.hidden=!(g.pad&&dev!='pc');
     if(dev!='pc'&&!isFS())enterFS(G.w>G.h);cv.focus?.();setTimeout(showFsb,300);showHint()};
   let ghT=0;const gh=$('#gh'),hideHint=()=>{gh.classList.remove('show');clearTimeout(ghT)};
   const showHint=()=>{const list=(g.ctl&&(dev=='pc'?g.ctl.pc:g.ctl.touch))||[];if(!list.length)return;gh.innerHTML=`<b>${dev=='pc'?'Controls':'How to play'}</b>`+list.slice(0,4).map(([k,v])=>`<div><kbd>${k}</kbd><span>${v}</span></div>`).join('');
-    gh.classList.add('show');clearTimeout(ghT);ghT=setTimeout(hideHint,5000);const t0=Date.now(),off=()=>{if(Date.now()-t0<1200)return;hideHint();removeEventListener('keydown',off);cv.removeEventListener('pointerdown',off)};addEventListener('keydown',off);cv.addEventListener('pointerdown',off)};
+    gh.classList.add('show');clearTimeout(ghT);ghT=setTimeout(hideHint,3000);const t0=Date.now();let mv=0,lx=null,ly=null;const done=()=>{hideHint();removeEventListener('keydown',off);removeEventListener('pointerdown',off,true);removeEventListener('pointermove',mm,true)},off=()=>{if(Date.now()-t0>350)done()},mm=e=>{if(lx!=null)mv+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;if(mv>80&&Date.now()-t0>500)done()};addEventListener('keydown',off);addEventListener('pointerdown',off,true);addEventListener('pointermove',mm,true)};
   const menu=()=>{CRIMZO.music.duck(false);exitFS();st.state='cover';ov.hidden=true;pad.hidden=true;hs.hidden=true;cover.hidden=false;G.ended?.();scrollTo(0,0)};
   $('#go').onclick=start;$('#again').onclick=start;$('#rs').onclick=start;
   // in-game restart + tilt (gyro) steering

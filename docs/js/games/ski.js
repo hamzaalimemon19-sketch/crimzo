@@ -1,6 +1,6 @@
 // Slope Rush: race down a snowy mountain. Steer through the flag gates, jump the ramps, miss the trees.
 function ski(api){
-  const W=480,H=640,SY=210;
+  const W=CRIMZO.wide?1040:480,H=640,SY=210,DS=W/480;
   const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return cv};
   const SNOW=mk(W,512,(c)=>{const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#d4e2f3');g.addColorStop(.45,'#f9fcff');g.addColorStop(1,'#cfdcef');c.fillStyle=g;c.fillRect(0,0,W,512);
     // groomed corduroy lines
@@ -29,7 +29,8 @@ function ski(api){
     if(dist>900&&Math.random()<.12+diff*.1){const dir=Math.random()<.5?1:-1;objs.push({k:'npc',x:dir>0?-30:W+30,y:y+40,vx:dir*(60+Math.random()*60+diff*40),col:['#2a6fe0','#1fa36a','#ffb000','#8a3ad8'][rnd(4)],ph:Math.random()*6})}
     if(r<.33){const gw=140-diff*60,gx=60+gw/2+Math.random()*(W-120-gw);objs.push({k:'gate',x:gx,y,w:gw,col:Math.random()<.5?'#e11d2e':'#2a6fe0',done:0})}
     else if(r<.42&&dist>500)objs.push({k:'ramp',x:60+Math.random()*(W-120),y});
-    const n=2+(Math.random()<.5+diff*.4?1:0)+(Math.random()<diff*.8?1:0)+(Math.random()<diff*.5?1:0);
+    if(DS>1.5&&Math.random()<.3&&r>=.33)objs.push({k:'gate',x:60+70+Math.random()*(W-260),y:y+85,w:140-diff*60,col:Math.random()<.5?'#e11d2e':'#2a6fe0',done:0});
+    const n=Math.round((2+(Math.random()<.5+diff*.4?1:0)+(Math.random()<diff*.8?1:0)+(Math.random()<diff*.5?1:0))*DS);
     for(let i=0;i<n;i++){const ox=20+Math.random()*(W-40),oy=y+60+Math.random()*80;if(objs.some(o=>o.k!='tree'&&o.k!='rock'&&Math.abs(o.x-ox)<(o.w||60)/2+40&&Math.abs(o.y-oy)<90))continue;
       objs.push(Math.random()<.75?{k:'tree',x:ox,y:oy,v:rnd(3),s:.8+Math.random()*.45}:{k:'rock',x:ox,y:oy,s:.8+Math.random()*.5,seed:Math.random()})}
     if(Math.random()<.25)objs.push({k:'tree',x:Math.random()<.5?10+Math.random()*25:W-10-Math.random()*25,y:y+Math.random()*100,v:rnd(3),s:1+Math.random()*.3})};
@@ -45,7 +46,7 @@ function ski(api){
     c.restore()};
   return{w:W,h:H,hover:true,
     reset(){t=0;sp=240;x=W/2;vx=0;steer=0;target=null;objs=[];dist=0;gates=0;air=0;airV=0;airH=0;dead=false;deadT=0;trail=[];parts=[];score=0;keys={};nextY=SY+420;combo=0;pops=[];snowY=0;lean=0;lastGate=0;
-      flakes=[...Array(60)].map(()=>({x:Math.random()*W,y:Math.random()*H,s:.5+Math.random()*1.5}));while(nextY<H+400){spawnRow(nextY);nextY+=170}},
+      flakes=[...Array(Math.round(60*DS))].map(()=>({x:Math.random()*W,y:Math.random()*H,s:.5+Math.random()*1.5}));while(nextY<H+400){spawnRow(nextY);nextY+=170}},
     step(dt){t+=dt;for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.2);
       for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95}parts=parts.filter(p=>p.t<p.l);
       if(dead){deadT+=dt;sp*=Math.max(0,1-dt*4);if(deadT>1.4)return api.end(deadMsg)}
@@ -95,17 +96,16 @@ function ski(api){
       c.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){c.beginPath();c.arc(f.x,f.y,f.s,0,7);c.fill()}
       c.drawImage(SUN,0,0);c.fillStyle='#fff';for(let i=0;i<14;i++){const gx=(i*97+13)%W,gy=((i*173+snowY*1)%512+512*((i%3)))%H,tw=Math.max(0,Math.sin(t*5+i*1.7));if(tw>.6){c.globalAlpha=(tw-.6)*2.2;c.fillRect(gx-3,gy-.5,6,1);c.fillRect(gx-.5,gy-3,1,6)}}c.globalAlpha=1;
       const vg=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(20,40,80,0)');vg.addColorStop(1,'rgba(20,40,80,.28)');c.fillStyle=vg;c.fillRect(0,0,W,H);
-      if(sp>480&&!dead){c.strokeStyle=`rgba(255,255,255,${(sp-480)/400})`;c.lineWidth=1.5;for(let i=0;i<10;i++){const xx=(i*53+17)%W,yy=H-((t*900+i*97)%(H+100));c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+60);c.stroke()}}
+      if(sp>480&&!dead){c.strokeStyle=`rgba(255,255,255,${(sp-480)/400})`;c.lineWidth=1.5;for(let i=0;i<10*DS;i++){const xx=(i*53+17)%W,yy=H-((t*900+i*97)%(H+100));c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+60);c.stroke()}}
       c.fillStyle='rgba(10,20,40,.55)';c.beginPath();c.roundRect(10,10,200,58,12);c.fill();c.fillStyle='#fff';c.font='20px "Russo One",sans-serif';c.textAlign='left';c.fillText(score+' points',22,36);
       c.font='13px Outfit,sans-serif';c.fillStyle='#cfe2ff';c.fillText(Math.round(dist/30)+' m  ·  '+gates+' gates'+(combo>1?'  ·  x'+Math.min(5,combo):''),22,57);
       c.fillStyle='rgba(10,20,40,.55)';c.beginPath();c.roundRect(W-110,10,100,34,12);c.fill();c.fillStyle='#fff';c.font='16px "Russo One",sans-serif';c.textAlign='center';c.fillText(Math.round(sp/6)+' km/h',W-60,33);
       for(const p of pops){c.globalAlpha=Math.min(1,(1.2-p.t)*3);c.font=p.size+'px "Russo One",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(10,20,40,.6)';c.strokeText(p.text,p.x,p.y-p.t*40);c.fillStyle=p.col;c.fillText(p.text,p.x,p.y-p.t*40)}c.globalAlpha=1;
-      if(t<4){c.font='15px Outfit,sans-serif';c.fillStyle='rgba(10,20,40,.6)';c.beginPath();c.roundRect(W/2-200,H-70,400,46,10);c.fill();c.fillStyle='#fff';c.fillText('Steer with the mouse, your finger or the arrow keys.',W/2,H-50);c.fillText('Ski between the flags, use the ramps, miss the trees!',W/2,H-32)}
       if(dead){c.font='32px "Russo One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(10,20,40,.6)';c.strokeText(deadMsg,W/2,H/2);c.fillStyle='#fff';c.fillText(deadMsg,W/2,H/2)}
       c.textAlign='left'}};
 }
 
-CRIMZO.add({tilt:true,id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['Or touch & slide anywhere','Smooth steering like a touchpad']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
+CRIMZO.add({tilt:true,wide:1,id:'ski',ctl:{pc:[['Mouse or ← →','Steer']],touch:[['📱 TILT (top)','Tilt your phone to steer'],['◀ ▶','Steer'],['Or touch & slide anywhere','Smooth steering like a touchpad']]},pad:{l:[['◀','ArrowLeft']],r:[['▶','ArrowRight']]},name:'Slope Rush',cat:'Sports',make:ski,
   blurb:'Race down a snowy mountain. Ski through the flag gates, fly off ramps and dodge the trees as you go faster and faster.',
   how:'Steer with the mouse, your finger or the left and right arrow keys. Ski between two flags for points, and keep doing it in a row for up to x5. Ramps launch you into the air over everything. Hitting a tree, a rock or another skier ends the run. It gets faster and busier the further you go.',score:'Points',
   art:()=>frame('ski',`<rect width="320" height="200" fill="#eef5fd"/><path d="M0 60 Q160 40 320 70" stroke="#d5e2f2" stroke-width="30" fill="none"/>

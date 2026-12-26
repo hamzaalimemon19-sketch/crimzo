@@ -6,7 +6,7 @@ function ttt(api){
   const fresh=()=>{b=Array(9).fill(null);cpuT=0;wait=0;msg='';line=null;res=null;if(mode=='2p'){turn=first;first=first=='X'?'O':'X'}else turn='X'};
   const check=()=>{const w=win(b);if(w){line=w.l;res=w.p;sc[w.p]++;if(mode=='2p'){msg=w.p+' wins!';api.add(1)}else{msg=w.p=='X'?'You win!':'CPU wins';if(w.p=='X'){api.add(1);api.ev?.('win')}}wait=1.3;return true}
     if(b.every(Boolean)){res='D';sc.D++;msg='Draw';wait=1;return true}return false};
-  return {w:420,h:420+OY,
+  return CRIMZO.widen({w:420,h:420+OY,
     reset(){sc={X:0,O:0,D:0};first='X';fresh()},
     step(dt){if(cpuT>0){cpuT-=dt;if(cpuT<=0){const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0);b[Math.random()<DIFF.p(.65,.28,0)?e[rnd(e.length)]:mm(b,'O').i]='O';check()}}
       if(wait>0){wait-=dt;if(wait<=0){if(res=='O'&&mode=='cpu')api.end();else fresh()}}},
@@ -36,10 +36,12 @@ function ttt(api){
         c.fillStyle='#fff';c.font='30px "Russo One",sans-serif';c.textAlign='center';c.fillText(msg,210,222);c.textAlign='left';c.globalAlpha=1}
       if(cpuT>0){c.fillStyle='#bfa5aa';c.font='13px Outfit,sans-serif';c.textAlign='center';c.fillText('CPU is thinking'+'.'.repeat(1+((T*4)|0)%3),210,412);c.textAlign='left'}
       if(mode=='2p'&&!msg){c.font='15px "Russo One",sans-serif';c.textAlign='center';c.fillStyle=turn=='X'?'#ff6a78':'#fff';c.fillText(turn+"'S TURN",210,413);c.textAlign='left'}c.restore()}
-  };
+  },820,(c,W,H,OX,w0)=>{const g=c.createRadialGradient(W/2,H*.45,40,W/2,H/2,W*.6);g.addColorStop(0,'#2a0c14');g.addColorStop(1,'#060203');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.lineWidth=14;c.lineCap='round';c.globalAlpha=.09;c.strokeStyle='#ff4757';const x0=OX/2;c.beginPath();c.moveTo(x0-50,H/2-50);c.lineTo(x0+50,H/2+50);c.moveTo(x0+50,H/2-50);c.lineTo(x0-50,H/2+50);c.stroke();
+    c.strokeStyle='#fff';c.beginPath();c.arc(W-OX/2,H/2,55,0,7);c.stroke();c.globalAlpha=1});
 }
 
-CRIMZO.add({id:'ttt',ctl:{pc:[['Click','Place your mark'],['Top buttons','VS CPU or 2 PLAYERS']],touch:[['Tap','Place your mark'],['Top buttons','VS CPU or 2 PLAYERS']]},name:'Tic Tac Toe',cat:'Strategy',make:ttt,blurb:'Beat the CPU or play a friend on the same screen in the classic grid game.',how:'Choose VS CPU or 2 PLAYERS at the top. VS CPU: you are X and move first, wins add to your streak, draws replay and a loss ends the run. 2 PLAYERS: pass the phone or share the mouse, X and O take turns, the scoreboard keeps count and the first move swaps every round.',score:'Streak',
+CRIMZO.add({id:'ttt',wide:1,ctl:{pc:[['Click','Place your mark'],['Top buttons','VS CPU or 2 PLAYERS']],touch:[['Tap','Place your mark'],['Top buttons','VS CPU or 2 PLAYERS']]},name:'Tic Tac Toe',cat:'Strategy',make:ttt,blurb:'Beat the CPU or play a friend on the same screen in the classic grid game.',how:'Choose VS CPU or 2 PLAYERS at the top. VS CPU: you are X and move first, wins add to your streak, draws replay and a loss ends the run. 2 PLAYERS: pass the phone or share the mouse, X and O take turns, the scoreboard keeps count and the first move swaps every round.',score:'Streak',
   art:()=>frame('ttt',
     `<g stroke="#e11d2e" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M127 30 V170 M193 30 V170 M70 77 H250 M70 123 H250"/></g>
      <g stroke="#ff4757" stroke-width="9" stroke-linecap="round"><path d="M85 40 l28 28 M113 40 l-28 28 M146 86 l28 28 M174 86 l-28 28 M212 132 l28 28 M240 132 l-28 28"/></g>

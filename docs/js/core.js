@@ -11,7 +11,12 @@ const store = {
 const frame = (id, inner, a='#3d0a13', b='#0d0306') =>
   `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><radialGradient id="bg-${id}" cx="70%" cy="20%" r="95%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="320" height="200" fill="url(#bg-${id})"/>${inner}</svg>`;
 
-const CRIMZO={games:[],add(g){this.games.push(g)}};
+const CRIMZO={games:[],add(g){this.games.push(g)},
+  // Computer = wide (landscape) game screen. Games read this when they start.
+  get wide(){return this.dev=='pc'},
+  // Put a tall game in the middle of a wide screen on computers, with a matching background on both sides.
+  widen(G,W2,bg){if(!this.wide||G.w>=W2)return G;const OX=(W2-G.w)/2,w0=G.w;return Object.assign({},G,{w:W2,
+    ptr(t,x,y,...a){return G.ptr?.(t,x-OX,y,...a)},draw(c,dt){bg(c,W2,G.h,OX,w0);c.save();c.translate(OX,0);c.beginPath();c.rect(0,0,w0,G.h);c.clip();G.draw(c,dt);c.restore()}})}};
 // Difficulty chosen on each game's cover: 0 easy, 1 normal, 2 hard. DIFF.p(easy,normal,hard) picks a value.
 const DIFF={get v(){return clamp(+store.get('diff',1)||0,0,2)},p(a,b,c){return [a,b,c][this.v]}};
 
