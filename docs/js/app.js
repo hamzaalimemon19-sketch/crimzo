@@ -130,7 +130,7 @@ function play(g){
   // Smooth on every device: the drawing size adapts to how fast the device really is (checked every ~0.7 s) and is remembered per game.
   const PH=matchMedia('(pointer:coarse)').matches,QK='q3-'+g.id;let RK=0,CAP=clamp(+store.get(QK,PH?2:3)||2,.625,3),fr=0,ft=0,okT=0,slowN=0,warm=0,prevQ=null,lockQ=false;const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=r.width||G.w;let k=clamp(w*dpr/G.w,1,3);k=Math.min(k,Math.sqrt((PH?Math.min(G.big||1.8e6,1.8e6):(G.big||2.4e6))/(G.w*G.h)));k=Math.max(Math.min(1,CAP),Math.round(Math.min(k,CAP)*8)/8);
     if(k==RK)return;RK=k;cv.width=Math.round(G.w*k);cv.height=Math.round(G.h*k);ctx.setTransform(k,0,0,k,0,0);ctx.imageSmoothingQuality='high'};
-  cv.style.setProperty('--ar',G.w/G.h);fit();const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
+  cv.style.setProperty('--ar',G.w/G.h);fit();cv.addEventListener('contextrestored',()=>{RK=0;fit()});const ro=window.ResizeObserver?new ResizeObserver(()=>fit()):null;ro?.observe(cv);addEventListener('resize',fit);
   $('.screen').dataset.land=G.w>G.h?'1':'0';
   CRIMZO.q=clamp(CAP/2,0,1);G.mount?.($('.screen'),cv);
   G.reset();
@@ -196,7 +196,7 @@ function play(g){
     if(st.state=='play'&&dt>0&&!document.hidden&&(warm+=rdt)>1.5){fr++;ft+=rdt;if(ft>=.7&&fr>=8){const avg=ft/fr;fr=0;ft=0;let skip=false;
       if(prevQ){const [pc,pa]=prevQ;prevQ=null;if(avg>pa*.93){CAP=pc;lockQ=true;fit();store.set(QK,CAP);skip=true}}// smaller picture did not help (e.g. phone in battery saver): go back to sharp
       if(skip){}else if(avg>1/50&&RK>.625&&!lockQ){slowN++;if(slowN>=2||avg>1/30){slowN=0;okT=0;prevQ=[CAP,avg];CAP=Math.max(.625,Math.round(RK*Math.sqrt(Math.max(.45,(1/57)/avg))*8)/8);if(CAP>=RK)CAP=RK-.125;fit();store.set(QK,CAP);CRIMZO.q=clamp(CAP/2,0,1)}}
-      else if(avg<1/58){slowN=0;okT++;if(okT>6&&CAP<3){okT=0;CAP=Math.min(3,CAP+.125);fit();store.set(QK,CAP)}}else{okT=0;slowN=0}}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
+      else if(avg<1/58){slowN=0;okT++;if(okT>6&&CAP<3){okT=0;CAP=Math.min(3,CAP+.125);fit();store.set(QK,CAP)}}else{okT=0;slowN=0}}}if(st.state=='play'&&dt>0){const n=Math.ceil(dt/(1/120)),h=dt/n;for(let i=0;i<n&&st.state=='play';i++)G.step(h)}if(!hs.hidden){ctx.clearRect(0,0,G.w,G.h);G.draw(ctx,dt);if(!G.noVig){ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.drawImage(VIG,0,0,G.w,G.h);ctx.restore()}}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
   const releaseAll=()=>{for(const id of [...held.keys()])fingerUp(id);for(const k of Object.keys(DOWN)){delete DOWN[k];if(st.state=='play')G.key?.(k,false)}};
   run=CRIMZO._run={g:G,st,start,releaseAll,src:g.make.toString(),stop(){CRIMZO.music.duck(false);cancelAnimationFrame(raf);ro?.disconnect();removeEventListener('resize',fit);releaseAll();G.destroy?.();exitFS()}};

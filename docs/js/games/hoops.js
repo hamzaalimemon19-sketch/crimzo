@@ -1,7 +1,7 @@
 // Hoop Shot: aim the line at the hoop and let go to throw the basketball. 60 seconds, swishes and streaks score more.
 function hoops(api){
   const W=800,H=500,FY=432,R=17,G=1500;let TIME=60;
-  const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return cv};
+  const mk=(w,h,fn)=>GFX.mk(w,h,fn);
   // arena background, drawn once
   const BG=mk(W,H,(c)=>{let g=c.createLinearGradient(0,0,0,FY);g.addColorStop(0,'#08030a');g.addColorStop(.6,'#1c0710');g.addColorStop(1,'#2c0b14');c.fillStyle=g;c.fillRect(0,0,W,H);
     for(let row=0;row<7;row++){const y=150+row*28,s=.55+row*.08;c.fillStyle=`rgb(${30+row*6},${10+row*2},${16+row*3})`;c.fillRect(0,y+10*s,W,30)}

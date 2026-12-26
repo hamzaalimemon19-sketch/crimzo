@@ -14,7 +14,7 @@ function plane(api){
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],rgb=a=>`rgb(${Math.min(255,a[0])|0},${Math.min(255,a[1])|0},${Math.min(255,a[2])|0})`,mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
   const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
   let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return cv};
+  const mk=(w,h,fn)=>GFX.mk(w,h,fn);
 
   // ---------- textures ----------
   const winTex=(frame,glass,night)=>mk(256,512,(c)=>{c.fillStyle=frame;c.fillRect(0,0,256,512);c.fillStyle='rgba(0,0,0,.12)';for(let y=0;y<512;y+=16)c.fillRect(0,y+14,256,2);

@@ -1,6 +1,6 @@
 // Crimzo offline support: tries the network first, falls back to the saved copy when offline.
 // Change the version name when you want every player to drop the old saved copy.
-const CACHE = 'crimzo-v5';
+const CACHE = 'crimzo-v6';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())

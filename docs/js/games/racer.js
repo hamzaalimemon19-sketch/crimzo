@@ -15,7 +15,7 @@ function racer(api){
     if(i%60==30)s.deco.push({k:'sign',off:i%120==30?-1.9:1.9});
     if(i%7==3&&i>20){const sd=(i*37)%2?-1:1,h=(i*7919)%100/100;s.deco.push({k:'bld',off:sd*(2.3+h*1.4),bw:2200+h*2600,bh:3000+((i*131)%100)/100*7000,c:(i*13)%4,sd:i})}});
   const BR={x:10,y:H-96,w:108,h:86},NBR={x:W-118,y:H-96,w:108,h:86},SNB={x:W-92,y:10,w:82,h:30};let snow=!!store.get('racer-snow',false);let nitro=1,nT=0;
-  const mkc=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'));return cv};
+  const mkc=(w,h,fn)=>GFX.mk(w,h,fn);
   const SKY=[0,1].map(k=>mkc(960,200,(c)=>{let x=0;while(x<960){const bw=30+Math.random()*50,bh=(k?50:80)+Math.random()*(k?60:110);x+=bw+4;
     const g=c.createLinearGradient(0,200-bh,0,200);g.addColorStop(0,k?'#2c0a12':'#1f060c');g.addColorStop(1,k?'#14040a':'#0c0306');c.fillStyle=g;c.fillRect(x-bw,200-bh,bw,bh);
     for(let wy=200-bh+6;wy<196;wy+=8)for(let wx=x-bw+4;wx<x-6;wx+=7)if(Math.random()<.22){c.fillStyle=Math.random()<.7?`rgba(255,${190+Math.random()*50|0},${120+Math.random()*60|0},${.35+Math.random()*.5})`:'rgba(255,90,110,.6)';c.fillRect(wx,wy,3,4)}

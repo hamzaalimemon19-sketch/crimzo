@@ -1,7 +1,7 @@
 // Bullseye: archery in a summer meadow. Drag back to draw the bow, watch the wind, hit the gold.
 function archery(api){
   const W=800,H=450,GY=380,GR=520,ARROWS=10,TR=54,BX=112,BY=300;
-  const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return cv};
+  const mk=(w,h,fn)=>GFX.mk(w,h,fn);
   const BG=mk(W,H,(c)=>{let g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#3d7fd6');g.addColorStop(.7,'#a9d4f5');g.addColorStop(1,'#e8f4ff');c.fillStyle=g;c.fillRect(0,0,W,H);
     g=c.createRadialGradient(660,70,10,660,70,170);g.addColorStop(0,'rgba(255,250,220,1)');g.addColorStop(.15,'rgba(255,245,200,.8)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(480,-100,360,340);
     const hills=(base,amp,col,seed)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,GY);for(let x=0;x<=W;x+=10)c.lineTo(x,base-amp*(.5+.3*Math.sin(x*.006+seed)+.2*Math.sin(x*.017+seed*3)));c.lineTo(W,GY);c.fill()};

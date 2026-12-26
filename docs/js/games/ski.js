@@ -1,7 +1,7 @@
 // Slope Rush: race down a snowy mountain. Steer through the flag gates, jump the ramps, miss the trees.
 function ski(api){
   const W=CRIMZO.wide?1040:480,H=640,SY=210,DS=W/480;
-  const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return cv};
+  const mk=(w,h,fn)=>GFX.mk(w,h,fn);
   const SNOW=mk(W,512,(c)=>{const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#d4e2f3');g.addColorStop(.45,'#f9fcff');g.addColorStop(1,'#cfdcef');c.fillStyle=g;c.fillRect(0,0,W,512);
     // groomed corduroy lines
     c.strokeStyle='rgba(160,185,220,.13)';c.lineWidth=1;for(let x=0;x<W;x+=5){c.beginPath();c.moveTo(x+Math.sin(x)*2,0);c.lineTo(x+Math.sin(x)*2,512);c.stroke()}

@@ -31,7 +31,8 @@ const SFX=(()=>{let A=null,M=null,nz=null;const muted=()=>store.get('mute',false
 
 /* ---------- Shared drawing helpers ---------- */
 const GFX={
-  mk(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn&&fn(cv.getContext('2d'),w,h);return cv},
+  // Make a picture once and reuse it. If the phone wipes it to save memory (Android does this), it is painted again by itself.
+  mk(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),paint=()=>{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);fn&&fn(x,w,h)};paint();cv.addEventListener('contextrestored',paint);return cv},
   lg(c,x0,y0,x1,y1,st){const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,k])=>g.addColorStop(o,k));return g},
   rg(c,x,y,r0,r,st){const g=c.createRadialGradient(x,y,r0,x,y,r);st.forEach(([o,k])=>g.addColorStop(o,k));return g},
   glow(col,n=64){return GFX.mk(n,n,(c)=>{c.fillStyle=GFX.rg(c,n/2,n/2,0,n/2,[[0,col],[1,'rgba(0,0,0,0)']]);c.fillRect(0,0,n,n)})},

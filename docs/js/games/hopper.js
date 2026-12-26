@@ -1,6 +1,6 @@
 function hopper(api){
   const WD=CRIMZO.wide,W=WD?960:400,H=600,BX=WD?250:110,SW=400,OX=(W-SW)/2; let GAP=170,y,vy,pipes,t,dist,flap=0,rot=0,wing=0,T=0,puffs=[];
-  const mk=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'));return cv};
+  const mk=(w,h,fn)=>GFX.mk(w,h,fn);
   const STARS=Array.from({length:50},()=>[Math.random()*W,Math.random()*H*.5,Math.random()*1.4+.4,Math.random()*6]);
   const sky=(w,h,c0,c1,win,maxH)=>mk(w,h,(c)=>{let x=0;while(x<w){const bw=26+Math.random()*30,bh=h*.35+Math.random()*(h*.65);if(x+bw>w-2){x=w;break}
       const g=c.createLinearGradient(0,h-bh,0,h);g.addColorStop(0,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fillRect(x,h-bh,bw,bh);

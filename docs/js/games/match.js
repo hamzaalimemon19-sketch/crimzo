@@ -10,7 +10,7 @@ function match(api){
     c.fill()};
   const CW=86,CH=106,SC=2;let TX=null;
   const RANKS=[['A','♠'],['K','♥'],['Q','♦'],['J','♣'],['A','♥'],['K','♠'],['Q','♣'],['J','♦']];
-  const mkC=(w,h,f)=>{const cv=document.createElement('canvas');cv.width=w*SC;cv.height=h*SC;const x=cv.getContext('2d');x.scale(SC,SC);f(x);return cv};
+  const mkC=(w,h,f)=>GFX.mk(w*SC,h*SC,x=>{x.scale(SC,SC);f(x)});
   const cardBase=(x,fill)=>{x.save();x.beginPath();x.roundRect(2,2,CW,CH,9);x.fillStyle=fill;x.fill();x.restore()};
   const bake=()=>{TX={};
     TX.felt=mkC(480,505,x=>{const g=x.createRadialGradient(240,230,40,240,250,420);g.addColorStop(0,'#6e0a14');g.addColorStop(.6,'#3d050b');g.addColorStop(1,'#120102');x.fillStyle=g;x.fillRect(0,0,480,505);
