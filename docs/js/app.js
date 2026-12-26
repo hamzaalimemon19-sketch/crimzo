@@ -108,6 +108,7 @@ function play(g){
     </div>
     <aside class="side">
       <div class="box"><h3>How to play</h3><p>${g.how}</p><div class="ctrl"><button id="rs">Restart</button><button id="fs2">Full screen</button></div></div>
+      <div class="box lb" id="lbox"></div>
       <div class="box"><h3>More games</h3>${GAMES.filter(x=>x!=g).map(x=>`<a class="mini" href="#play-${x.id}"><span class="mth">${x.art()}<img class="pst" data-p="${x.id}" alt=""></span><span><b>${x.name}</b><br><small style="color:var(--mute)">${x.cat}</small></span></a>`).join('')}</div>
     </aside>
   </div>`;
@@ -119,7 +120,11 @@ function play(g){
   app.querySelectorAll('.difs button').forEach(b=>b.onclick=()=>{store.set('diff',+b.dataset.v);app.querySelectorAll('.difs button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
   showCtl();app.querySelectorAll('.devs:not(.difs) button').forEach(b=>b.onclick=()=>{dev=b.dataset.d;CRIMZO.dev=dev;store.set('device2',dev==AUTO?null:dev);showCtl()});
   const api={add(n){st.score+=n;hud()},ev(n,v){if(st.state=='play')DY.ev(g.id,n,v)},end(msg){if(st.state!='play')return;releaseAll();G.ended?.();st.state='over';const b=best(g.id);if(b>0&&st.score>b)DY.ev(g.id,'best');$('#dov').innerHTML=DY.overLine(g.id);if(st.score>b)store.set('best-'+g.id,st.score);
-    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show')}};
+    $('#bs').textContent=best(g.id);$('#ot').textContent=msg||(st.score>b&&st.score>0?'New best!':'Game over');$('#os').textContent=st.score;pad.hidden=true;ov.hidden=false;$('#fsb')?.classList.remove('show');saveLB()}};
+  const saveLB=()=>{const A=CRIMZO.acct,sc=st.score,d=$('#dov');if(!A||!d||!(sc>0))return;
+    if(A.user&&A.prof){d.insertAdjacentHTML('beforeend','<p class="lbsv" id="lbsv">Saving to the leaderboard…</p>');A.submit(g.id,sc).then(r=>{const e=$('#lbsv');if(e)e.textContent=r?.err?'Could not save your score. Check your internet.':r?.all?'🏆 New best on the leaderboard!':r?.week?'🏆 New best this week!':'Your best is still higher. Keep going!';$('#lbox')?._lb?.()})}
+    else if(A.ready&&!A.offline)d.insertAdjacentHTML('beforeend','<p class="lbsv"><button class="lbjoin" data-acct="open">Log in to save your score on the leaderboard</button></p>')};
+  CRIMZO.acct?.mountBoard($('#lbox'),g.id);
   const G=g.make(api);
   // Sharp graphics: draw at the size the canvas is really shown on screen (up to ~2.4 megapixels), and re-fit on resize / full screen.
   // Smooth on every device: the drawing size adapts to how fast the device really is (checked every ~0.7 s) and is remembered per game.
@@ -209,7 +214,7 @@ for(const ev of ['blur','pagehide'])addEventListener(ev,()=>run?.releaseAll());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run?.releaseAll()});
 
 const app=$('#app');
-const hdr=()=>{const h=$('#hacts');if(h)h.innerHTML=CRIMZO.music.button()+DY.header()};DY.on(hdr);CRIMZO.fillP=()=>fillP();
+const hdr=()=>{const h=$('#hacts');if(h)h.innerHTML=CRIMZO.music.button()+(CRIMZO.acct?.button()||'')+DY.header()};DY.on(hdr);CRIMZO.hdr=hdr;CRIMZO.acct?.on(()=>$('#lbox')?._lb?.());CRIMZO.fillP=()=>fillP();
 function route(){
   run?.stop();run=null;clearInterval(slideT);
   const m=location.hash.match(/^#play-(\w+)$/),g=m&&GAMES.find(x=>x.id==m[1]);
