@@ -30,9 +30,9 @@ function range(api){
     xh=clamp(+store.get('range-xh',0)||0,0,XN.length-1),xc=clamp(+store.get('range-xc',0)||0,0,XC.length-1),xhT=0,
     wsel=clamp(+store.get('range-wp',0)||0,0,WP.length-1),gg=0,ggH=0,cd=0,queued=false,trig=false,pick=false,swT=0,sinceF=9,spray=0,
     // recoil: rc = how far the view is pushed right now, rt = where it is being pushed to. Both glide, so the view climbs smoothly and never shakes.
-    rc=[0,0],rt=[0,0],holes=[],tracers=[],pops=[];
+    rc=[0,0],rt=[0,0],holes=[],tracers=[],pops=[],aa=store.get('range-aa',false)===true;
   const keys={};
-  const VIG=GFX.mk(240,135,c=>{c.fillStyle=GFX.rg(c,120,67,60,155,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.32)']]);c.fillRect(0,0,240,135)});
+  let VIG=null,VS=0;const vig=s=>{if(VIG&&VS==s)return VIG;VS=s;VIG=GFX.mk(Math.round(W*s),Math.round(H*s),c=>{c.scale(s,s);c.fillStyle=GFX.rg(c,W/2,H*.42,H*.35,W*.62,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.38)']]);c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';c.fillStyle=GFX.rg(c,W/2,-40,0,H*.75,[[0,'rgba(255,255,255,.10)'],[1,'rgba(255,255,255,0)']]);c.fillRect(0,0,W,H)});return VIG};
   const best=m=>+store.get('range-best-'+m,0)||0,rnd=(a,b)=>a+Math.random()*(b-a),K=()=>MODES[mode].k,R=()=>K()=='long'?ROOM_L:ROOM_A,DZ=()=>DIFF.p(1.15,1,.86),wi=()=>K()=='gun'&&state!='menu'?gg:wsel,wp=()=>WP[wi()],canScope=()=>K()=='long'||!!wp().scope,ZM=()=>K()=='long'?4:wp().scope||1;
   // ---------- 3D ----------
   let cY,sY,cP,sP;
@@ -42,21 +42,23 @@ function range(api){
   const NZ=.05;
   const poly=(c,pts)=>{const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],ai=a[2]>NZ,bi=b[2]>NZ;if(ai)o.push(a);if(ai!=bi){const t=(NZ-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NZ])}}
     if(o.length<3)return;let p=pr(o[0]);c.moveTo(p[0],p[1]);for(let i=1;i<o.length;i++){p=pr(o[i]);c.lineTo(p[0],p[1])}c.closePath()};
+  const seg=(c,a,b)=>{if(a[2]<NZ&&b[2]<NZ)return;if(a[2]<NZ||b[2]<NZ){const t=(NZ-a[2])/(b[2]-a[2]),m=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,NZ];if(a[2]<NZ)a=m;else b=m}const p=pr(a),q=pr(b);c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1])};
   const face=(c,o,u,v,nu,nv,ts,c1,c2)=>{const P=(a,b)=>tc(o[0]+u[0]*a+v[0]*b,o[1]+u[1]*a+v[1]*b,o[2]+u[2]*a+v[2]*b);
     c.beginPath();poly(c,[P(0,0),P(nu,0),P(nu,nv),P(0,nv)]);c.fillStyle=c1;c.fill();
-    const iu=Math.ceil(nu/ts-1e-6),iv=Math.ceil(nv/ts-1e-6),G=[];for(let j=0;j<=iv;j++){const row=[];for(let i=0;i<=iu;i++)row.push(P(Math.min(nu,i*ts),Math.min(nv,j*ts)));G.push(row)}
-    c.beginPath();for(let j=0;j<iv;j++)for(let i=j&1;i<iu;i+=2)poly(c,[G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]]);c.fillStyle=c2;c.fill()};
+    c.beginPath();for(let a=ts;a<nu-1e-6;a+=ts)seg(c,P(a,0),P(a,nv));for(let b=ts;b<nv-1e-6;b+=ts)seg(c,P(0,b),P(nu,b));c.strokeStyle=c2;c.lineWidth=1.3;c.stroke()};
   const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
   const drawRoom=c=>{const r=R(),w=r.x1-r.x0,d=r.z1-r.z0;
-    face(c,[r.x0,0,r.z0],X,Z,w,d,r.ts,'#d9d5cb','#c8c4b9');
-    face(c,[r.x0,r.y1,r.z0],X,Z,w,d,r.ts,'#8d8e92','#7f8084');
-    face(c,[r.x0,0,r.z1],X,Y,w,r.y1,r.ts,'#6d6f73','#606266');
-    face(c,[r.x0,0,r.z0],X,Y,w,r.y1,r.ts,'#6d6f73','#606266');
-    face(c,[r.x0,0,r.z0],Z,Y,d,r.y1,r.ts,'#76787c','#696b6f');
-    face(c,[r.x1,0,r.z0],Z,Y,d,r.y1,r.ts,'#7a7c80','#6d6f73');
+    face(c,[r.x0,0,r.z0],X,Z,w,d,r.ts,'#6b6d72','#85878c');
+    face(c,[r.x0,r.y1,r.z0],X,Z,w,d,r.ts,'#3f4145','#55575c');
+    face(c,[r.x0,0,r.z1],X,Y,w,r.y1,r.ts,'#56585d','#6e7075');
+    face(c,[r.x0,0,r.z0],X,Y,w,r.y1,r.ts,'#56585d','#6e7075');
+    face(c,[r.x0,0,r.z0],Z,Y,d,r.y1,r.ts,'#4d4f54','#65676c');
+    face(c,[r.x1,0,r.z0],Z,Y,d,r.y1,r.ts,'#515358','#696b70');
+    c.beginPath();poly(c,[tc(r.x0,0,r.z1-.01),tc(r.x1,0,r.z1-.01),tc(r.x1,.22,r.z1-.01),tc(r.x0,.22,r.z1-.01)]);c.fillStyle='#b3121f';c.fill();
+    c.beginPath();for(let x=r.x0+3;x<r.x1-2;x+=5)for(let z=r.z0+5;z<r.z1-1;z+=(r.ts>1?14:7))poly(c,[tc(x,r.y1-.01,z),tc(x+2,r.y1-.01,z),tc(x+2,r.y1-.01,z+1.2),tc(x,r.y1-.01,z+1.2)]);c.fillStyle='#eef2f7';c.fill();
     if(r.ledge){// a long step along the back wall and two blocks, like a training room
-      face(c,[r.x0,0,15.5],X,Y,w,1.4,1,'#76787c','#696b6f');face(c,[r.x0,1.4,15.5],X,Z,w,2.5,1,'#9c9da0','#8f9093');
-      for(const [a,b,h] of [[4,7,2],[7.3,9.6,1.6]]){if(cam.x<a)face(c,[a,1.4,16.2],Z,Y,1.8,h,1,'#686a6e','#5c5e62');face(c,[a,1.4+h,16.2],X,Z,b-a,1.8,1,'#a2a3a6','#95969a');face(c,[a,1.4,16.2],X,Y,b-a,h,1,'#7c7e82','#6f7175')}}
+      face(c,[r.x0,0,15.5],X,Y,w,1.4,1,'#5b5d62','#74767b');face(c,[r.x0,1.4,15.5],X,Z,w,2.5,1,'#76787d','#8c8e93');
+      for(const [a,b,h] of [[4,7,2],[7.3,9.6,1.6]]){if(cam.x<a)face(c,[a,1.4,16.2],Z,Y,1.8,h,1,'#4f5156','#66686d');face(c,[a,1.4+h,16.2],X,Z,b-a,1.8,1,'#7c7e83','#929499');face(c,[a,1.4,16.2],X,Y,b-a,h,1,'#5f6166','#77797e')}}
     else for(let z=10;z<r.z1;z+=10){c.beginPath();poly(c,[tc(r.x0,.01,z),tc(r.x1,.01,z),tc(r.x1,.01,z+.25),tc(r.x0,.01,z+.25)]);c.fillStyle=z%50?'rgba(225,29,46,.55)':'#e11d2e';c.fill()}};
   const drawBall=(c,t)=>{const q=tc(t.x,t.y,t.z);if(q[2]<.2)return;const p=pr(q),r=t.r*t.s*f/q[2];if(r<.4||p[0]<-r||p[0]>W+r||p[1]<-r||p[1]>H+r)return;
     const g=c.createRadialGradient(p[0]-r*.35,p[1]-r*.42,r*.04,p[0],p[1],r);(t.g?['#fffbe0','#ffdc5a','#f0a818','#b87408']:['#d6fdff','#5ae6f2','#1eb4c6','#138c9c']).forEach((k,i)=>g.addColorStop([0,.3,.85,1][i],k));
@@ -157,6 +159,8 @@ function range(api){
     if(k=='walk'){cam.x=Math.sin(T*.9)*4.5;cam.y=1.7+Math.abs(Math.sin(T*5.5))*.06;
       for(const t of targets){t.life-=dt;if(t.bob)t.y=t.y0+Math.sin(T*t.bob*2+t.ph)*.8;if(t.life<=0){t.s-=dt*10;if(t.s<=0){t.gone=1;streak=0}}}targets=targets.filter(t=>!t.gone);
       spawnT-=dt;if(spawnT<=0&&targets.length<3){popSpawn();spawnT=rnd(.35,.8)*DIFF.p(1.3,1,.8)}}
+    if(aa&&targets.length){const d=dir();let bt=null,ba=.16/zoom;for(const t of targets){if(t.s<.5)continue;const ox=t.x-cam.x,oy=t.y-cam.y,oz=t.z-cam.z,L=Math.hypot(ox,oy,oz),an=Math.acos(clamp((ox*d[0]+oy*d[1]+oz*d[2])/L,-1,1));if(an<ba){ba=an;bt=t}}
+      if(bt){const ox=bt.x-cam.x,oy=bt.y-cam.y,oz=bt.z-cam.z,q=Math.min(1,dt*6);cam.yaw+=(Math.atan2(ox,oz)-cam.yaw)*q;cam.pitch+=(Math.atan2(oy,Math.hypot(ox,oz))-cam.pitch)*q}}
     const ks=1.6*dt/zoom;if(keys.ArrowLeft)cam.yaw-=ks;if(keys.ArrowRight)cam.yaw+=ks;if(keys.ArrowUp)cam.pitch+=ks;if(keys.ArrowDown)cam.pitch-=ks;cam.yaw=clamp(cam.yaw,-1.45,1.45);cam.pitch=clamp(cam.pitch,-1.2,1.2)};
   // ---------- the weapon in your hands ----------
   const L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -251,10 +255,11 @@ function range(api){
     c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(452,y+2);c.lineTo(440,y+16);c.lineTo(452,y+30);c.moveTo(508,y+2);c.lineTo(520,y+16);c.lineTo(508,y+30);c.stroke();
     const s=Math.ceil(timeT);c.fillStyle=timeT<10?'#ff6b6b':'#fff';c.font='bold 22px "Russo One",sans-serif';c.fillText(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),480,y+25);
     c.fillStyle='rgba(255,255,255,.7)';c.font='600 11px Outfit,sans-serif';c.fillText(MODES[mode].name+(streak>=5&&K()!='track'?'  ·  🔥 '+streak+' IN A ROW':''),480,y+48);
+    if(aa&&state=='play'){c.fillStyle='#6cff9a';c.font='bold 11px "Russo One",sans-serif';c.textAlign='center';c.fillText('🎯 AUTO AIM ON',480,110)}
     if(sensT>0){c.fillStyle='#fff';c.font='bold 15px "Russo One",sans-serif';c.fillText('SENSITIVITY '+sens.toFixed(1),480,H-30)}
     if(xhT>0){c.fillStyle='#fff';c.font='bold 15px "Russo One",sans-serif';c.fillText('CROSSHAIR: '+XN[xh],480,H-50)}
     if(canScope()&&!scoped&&state=='play'&&!paused()){c.fillStyle='rgba(255,255,255,.8)';c.font='600 13px Outfit,sans-serif';c.textAlign='left';c.fillText(TCH?'Tap 🔭 to zoom':'Right-click or Z to zoom',16,H-86);c.textAlign='center'}
-    if(!TCH&&locked&&state=='play'){c.textAlign='left';c.fillStyle='rgba(255,255,255,.55)';c.font='600 11px Outfit,sans-serif';c.fillText('ESC: pause & settings  ·  C: crosshair  ·  − / +: sensitivity',14,H-12);c.textAlign='center'}
+    if(!TCH&&locked&&state=='play'){c.textAlign='left';c.fillStyle='rgba(255,255,255,.55)';c.font='600 11px Outfit,sans-serif';c.fillText('ESC: pause & settings  ·  C: crosshair  ·  T: auto aim  ·  − / +: sensitivity',14,H-12);c.textAlign='center'}
     if(state=='play'&&!paused()){const w=wp();c.textAlign='left';c.fillStyle='rgba(10,6,8,.6)';c.beginPath();c.roundRect(12,H-76,196,44,10);c.fill();sil(c,18,H-68,w,56,28);c.fillStyle='#fff';c.font='bold 14px "Russo One",sans-serif';c.fillText(w.n,82,H-57);
       c.fillStyle=w.lv?'#ff8a95':'#6cff9a';c.font='600 11px Outfit,sans-serif';c.fillText(K()=='gun'?`${ggH}/5 hits · gun ${gg+1} of 8`:(w.lv?'RECOIL '+'▮'.repeat(w.lv)+'▯'.repeat(3-w.lv):'NO RECOIL')+(TCH?'':' · 1–8'),82,H-41);c.textAlign='center'}
     if(msg){c.globalAlpha=Math.min(1,msg.t*2);c.font='bold 30px "Russo One",sans-serif';c.lineWidth=6;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(msg.s,480,H*.3);c.fillStyle=msg.col;c.fillText(msg.s,480,H*.3);c.globalAlpha=1}
@@ -286,7 +291,7 @@ function range(api){
   // ---------- top bar: crosshair + sensitivity ----------
   const XP={x:104,y:8,w:28,h:32},XV={x:136,y:8,w:40,h:32},XQ={x:180,y:8,w:28,h:32},CB={x:216,y:8,w:32,h:32},AB={x:256,y:8,w:150,h:32},
     PX=i=>({x:62+(i%8)*106,y:104+(i>7?98:0),w:96,h:88}),PC=i=>({x:306+i*44,y:316,w:36,h:36}),PD={x:W/2-80,y:376,w:160,h:44},WR=i=>({x:44+i*109.5,y:454,w:105,h:62}),SM={x:618,y:8,w:28,h:32},SP={x:820,y:8,w:28,h:32},ST={x:652,y:8,w:162,h:32};
-  const inR=(r,x,y)=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;
+  const AA={x:852,y:52,w:100,h:34};const inR=(r,x,y)=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;
   const showTop=()=>state!='play'||paused()||TCH||!locked;
   const setSens=v=>{sens=clamp(Math.round(v*10)/10,.2,3);store.set('range-sens',sens);sensT=state=='play'?1.2:0};
   const setX=i=>{xh=(i+XN.length)%XN.length;store.set('range-xh',xh);xhT=state=='play'?1.2:0;SFX.tone(900,.03,.05,'square')};
@@ -298,8 +303,10 @@ function range(api){
     if(inR(CB,x,y)){xc=(xc+1)%XC.length;store.set('range-xc',xc);SFX.tone(1000,.03,.05,'square');return true}
     if(inR(SM,x,y)){setSens(sens-.1);return true}if(inR(SP,x,y)){setSens(sens+.1);return true}
     if(inR(ST,x,y)){sDrag=true;setSens(.2+(x-ST.x-6)/(ST.w-12)*2.8);return true}return x<410||x>520};
+  const togAA=()=>{aa=!aa;store.set('range-aa',aa);say(aa?'AUTO AIM ON':'AUTO AIM OFF','#ffd34a',1.1);SFX.tone(aa?1100:700,.04,.06,'square')};
   const chip=(c,r,on)=>{c.fillStyle=on?'rgba(225,29,46,.35)':'rgba(255,255,255,.06)';c.beginPath();c.roundRect(r.x,r.y,r.w,r.h,8);c.fill();c.strokeStyle=on?'#ff4757':'rgba(255,255,255,.18)';c.lineWidth=on?2:1;c.stroke()};
-  const drawTop=c=>{c.fillStyle='rgba(10,6,8,.8)';c.beginPath();c.roundRect(8,4,406,40,12);c.fill();c.beginPath();c.roundRect(520,4,432,40,12);c.fill();
+  const drawAA=c=>{c.fillStyle=aa?'rgba(20,70,40,.92)':'rgba(10,6,8,.85)';c.beginPath();c.roundRect(AA.x,AA.y,AA.w,AA.h,10);c.fill();c.strokeStyle=aa?'#6cff9a':'rgba(255,255,255,.25)';c.lineWidth=aa?2:1;c.stroke();c.textAlign='center';c.fillStyle='#fff';c.font='bold 10px "Russo One",sans-serif';c.fillText('🎯 AUTO AIM',AA.x+AA.w/2,AA.y+14);c.fillStyle=aa?'#6cff9a':'rgba(255,255,255,.6)';c.font='bold 11px "Russo One",sans-serif';c.fillText(aa?'ON':'OFF',AA.x+AA.w/2,AA.y+28);c.textAlign='left'};
+  const drawTop=c=>{drawAA(c);c.fillStyle='rgba(10,6,8,.8)';c.beginPath();c.roundRect(8,4,406,40,12);c.fill();c.beginPath();c.roundRect(520,4,432,40,12);c.fill();
     c.fillStyle='#ffb3bb';c.font='bold 11px "Russo One",sans-serif';c.textAlign='left';c.fillText('CROSSHAIR',18,29);
     for(const [r,t] of [[XP,'‹'],[XQ,'›']]){chip(c,r,0);c.fillStyle='#fff';c.font='bold 20px "Russo One",sans-serif';c.textAlign='center';c.fillText(t,r.x+r.w/2,r.y+22)}chip(c,XV,1);xhair(c,XV.x+20,XV.y+16,xh,XC[xc],.75);
     c.fillStyle='#e11d2e';c.beginPath();c.roundRect(AB.x,AB.y,AB.w,AB.h,8);c.fill();c.fillStyle='#fff';c.font='bold 12px "Russo One",sans-serif';c.textAlign='center';c.fillText('ALL CROSSHAIRS',AB.x+AB.w/2,29);c.textAlign='left';
@@ -340,19 +347,21 @@ function range(api){
     draw(c){if(TCH){const p=document.getElementById('pad'),v=state=='menu'||pick?'hidden':'';if(p&&p.style.visibility!=v)p.style.visibility=v}// the round buttons would cover the weapon list
       prep();drawRoom(c);for(const h of holes)drawHole(c,h);for(const t of targets)drawShadow(c,t);const sorted=[...targets].sort((a,b)=>b.z-a.z);for(const t of sorted)drawBall(c,t);for(const s of shards)drawShard(c,s);for(const q of tracers)drawTracer(c,q);for(const q of pops)drawPop(c,q);
       if(pick)return drawPick(c);
-      c.drawImage(VIG,0,0,W,H);
+      c.drawImage(vig(Math.round((c.getTransform().a||1)*4)/4),0,0,W,H);
       if(state=='menu'){drawMenu(c);drawTop(c);return}
-      if(zoom<1.6)drawGun(c);drawScope(c);if(zoom<1.6)drawCross(c);drawHUD(c);if(state=='done')drawDone(c);else if(paused())drawPause(c);if(showTop())drawTop(c)},
+      drawScope(c);if(zoom<1.6)drawCross(c);drawHUD(c);if(state=='done')drawDone(c);else if(paused())drawPause(c);if(showTop())drawTop(c)},
     key(code,down){keys[code]=down;if((code=='Space'||code=='KeyF'||code=='Enter')&&!down)release();if(!down)return;
       if(pick){if(code=='Enter'||code=='Space')pick=false;return}
       if(code=='KeyX'){setWeapon(wsel+1);return}if(state=='play'&&/^Digit[1-8]$/.test(code)){setWeapon(+code[5]-1);return}
       if(code=='Minus'||code=='Equal'||code=='BracketLeft'||code=='BracketRight'){setSens(sens+(code=='Minus'||code=='BracketLeft'?-.1:.1));sensT=1.5;return}
-      if(code=='KeyC'){setX(xh+1);xhT=1.5;return}if(code=='KeyV'){xc=(xc+1)%XC.length;store.set('range-xc',xc);xhT=1.5;return}
+      if(code=='KeyT'){togAA();return}if(code=='KeyC'){setX(xh+1);xhT=1.5;return}if(code=='KeyV'){xc=(xc+1)%XC.length;store.set('range-xc',xc);xhT=1.5;return}
       if(state=='menu'){if(/^Digit[0-9]$/.test(code)){const n=+code[5];newMode(n==0?9:n-1)}if(code=='ArrowUp')sel=(sel+MODES.length-1)%MODES.length;if(code=='ArrowDown')sel=(sel+1)%MODES.length;if(code=='ArrowLeft'||code=='ArrowRight')sel=sel>5?sel-6:Math.min(MODES.length-1,sel+6);if(code=='Enter'||code=='Space')newMode(sel);return}
       if(code=='Space'||code=='Enter'||code=='KeyF')pull();if((code=='KeyZ'||code=='KeyQ')&&canScope()&&!paused()){scoped=scoped?0:1;SFX.tone(scoped?900:600,.04,.06,'square')}},
-    ptr(type,x,y){
+    ptr(type,x,y,ev){
+      if(type=='down'&&ev&&ev.pointerType=='mouse'&&ev.button!==0)return;
       if(sDrag){if(type=='move')setSens(.2+(x-ST.x-6)/(ST.w-12)*2.8);if(type=='up'||type=='leave')sDrag=false;return}
       if(pick){if(type=='down'){pickHit(x,y);drag=null}return}
+      if(type=='down'&&(showTop()||state=='menu')&&inR(AA,x,y)){togAA();drag=null;return}
       if(type=='down'&&showTop()&&topHit(x,y)){drag=null;return}
       if(type=='down'&&(state=='menu'||(paused()&&!TCH))&&wpHit(x,y))return;
       if(state=='menu'){if(type=='move'||type=='down')MODES.forEach((m,k)=>{if(inR(MR(k),x,y)){sel=k;if(type=='down')newMode(k)}});return}
@@ -377,14 +386,14 @@ if(!window.__rgL){window.__rgL=1;const G=()=>location.hash.includes('range')?win
   document.addEventListener('pointerlockchange',()=>window.__rgG?.lockChange(!!document.pointerLockElement))}
 CRIMZO.add({id:'range',isNew:true,name:'Crimzo Range',cat:'Action',make:range,
   pad:{l:[],r:[['🔁','KeyX'],['🔭','KeyZ'],['🔫','Space']]},
-  ctl:{pc:[['Mouse','Look around (click the game first)'],['Click','Shoot (hold for SMG, Rifle and Plasma)'],['1–8 / wheel','Change weapon'],['Right-click / Z','Zoom (Sniper or Long Range)'],['Top bar / − +','Sensitivity'],['Top bar / C','Crosshair style'],['ESC','Pause']],
-    touch:[['Drag the screen','Look around'],['Tap / 🔫','Shoot (hold 🔫 for fast weapons)'],['🔁','Change weapon'],['🔭','Zoom (Sniper or Long Range)']]},
+  ctl:{pc:[['Mouse','Look around (click the game first)'],['Click','Shoot (hold for SMG, Rifle and Plasma)'],['1–8 / wheel','Change weapon'],['Right-click / Z','Zoom (Sniper or Long Range)'],['Top bar / − +','Sensitivity'],['Top bar / C','Crosshair style'],['Top bar / T','Auto aim on / off'],['ESC','Pause']],
+    touch:[['Drag the screen','Look around'],['Top bar','Auto aim on / off'],['Tap / 🔫','Shoot (hold 🔫 for fast weapons)'],['🔁','Change weapon'],['🔭','Zoom (Sniper or Long Range)']]},
   blurb:'A 3D aim trainer with 12 modes, 8 weapons and 16 crosshairs. Shoot the cyan balls and watch them shatter. Choose a steady gun with no recoil or a powerful one that kicks, and try Gun Game.',
-  how:'Pick a weapon and a mode. You have 60 seconds. Put the crosshair on a ball and shoot. Every hit gives points, 5 in a row gives bonus points, and misses lower your accuracy %. Golden balls are worth 3 times the points. PISTOL, LASER, PLASMA and CROSSBOW have no recoil. SMG, RIFLE, SHOTGUN and SNIPER push your aim up, so pull back down while you fire. In GUN GAME every 5 hits gives you the next weapon. At the top you can choose from 16 crosshairs, their colour, and your sensitivity. In TRACKING there is no recoil: hold the mouse (or 🔫) and keep the crosshair on the ball. With the SNIPER or in LONG RANGE, zoom with right-click (or 🔭). On a computer, click the game so the mouse turns your view. Press ESC to pause and change settings.',
+  how:'Pick a weapon and a mode. You have 60 seconds. Put the crosshair on a ball and shoot. Every hit gives points, 5 in a row gives bonus points, and misses lower your accuracy %. Golden balls are worth 3 times the points. PISTOL, LASER, PLASMA and CROSSBOW have no recoil. SMG, RIFLE, SHOTGUN and SNIPER push your aim up, so pull back down while you fire. In GUN GAME every 5 hits gives you the next weapon. At the top you can choose from 16 crosshairs, their colour, and your sensitivity. In TRACKING there is no recoil: hold the mouse (or 🔫) and keep the crosshair on the ball. With the SNIPER or in LONG RANGE, zoom with right-click (or 🔭). On a computer, click the game so the mouse turns your view. Press ESC to pause and change settings. Want help aiming? Turn on AUTO AIM at the top (or press T). It is off until you switch it on.',
   score:'Points',
   art:()=>frame('range',`<defs><pattern id="rgc" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#6d6f73"/><rect width="10" height="10" fill="#606266"/><rect x="10" y="10" width="10" height="10" fill="#606266"/></pattern><pattern id="rgf" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#d9d5cb"/><rect width="12" height="12" fill="#c8c4b9"/><rect x="12" y="12" width="12" height="12" fill="#c8c4b9"/></pattern><radialGradient id="rgb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#d6fdff"/><stop offset=".35" stop-color="#5ae6f2"/><stop offset="1" stop-color="#138c9c"/></radialGradient></defs>
     <rect width="320" height="200" fill="#8d8e92"/><path d="M0 0 L70 50 V140 L0 200Z" fill="#76787c"/><path d="M320 0 L250 50 V140 L320 200Z" fill="#7a7c80"/><rect x="70" y="50" width="180" height="90" fill="url(#rgc)"/><path d="M0 200 L70 140 H250 L320 200Z" fill="url(#rgf)"/><rect x="70" y="118" width="180" height="22" fill="#76787c"/>
     <circle cx="120" cy="88" r="15" fill="url(#rgb)"/><circle cx="178" cy="104" r="15" fill="url(#rgb)"/><circle cx="150" cy="70" r="15" fill="url(#rgb)"/><g fill="#5ae6f2"><path d="M196 64 a10 10 0 0 1 12 -6 l-3 5z"/><path d="M204 80 a9 9 0 0 1 10 4 l-6 1z"/><path d="M190 76 a8 8 0 0 1 4 -10 l1 6z"/></g>
     <g stroke="#fff" stroke-width="2"><path d="M160 94 V100 M160 108 V114 M150 104 H156 M164 104 H170"/></g>
-    <path d="M222 200 L236 136 L270 130 L276 150 L262 200Z" fill="#1b1c20"/><rect x="246" y="118" width="28" height="22" fill="#18191c"/><path d="M232 200 Q226 160 248 150 Q280 150 290 200Z" fill="#c98a6a"/>
+    <circle cx="232" cy="92" r="20" fill="#e11d2e" opacity=".25"/><circle cx="232" cy="92" r="13" fill="#e11d2e"/><circle cx="232" cy="92" r="9" fill="#fff"/><circle cx="232" cy="92" r="5" fill="#e11d2e"/>
     <path d="M90 6 H150 L156 14 L150 22 H90Z M170 6 H230 L224 14 L230 22 H170Z" fill="#8e1424"/>`)});
