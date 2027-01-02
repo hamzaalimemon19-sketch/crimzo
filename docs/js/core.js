@@ -12,6 +12,10 @@ const frame = (id, inner, a='#3d0a13', b='#0d0306') =>
   `<svg viewBox="0 0 320 200" aria-hidden="true"><defs><radialGradient id="bg-${id}" cx="70%" cy="20%" r="95%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="320" height="200" fill="url(#bg-${id})"/>${inner}</svg>`;
 
 const CRIMZO={games:[],add(g){this.games.push(g)},
+  // Every game sound engine is made here, so pause and mute can silence all of them at once.
+  _ac:[],hush:false,
+  actx(){const A=new (window.AudioContext||window.webkitAudioContext)();this._ac=this._ac.filter(a=>a.state!='closed');this._ac.push(A);return A},
+  soundSync(){for(const A of this._ac){if(A.state=='closed')continue;try{(this.hush||store.get('mute',false)?A.suspend():A.resume())?.catch?.(()=>{})}catch(e){}}},
   // Computer = wide (landscape) game screen. Games read this when they start.
   get wide(){return this.dev=='pc'},
   // Put a tall game in the middle of a wide screen on computers, with a matching background on both sides.

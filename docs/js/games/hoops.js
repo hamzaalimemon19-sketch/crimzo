@@ -29,7 +29,7 @@ function hoops(api){
     g=c.createLinearGradient(0,378,0,430);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,378,W,52);
     c.fillStyle='rgba(255,255,255,.75)';c.font='30px "Russo One",sans-serif';c.textAlign='center';c.save();c.translate(300,452);c.scale(1,.35);c.globalAlpha=.25;c.fillText('CRIMZO ARENA',0,0);c.restore()});
   let aud=null,muted=store.get('mute',false);
-  const makeAudio=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)(),M=A.createGain();M.gain.value=muted?0:.55;M.connect(A.destination);
+  const makeAudio=()=>{try{const A=CRIMZO.actx(),M=A.createGain();M.gain.value=muted?0:.55;M.connect(A.destination);
     const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const amb=A.createBufferSource(),af=A.createBiquadFilter(),ag=A.createGain();amb.buffer=nb;amb.loop=true;af.type='bandpass';af.frequency.value=700;af.Q.value=.6;ag.gain.value=0;amb.connect(af).connect(ag).connect(M);amb.start();
     const burst=(f,q,dur,vol,type='bandpass',att=.005)=>{const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain(),t0=A.currentTime;s.buffer=nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+att);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl).connect(g).connect(M);s.start(t0);s.stop(t0+dur+.05)};

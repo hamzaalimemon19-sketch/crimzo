@@ -243,7 +243,7 @@ function plane(api){
   const cycleCam=()=>{camMode=(camMode+1)%CAMS.length;store.set('plane-cam',camMode);chase=null;say(CAMS[camMode],'#fff',1.2,'press C to change the view');aud?.beep(700,.05,.08)};
 
   // ---------- sound ----------
-  const makeAudio=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)(),M=A.createGain();M.gain.value=muted?0:.6;M.connect(A.destination);
+  const makeAudio=()=>{try{const A=CRIMZO.actx(),M=A.createGain();M.gain.value=muted?0:.6;M.connect(A.destination);
     const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const ef=A.createBiquadFilter(),eg=A.createGain();ef.type='lowpass';ef.frequency.value=400;eg.gain.value=0;ef.connect(eg).connect(M);
     const o1=A.createOscillator(),o2=A.createOscillator();o1.type=o2.type='sawtooth';o1.frequency.value=70;o2.frequency.value=105;o1.connect(ef);o2.connect(ef);o1.start();o2.start();

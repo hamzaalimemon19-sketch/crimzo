@@ -216,7 +216,7 @@ function supercar(api){
   const lat=car=>{const g=tk.seg[car.idx];return(car.x-g.x)*g.nx+(car.z-g.z)*g.nz};
   const order=()=>cars.slice().sort((a,b)=>b.done-a.done||(a.done&&b.done?a.ft-b.ft:(b.lap*tk.N+b.idx)-(a.lap*tk.N+a.idx)));
   // engine sound
-  const mkAud=()=>{try{if(store.get('mute',false))return null;const A=new (window.AudioContext||window.webkitAudioContext)(),g=A.createGain(),f=A.createBiquadFilter(),o=A.createOscillator(),o2=A.createOscillator();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=900;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(A.destination);o.start();o2.start();return{A,g,o,o2,f}}catch(e){return null}};
+  const mkAud=()=>{try{if(store.get('mute',false))return null;const A=CRIMZO.actx(),g=A.createGain(),f=A.createBiquadFilter(),o=A.createOscillator(),o2=A.createOscillator();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=900;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g);g.connect(A.destination);o.start();o2.start();return{A,g,o,o2,f}}catch(e){return null}};
   const sound=()=>{if(!aud)return;const t=aud.A.currentTime,rpm=me.v/98,gear=Math.min(7,1+Math.floor(rpm*7)),inG=rpm*7-(gear-1),f=(90+Math.min(1,inG)*230+gear*14)*.72;aud.o.frequency.setTargetAtTime(f,t,.03);aud.o2.frequency.setTargetAtTime(f*.5,t,.03);aud.g.gain.setTargetAtTime(state=='menu'||state=='garage'?0:(state=='done'?.02:.045),t,.1)};
   // ---------- physics ----------
   const drive=(car,dt,thr,brk,st)=>{const g=tk.seg[car.idx],L=lat(car),off=Math.abs(L)>HW+.4,P=car.ai?null:perf(),top=(car.ai?112*car.skill:P.top*(car.nb?1.2:1))*(off?.55:1);

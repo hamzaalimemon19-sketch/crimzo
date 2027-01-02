@@ -256,7 +256,7 @@ main{max-width:1320px}
   .padl,.padr{flex-wrap:wrap-reverse;justify-content:center;width:calc(2*var(--pb) + 12px);gap:10px 12px}
   .pad button{width:var(--pb);height:var(--pb);font-size:calc(var(--pb)*.38)}
   .ghint{bottom:auto;top:112px}
-  body.fsmode .screen[data-land="1"] .rot{top:12px;left:12px;transform:none;font-size:13px;max-width:calc(100% - 84px);white-space:normal;text-align:left}
+  body.fsmode .screen[data-land="1"] .rot{top:62px;left:12px;transform:none;font-size:13px;max-width:calc(100% - 84px);white-space:normal;text-align:left}
   .padr:has(>button:nth-child(4)) button:nth-child(1){order:3}.padr:has(>button:nth-child(4)) button:nth-child(2){order:4}.padr:has(>button:nth-child(4)) button:nth-child(3){order:1}.padr:has(>button:nth-child(4)) button:nth-child(4){order:2}
 }
 @media (orientation:portrait) and (pointer:coarse) and (min-width:700px){.pad{--pb:104px;padding:30px 40px}.padl,.padr{gap:16px 20px;width:calc(2*var(--pb) + 20px)}}
@@ -391,11 +391,25 @@ main{max-width:1320px}
 .mbtn[aria-pressed="true"]{opacity:.75}
 @media(max-width:720px){.mbtn{height:40px;padding:0 10px}.mbtn span{font-size:12px}}
 @media(max-width:480px){.mbtn span{display:none}.mbtn{padding:0 9px;height:40px;font-size:16px}.hacts{gap:6px}.logo span{font-size:22px}.logo img{width:36px;height:36px}}
-.gtools{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:5;display:none;gap:6px}
-.gtools.show{display:flex}
-.gtools button{height:26px;min-width:26px;padding:0 8px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:700 10px Outfit,sans-serif;cursor:pointer;opacity:.7}
-.gtools button:hover{opacity:1}.gtools button#rsx{font-size:15px;padding:0}
-.gtools button.on{background:#e11d2e;border-color:#ff6b78;opacity:1}
+.gtools{position:absolute;z-index:5;display:none;gap:6px}.gtools.inbar{position:static}
+.gtools.show,.gtools.inbar{display:flex}
+.gtools button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(20,8,12,.72);color:#fff;font:700 12px/1.15 Outfit,sans-serif;cursor:pointer}
+.gtools button:hover{border-color:var(--red2)}
+.gtools button#rsx{font-size:19px;padding:0}.gtools button#psb{padding:0}
+.gtools button.on{background:#a81323;border-color:#ff6b78}
+.gtools.inbar button{min-height:46px;min-width:46px;border-color:var(--line);background:#0b0406}
+.gtools.inbar button.on{background:#3a0f17;border-color:#7a2030}
+.gtools.col{position:absolute;left:6px;top:8px;flex-direction:column;width:var(--tw)}
+.gtools.col button{width:100%;min-height:38px;padding:0 4px;font-size:11px}
+.gtools.row{position:absolute;left:8px;top:var(--tt)}
+.gtools.row button{height:var(--th);min-height:0}
+.gtools.mini{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+.gtools.mini button:not(#psb){display:none}.gtools.mini #psb{width:44px;height:44px;border-radius:50%;opacity:.8}
+#pv{z-index:6;background:rgba(8,3,4,.8)}#pv .ghost{min-height:46px;padding:0 18px;font-size:15px}
+@media(max-height:420px){#pv{gap:8px;padding:10px}#pv p{display:none}}
+@media(max-width:860px){.housing #pv .cta{min-height:48px}.screen:has(#pv:not([hidden])){min-height:300px;align-items:center}}
+@media(max-width:520px){.hud .pills{width:100%}.hud .pill{flex:1}.gtools.inbar{order:5}}
+.cleft #go{margin:2px 0 18px}.tag b{white-space:nowrap}
 .gtools button[hidden]{display:none}
 
 .logo img.wlogo{width:auto;height:50px;filter:drop-shadow(0 4px 14px rgba(225,29,46,.35))}.logo:hover img.wlogo{transform:scale(1.05)}
@@ -452,4 +466,10 @@ footer a{color:var(--red2)}
 .pad.zones button svg{stroke:rgba(255,255,255,.95)}
 /* Graphics choice */
 .devs.gfxs button{font-size:13px;min-height:0;height:auto;justify-content:center;padding:11px 12px;align-self:flex-start}
-.gtools #gfq{min-width:62px}
+
+/* Title bar buttons never squash; Play is always easy to reach */
+.pills{flex-wrap:wrap}.gtools.inbar button,.hbtn{flex:none;white-space:nowrap}
+.cta.big{justify-content:center}
+@media (orientation:portrait){body.fsmode .screen[data-land="1"] .ghint{top:118px}}
+@media (orientation:portrait) and (max-width:520px){body.fsmode .screen[data-land="1"] .rot{font-size:12px;padding:7px 12px}}
+@media (orientation:landscape) and (max-height:500px){.cover{z-index:2}.cleft #go{position:fixed;right:14px;bottom:12px;margin:0;width:auto;min-height:54px;padding:0 34px;z-index:40}}

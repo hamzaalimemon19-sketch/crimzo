@@ -20,7 +20,7 @@ function archery(api){
     const g=c.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(225,235,248,.85)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}});
   let t,n,tx,ty,ty0,wind,drag,arrow,stuck,ground,pops,zoom,score,endT,hits,parts,gust,nextT=0,left,balloons,balT,streak,fireOn,popped,slow=1;
   let aud=null,muted=store.get('mute',false);
-  const makeAudio=()=>{try{const A=new (window.AudioContext||window.webkitAudioContext)(),M=A.createGain();M.gain.value=muted?0:.6;M.connect(A.destination);
+  const makeAudio=()=>{try{const A=CRIMZO.actx(),M=A.createGain();M.gain.value=muted?0:.6;M.connect(A.destination);
     const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const burst=(f,q,dur,vol,type='bandpass')=>{const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain(),t0=A.currentTime;s.buffer=nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl).connect(g).connect(M);s.start(t0);s.stop(t0+dur+.05)};
     const tone=(f,dur,vol,type='sine',f2,dl=0)=>{const o=A.createOscillator(),g=A.createGain(),t0=A.currentTime+dl;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,A.currentTime);g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g).connect(M);o.start(A.currentTime);o.stop(t0+dur+.02)};
